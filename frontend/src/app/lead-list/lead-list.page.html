@@ -1,0 +1,93 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="white-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/" color="dark" (click)="back()"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Leads History</ion-title>
+  </ion-toolbar>
+  <div class="search-filter-section">
+    <ion-searchbar class="custom-search" mode="ios" placeholder="Search leads..."
+      [(ngModel)]="searchQuery"></ion-searchbar>
+
+    <button class="filter-icon-btn" (click)="statusSelect.open()">
+      <ion-icon name="funnel-outline"></ion-icon>
+      <div class="active-dot" *ngIf="selectedStatus !== 'All'"></div>
+    </button>
+
+    <!-- Hidden Select to trigger native popup -->
+    <ion-select #statusSelect mode="ios" interface="action-sheet" [(ngModel)]="selectedStatus" style="display: none;">
+      <ion-select-option value="All">All Statuses</ion-select-option>
+      <ion-select-option *ngFor="let s of statuses" [value]="s.value">{{ s.name }}</ion-select-option>
+    </ion-select>
+  </div>
+</ion-header>
+
+<ion-content class="ion-padding lead-list-page">
+  <!-- Connector Details Card -->
+  <div class="connector-summary-card">
+    <div class="profile-row">
+      <div class="avatar-large">{{ userInitials }}</div>
+      <div class="info">
+        <h2>{{ userName }}</h2>
+      </div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-box">
+        <span class="value">{{ totalLeads }}</span>
+        <span class="label">Total Leads</span>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-box success">
+        <span class="value">{{ formattedDisbursed }}</span>
+        <span class="label">Disbursed</span>
+      </div>
+    </div>
+  </div>
+
+
+
+  <h3 class="section-title">Applications</h3>
+
+  <div class="lead-list-container">
+    <div class="lead-card" *ngFor="let lead of filteredLeads">
+      <div class="card-header" (click)="lead.expanded = !lead.expanded">
+        <div class="profile-section">
+          <div class="initials">{{ lead.initials }}</div>
+        </div>
+        <div class="details-section">
+          <h4 class="customer-name">{{ lead.customerName }}</h4>
+          <div class="badges-row">
+            <ion-badge [class]="lead.statusClass" class="status-badge">{{ lead.status.replace('_', ' ') }}</ion-badge>
+            <span class="user-rel-badge created" *ngIf="lead.isCreatedByUser">Created</span>
+            <span class="user-rel-badge assigned" *ngIf="lead.isAssignedToUser">Assigned</span>
+          </div>
+          <!-- <div class="time-row">
+            <span class="time">Added on {{ lead.createdAt | date:'dd/MM/yyyy' }}</span>
+          </div> -->
+        </div>
+        <div class="expand-icon">
+          <ion-icon [name]="lead.expanded ? 'chevron-up-outline' : 'chevron-down-outline'"></ion-icon>
+        </div>
+      </div>
+
+      <div class="card-body" *ngIf="lead.expanded">
+        <div class="info-row">
+          <span class="label">Product</span>
+          <span class="value text-dark">{{ lead.loanType || 'N/A' }}</span>
+        </div>
+        <div class="info-row" *ngIf="lead.formattedLoanAmount">
+          <span class="label">Loan Amount</span>
+          <span class="value text-dark">{{ lead.formattedLoanAmount }}</span>
+        </div>
+        <div class="info-row highlight" *ngIf="lead.formattedDisbursedAmount">
+          <span class="label">Disbursed</span>
+          <span class="value text-primary">{{ lead.formattedDisbursedAmount }}</span>
+        </div>
+
+        <div class="view-btn-container">
+          <button class="view-btn" (click)="viewDetailedLead(lead)">View Full Details</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>

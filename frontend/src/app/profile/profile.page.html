@@ -1,0 +1,124 @@
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-buttons>
+    <ion-avatar class="back-avatar" (click)="backToTabs()">
+      <ion-icon name="arrow-back-outline"></ion-icon>
+    </ion-avatar>
+  </ion-buttons>
+  <ion-card class="main-card">
+    <ion-card-content class="ion-text-center">
+      <div class="profile-pic-container">
+        <img src="assets/icon/brand_logo.png" class="profile-pic" />
+      </div>
+      <h2>{{userName}}</h2>
+      <p>{{designation}}</p>
+      <!-- <ion-badge class="gold-badge">
+        <ion-icon name="ribbon-outline"></ion-icon> Gold Partner
+      </ion-badge> -->
+    </ion-card-content>
+  </ion-card>
+  @if(userRole === 'Admin' || userRole === 'Employee'){
+  <ion-grid class="stats-grid">
+    <ion-row>
+      @if(userRole === 'Admin'){
+      <ion-col size="6">
+        <div class="stat-box" (click)="goToTeam()">
+          <ion-icon name="people-outline" class="leads-icon"></ion-icon>
+          <h3>Team</h3>
+        </div>
+      </ion-col>
+      }
+      <ion-col size="6">
+        <div class="stat-box" (click)="goToAttendence()">
+          <ion-icon name="calendar-outline" class="conv-icon"></ion-icon>
+          <h3>Attendance</h3>
+        </div>
+      </ion-col>
+      @if(userRole === 'Admin'){
+      <ion-col size="6">
+        <div class="stat-box" (click)="goToVisitorLog()">
+          <ion-icon name="id-card-outline" class="visit-icon"></ion-icon>
+          <h3>Visitors</h3>
+        </div>
+      </ion-col>
+      }
+      <ion-col size="6">
+        <div class="stat-box" (click)="goToPayroll()">
+          <ion-icon name="wallet-outline" class="earn-icon"></ion-icon>
+          <h3>Payroll</h3>
+        </div>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+  }
+  <ion-list lines="full" class="menu-list">
+
+    @if(userRole === 'Admin'){
+    <ion-item button detail="true" (click)="goToOfficeLocation()">
+      <ion-icon slot="start" name="pin-outline" class="menu-icon secure-bg"></ion-icon>
+      <ion-label>
+        <h2>Add Office Location</h2>
+        <p>Set office geofence location</p>
+      </ion-label>
+    </ion-item>
+
+    <ion-item button detail="true" (click)="goToManageLeave()">
+      <ion-icon slot="start" name="calendar-clear-outline" class="menu-icon notify-bg"></ion-icon>
+      <ion-label>
+        <h2>Manage Leave Requests</h2>
+        <p>Approve or reject employee leaves</p>
+      </ion-label>
+    </ion-item>
+    }
+
+    <ion-item button detail="true" (click)="goToPrivacyPolicy()">
+      <ion-icon slot="start" name="shield-checkmark-outline" class="menu-icon secure-bg"></ion-icon>
+      <ion-label>
+        <h2>Legal Policies</h2>
+        <p>Terms of Service & Privacy Policy</p>
+      </ion-label>
+    </ion-item>
+
+    <!-- @if(userRole !== 'Staff'){
+
+    <ion-item button detail="true">
+      <ion-icon slot="start" name="person-outline" class="menu-icon profile-bg"></ion-icon>
+      <ion-label>
+        <h2>Edit Profile</h2>
+        <p>Update your personal information</p>
+      </ion-label>
+    </ion-item>
+
+    <ion-item button detail="true">
+      <ion-icon slot="start" name="notifications-outline" class="menu-icon notify-bg"></ion-icon>
+      <ion-label>
+        <h2>Notifications</h2>
+        <p>Manage notification preferences</p>
+      </ion-label>
+    </ion-item>
+    
+    <ion-item button detail="true">
+      <ion-icon slot="start" name="settings-outline" class="menu-icon settings-bg"></ion-icon>
+      <ion-label>
+        <h2>App Settings</h2>
+        <p>Language, theme, and more</p>
+      </ion-label>
+    </ion-item>
+    } -->
+
+    <ion-item button detail="true" (click)="goToHelpSupport()">
+      <ion-icon slot="start" name="help-circle-outline" class="menu-icon help-bg"></ion-icon>
+      <ion-label>
+        <h2>Help & Support</h2>
+        <p>FAQs and contact support</p>
+      </ion-label>
+    </ion-item>
+
+
+
+    <ion-item button detail="false" class="logout-item" (click)="logout()">
+      <ion-icon slot="start" name="log-out-outline" class="menu-icon logout-bg"></ion-icon>
+      <ion-label color="danger">Log Out</ion-label>
+    </ion-item>
+  </ion-list>
+
+</ion-content>

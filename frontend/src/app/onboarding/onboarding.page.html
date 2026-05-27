@@ -1,0 +1,69 @@
+<ion-content [fullscreen]="true" class="landing-page">
+  <div class="main-container">
+
+    <div class="logo-wrapper">
+      <div class="logo-circle">
+        <img src="assets/icon/brand_logo.png" alt="Money Metric Logo" />
+      </div>
+    </div>
+
+    <div class="header-section">
+      <h1>Money Metric</h1>
+      <p class="tagline">Your Financial Partner For Every Step</p>
+      <p class="description">
+        Manage leads, track income, and control expenses all in one powerful DSA management platform.
+      </p>
+    </div>
+
+    <ion-grid class="feature-grid">
+      <ion-row>
+        <ion-col size="6">
+          <div class="feature-card">
+            <div class="icon-box green-tint">
+              <ion-icon name="people-outline"></ion-icon>
+            </div>
+            <h3>Lead Management</h3>
+            <p>Track leads in real-time</p>
+          </div>
+        </ion-col>
+        <ion-col size="6">
+          <div class="feature-card">
+            <div class="icon-box green-tint">
+              <ion-icon name="wallet-outline"></ion-icon>
+            </div>
+            <h3>Income Tracking</h3>
+            <p>Monitor your earnings</p>
+          </div>
+        </ion-col>
+      </ion-row>
+
+      <ion-row>
+        <ion-col size="6">
+          <div class="feature-card">
+            <div class="icon-box green-tint">
+              <ion-icon name="receipt-outline"></ion-icon>
+            </div>
+            <h3>Expense Control</h3>
+            <p>Manage team expenses</p>
+          </div>
+        </ion-col>
+        <ion-col size="6">
+          <div class="feature-card">
+            <div class="icon-box green-tint">
+              <ion-icon name="bar-chart-outline"></ion-icon>
+            </div>
+            <h3>Dashboards</h3>
+            <p>Insights at a glance</p>
+          </div>
+        </ion-col>
+      </ion-row>
+    </ion-grid>
+
+    <div class="footer-section">
+      <ion-button expand="block" class="start-button" (click)="finishOnboarding()">
+        Let's Start <ion-icon slot="end" name="arrow-forward-outline"></ion-icon>
+      </ion-button>
+    </div>
+
+  </div>
+</ion-content>

@@ -1,0 +1,243 @@
+$p-emerald: #10b981;
+$p-emerald-dark: #059669;
+
+.modal-content {
+    --background: #fdfdfd;
+    --padding-top: 20px;
+    --padding-bottom: 20px;
+}
+
+/* Header Styling */
+ion-toolbar {
+    --background: #ffffff;
+    --color: #1a1a1a;
+    --border-style: none;
+    font-weight: 600;
+    
+    ion-title {
+        font-size: 1.1rem;
+        letter-spacing: -0.01em;
+    }
+
+    ion-button {
+        --color: #64748b;
+        font-weight: 700;
+        font-size: 0.9rem;
+        
+        &[color="primary"] {
+          --color: #{$p-emerald};
+        }
+    }
+}
+
+/* User Profile Section */
+.profile-section {
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    background: linear-gradient(135deg, #f0f4ff 0%, #f9faff 100%);
+    border-radius: 20px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(0, 82, 255, 0.05);
+
+    .avatar {
+        width: 52px;
+        height: 52px;
+        background: #ecfdf5;
+        color: #{$p-emerald-dark};
+        border: 1px solid rgba(16, 185, 129, 0.2);
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 1.3rem;
+        margin-right: 16px;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.12);
+    }
+
+    .user-info {
+        h2 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1a1a1a;
+        }
+
+        p {
+            margin: 2px 0 0;
+            font-size: 0.85rem;
+            color: #666;
+            font-weight: 500;
+        }
+    }
+}
+
+/* Form Styling */
+.section-title {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #888;
+    margin-bottom: 12px;
+    padding-left: 4px;
+}
+
+.input-grid {
+    margin-bottom: 24px;
+
+    .input-card {
+        background: #ffffff;
+        border: 1px solid #edf0f5;
+        border-radius: 16px;
+        padding: 4px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+        transition: all 0.2s ease;
+
+        &:focus-within {
+            border-color: #0052ff;
+            box-shadow: 0 4px 12px rgba(0, 82, 255, 0.08);
+        }
+
+        &.readonly {
+            background: #f8f9fb;
+            border-color: #f1f3f7;
+            
+            ion-label { color: #888; }
+            ion-input { color: #666; }
+        }
+
+        ion-item {
+            --background: transparent;
+            --padding-start: 12px;
+            --inner-padding-end: 12px;
+            --min-height: 48px;
+        }
+
+        ion-label {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #666;
+            margin-bottom: 2px;
+        }
+
+        ion-input {
+            --padding-top: 0;
+            --padding-bottom: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1a1a1a;
+        }
+
+        ion-icon {
+            color: #bdc4d1;
+            font-size: 1.2rem;
+            margin-right: 8px;
+        }
+    }
+}
+
+/* Payslip Summary Card */
+.summary-card {
+    background: #ffffff;
+    border-radius: 24px;
+    padding: 24px;
+    border: 1px solid #edf0f5;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+    margin-bottom: 32px;
+
+    .summary-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: #1a1a1a;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        
+        ion-icon {
+            margin-right: 8px;
+            color: #{$p-emerald};
+        }
+    }
+
+    .breakdown {
+        .breakdown-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.9rem;
+            color: #555;
+            font-weight: 500;
+
+            &.addition { color: #{$p-emerald}; }
+            &.deduction { color: #ef4444; }
+        }
+
+        .divider {
+            height: 1px;
+            background: #f1f3f7;
+            margin: 16px 0;
+        }
+
+        .net-salary-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 8px;
+
+            .label {
+                font-size: 0.8rem;
+                font-weight: 600;
+                color: #888;
+                margin-bottom: 4px;
+            }
+
+            .amount {
+                font-size: 2.4rem;
+                font-weight: 900;
+                color: #{$p-emerald-dark};
+                letter-spacing: -0.02em;
+                display: flex;
+                align-items: center;
+                
+                small {
+                    font-size: 1.3rem;
+                    margin-right: 2px;
+                    font-weight: 700;
+                }
+            }
+        }
+    }
+}
+
+/* Actions Section */
+/* Actions Section */
+.actions-footer {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 20px;
+
+    ion-button {
+      margin: 0;
+      height: 52px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      --border-radius: 16px;
+      
+      &.btn-draft {
+        --color: #{$p-emerald-dark};
+        --background: #ecfdf5;
+        font-weight: 700;
+        --box-shadow: none;
+      }
+      
+      &.btn-main {
+        --background: linear-gradient(135deg, #{$p-emerald}, #{$p-emerald-dark});
+        --color: #ffffff;
+        --box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+      }
+    }
+}

@@ -1,0 +1,17 @@
+<ion-content [fullscreen]="true" class="landing-page">
+    <div class="video-container" [class.ready]="videoLoaded">
+        <video #videoPlayer 
+               autoplay 
+               muted 
+               playsinline 
+               webkit-playsinline
+               preload="auto"
+               class="background-video" 
+               (ended)="onVideoEnd()"
+               (playing)="onVideoPlay()">
+            <source src="assets/video/MV_landing.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+        <div class="overlay" *ngIf="!videoLoaded"></div>
+    </div>
+</ion-content>

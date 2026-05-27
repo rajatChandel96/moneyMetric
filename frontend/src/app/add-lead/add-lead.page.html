@@ -1,0 +1,298 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="modern-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button (click)="back()" defaultHref="/tabs/lead"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <strong>{{ isEditMode ? 'Edit' : 'Add' }} Lead</strong>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Decorative Background -->
+  <div class="decorative-blob blob-1"></div>
+  <div class="decorative-blob blob-2"></div>
+
+  <div class="form-container ion-padding">
+    <form #leadForm="ngForm">
+
+      <!-- Personal Details Card -->
+      <ion-card class="premium-card">
+        <ion-card-header>
+          <div class="section-title">
+            <ion-icon name="person-outline"></ion-icon> Personal Details
+          </div>
+        </ion-card-header>
+
+        <ion-card-content>
+          <div class="p-input-group full-width">
+            <label>Customer Name *</label>
+            <div class="p-input-well" [class.invalid]="customerName.invalid && customerName.touched">
+              <ion-icon name="person-outline"></ion-icon>
+              <ion-input [(ngModel)]="lead.customerName" name="customerName" #customerName="ngModel" required
+                placeholder="Enter customer's full name"></ion-input>
+            </div>
+            <div class="error-msg" *ngIf="customerName.invalid && customerName.touched">
+              Customer name is required
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Mobile Number *</label>
+            <div class="p-input-well" [class.invalid]="customerMobile.invalid && customerMobile.touched">
+              <ion-icon name="call-outline"></ion-icon>
+              <ion-input type="tel" [(ngModel)]="lead.customerMobile" name="customerMobile" #customerMobile="ngModel"
+                required pattern="^[0-9]{10}$" maxlength="10" placeholder="9876543210"></ion-input>
+            </div>
+            <div class="error-msg" *ngIf="customerMobile.invalid && customerMobile.touched">
+              <span *ngIf="customerMobile.errors?.['required']">Mobile number is required</span>
+              <span *ngIf="customerMobile.errors?.['pattern']">Enter a valid 10-digit mobile number</span>
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Customer Address *</label>
+            <div class="p-input-well" [class.invalid]="customerAddress.invalid && customerAddress.touched">
+              <ion-icon name="map-outline"></ion-icon>
+              <ion-textarea rows="2" [(ngModel)]="lead.customerAddress" name="customerAddress"
+                #customerAddress="ngModel" required placeholder="Enter complete residential address..."></ion-textarea>
+            </div>
+            <div class="error-msg" *ngIf="customerAddress.invalid && customerAddress.touched">
+              Address is required
+            </div>
+          </div>
+
+          <ng-container *ngIf="isEditMode && status?.toUpperCase() !== 'NEW'">
+            <div class="p-input-group full-width">
+              <label>Aadhar Number</label>
+              <div class="p-input-well" [class.invalid]="aadharNumber.invalid && aadharNumber.touched">
+                <ion-icon name="card-outline"></ion-icon>
+                <ion-input type="tel" [(ngModel)]="lead.aadharNumber" name="aadharNumber" #aadharNumber="ngModel"
+                  pattern="^[0-9]{12}$" maxlength="12" placeholder="12-digit Aadhar number"></ion-input>
+              </div>
+              <div class="error-msg" *ngIf="aadharNumber.invalid && aadharNumber.touched">
+                Enter a valid 12-digit Aadhar number
+              </div>
+            </div>
+
+            <div class="p-input-group full-width">
+              <label>PAN Number</label>
+              <div class="p-input-well" [class.invalid]="panNumber.invalid && panNumber.touched">
+                <ion-icon name="id-card-outline"></ion-icon>
+                <ion-input [(ngModel)]="lead.panNumber" name="panNumber" #panNumber="ngModel"
+                  pattern="^[A-Z]{5}[0-9]{4}[A-Z]{1}$" maxlength="10" placeholder="ABCDE1234F"></ion-input>
+              </div>
+              <div class="error-msg" *ngIf="panNumber.invalid && panNumber.touched">
+                Enter a valid PAN (e.g. ABCDE1234F)
+              </div>
+            </div>
+
+            <div class="p-input-group full-width">
+              <label>Customer Segment</label>
+              <div class="p-input-well" [class.invalid]="customerSegment.invalid && customerSegment.touched">
+                <ion-icon name="people-outline"></ion-icon>
+                <ion-input [(ngModel)]="lead.customerSegment" name="customerSegment" #customerSegment="ngModel"
+                  placeholder="e.g. Salaried, Business Owner"></ion-input>
+              </div>
+              <div class="error-msg" *ngIf="customerSegment.invalid && customerSegment.touched">
+                Enter a valid segment
+              </div>
+            </div>
+
+            <div class="p-input-group full-width">
+              <label>Nature of Income</label>
+              <div class="p-input-well" [class.invalid]="natureOfIncome.invalid && natureOfIncome.touched">
+                <ion-icon name="briefcase-outline"></ion-icon>
+                <ion-input [(ngModel)]="lead.natureOfIncome" name="natureOfIncome" #natureOfIncome="ngModel"
+                  placeholder="e.g. Salary, Business Profit"></ion-input>
+              </div>
+              <div class="error-msg" *ngIf="natureOfIncome.invalid && natureOfIncome.touched">
+                Enter nature of income
+              </div>
+            </div>
+
+            <div class="p-input-group full-width">
+              <label>Income Amount</label>
+              <div class="p-input-well" [class.invalid]="incomeAmount.invalid && incomeAmount.touched">
+                <span class="currency-symbol">₹</span>
+                <ion-input type="number" [(ngModel)]="lead.incomeAmount" name="incomeAmount" #incomeAmount="ngModel"
+                  placeholder="Annual Income"></ion-input>
+              </div>
+              <div class="error-msg" *ngIf="incomeAmount.invalid && incomeAmount.touched">
+                Enter a valid amount
+              </div>
+            </div>
+
+            <div class="p-input-group full-width">
+              <label>Working Location</label>
+              <div class="p-input-well" [class.invalid]="workingLocation.invalid && workingLocation.touched">
+                <ion-icon name="location-outline"></ion-icon>
+                <ion-input [(ngModel)]="lead.workingLocation" name="workingLocation" #workingLocation="ngModel"
+                  placeholder="Current Office/Business Location"></ion-input>
+              </div>
+              <div class="error-msg" *ngIf="workingLocation.invalid && workingLocation.touched">
+                Enter working location
+              </div>
+            </div>
+          </ng-container>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Property & Loan Card -->
+      <ion-card class="premium-card">
+        <ion-card-header>
+          <div class="section-title">
+            <ion-icon name="home-outline"></ion-icon> Property & Loan
+          </div>
+        </ion-card-header>
+
+        <ion-card-content>
+          <div class="p-input-group full-width">
+            <label>Loan Type *</label>
+            <div class="p-input-well" [class.invalid]="loanType.invalid && loanType.touched">
+              <ion-icon name="cash-outline"></ion-icon>
+              <ion-select [(ngModel)]="lead.loanType" name="loanType" #loanType="ngModel" required
+                placeholder="Select Loan Type" interface="popover">
+                <ion-select-option value="Home Loan">Home Loan</ion-select-option>
+                <ion-select-option value="Personal Loan">Personal Loan</ion-select-option>
+                <ion-select-option value="Business Loan">Business Loan</ion-select-option>
+                <ion-select-option value="Mortgage Loan">Mortgage Loan</ion-select-option>
+                <ion-select-option value="Car Loan">Car Loan</ion-select-option>
+              </ion-select>
+            </div>
+            <div class="error-msg" *ngIf="loanType.invalid && loanType.touched">
+              Loan type is required
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Requirement Amount *</label>
+            <div class="p-input-well" [class.invalid]="loanAmount.invalid && loanAmount.touched">
+              <span class="currency-symbol">₹</span>
+              <ion-input type="number" [(ngModel)]="lead.loanAmount" name="loanAmount" #loanAmount="ngModel" required
+                placeholder="Required Loan Amount"></ion-input>
+            </div>
+            <div class="error-msg" *ngIf="loanAmount.invalid && loanAmount.touched">
+              Requirement amount is required
+            </div>
+          </div>
+
+          <ng-container *ngIf="isEditMode && status?.toUpperCase() !== 'NEW'">
+            <div class="p-input-group full-width">
+              <label>Property Address</label>
+              <div class="p-input-well" [class.invalid]="propertyAddress.invalid && propertyAddress.touched">
+                <ion-icon name="map-outline"></ion-icon>
+                <ion-textarea rows="2" [(ngModel)]="lead.propertyAddress" name="propertyAddress"
+                  #propertyAddress="ngModel" placeholder="Property Location..."></ion-textarea>
+              </div>
+              <div class="error-msg" *ngIf="propertyAddress.invalid && propertyAddress.touched">
+                Enter property address
+              </div>
+            </div>
+
+            <div class="p-input-group full-width">
+              <label>Type of Property</label>
+              <div class="p-input-well" [class.invalid]="propertyType.invalid && propertyType.touched">
+                <ion-icon name="business-outline"></ion-icon>
+                <ion-input [(ngModel)]="lead.propertyType" name="propertyType" #propertyType="ngModel"
+                  placeholder="e.g. Notary, Patta, Registry"></ion-input>
+              </div>
+              <div class="error-msg" *ngIf="propertyType.invalid && propertyType.touched">
+                Enter property type
+              </div>
+            </div>
+
+            <div class="p-input-group full-width">
+              <label>Nature of Property</label>
+              <div class="p-input-well" [class.invalid]="propertyNature.invalid && propertyNature.touched">
+                <ion-icon name="layers-outline"></ion-icon>
+                <ion-input [(ngModel)]="lead.propertyNature" name="propertyNature" #propertyNature="ngModel"
+                  placeholder="e.g. Diverted, RERA"></ion-input>
+              </div>
+              <div class="error-msg" *ngIf="propertyNature.invalid && propertyNature.touched">
+                Enter property nature
+              </div>
+            </div>
+
+            <div class="p-input-group full-width">
+              <label>Product Discussed</label>
+              <div class="p-input-well" [class.invalid]="productDiscussed.invalid && productDiscussed.touched">
+                <ion-icon name="chatbubble-outline"></ion-icon>
+                <ion-input [(ngModel)]="lead.productDiscussed" name="productDiscussed" #productDiscussed="ngModel"
+                  placeholder="e.g. Home Loan, LAP"></ion-input>
+              </div>
+              <div class="error-msg" *ngIf="productDiscussed.invalid && productDiscussed.touched">
+                Enter product discussed
+              </div>
+            </div>
+
+            <div class="p-input-group full-width">
+              <label>Product Calls</label>
+              <div class="p-input-well" [class.invalid]="productCalls.invalid && productCalls.touched">
+                <ion-icon name="headset-outline"></ion-icon>
+                <ion-input type="text" [(ngModel)]="lead.productCalls" name="productCalls" #productCalls="ngModel"
+                  placeholder="Product Status"></ion-input>
+              </div>
+              <div class="error-msg" *ngIf="productCalls.invalid && productCalls.touched">
+                Enter product status
+              </div>
+            </div>
+
+            <div class="p-input-group full-width">
+              <label>ROI Committed (%)</label>
+              <div class="p-input-well" [class.invalid]="roiCommitted.invalid && roiCommitted.touched">
+                <ion-icon name="trending-up-outline"></ion-icon>
+                <ion-input type="number" [(ngModel)]="lead.roiCommitted" name="roiCommitted" #roiCommitted="ngModel"
+                  placeholder="e.g. 8.5"></ion-input>
+              </div>
+              <div class="error-msg" *ngIf="roiCommitted.invalid && roiCommitted.touched">
+                Enter valid ROI
+              </div>
+            </div>
+          </ng-container>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Reference Details Card -->
+      <ion-card class="premium-card" *ngIf="isEditMode && status?.toUpperCase() !== 'NEW'">
+        <ion-card-header>
+          <div class="section-title">
+            <ion-icon name="people-circle-outline"></ion-icon> Reference Details
+          </div>
+        </ion-card-header>
+
+        <ion-card-content>
+          <div class="p-input-group full-width">
+            <label>Sub Reference Name</label>
+            <div class="p-input-well">
+              <ion-icon name="person-circle-outline"></ion-icon>
+              <ion-input [(ngModel)]="lead.subReferenceName" name="subReferenceName"
+                placeholder="Secondary Reference Name"></ion-input>
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Sub Reference Mobile</label>
+            <div class="p-input-well" [class.invalid]="subReferenceMobile.invalid && subReferenceMobile.touched">
+              <ion-icon name="call-outline"></ion-icon>
+              <ion-input type="tel" [(ngModel)]="lead.subReferenceMobile" name="subReferenceMobile"
+                #subReferenceMobile="ngModel" pattern="^[0-9]{10}$" maxlength="10"
+                placeholder="Secondary Reference Number"></ion-input>
+            </div>
+            <div class="error-msg" *ngIf="subReferenceMobile.invalid && subReferenceMobile.touched">
+              Enter a valid 10-digit mobile number
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-button expand="block" class="submit-btn" (click)="submitLead()" [disabled]="leadForm.invalid">
+        <ion-icon [name]="isEditMode ? 'create-outline' : 'add-circle-outline'"></ion-icon>
+        {{ isEditMode ? 'Update Lead' : 'Create Lead' }}
+      </ion-button>
+
+      <div style="height: 40px;"></div>
+    </form>
+  </div>
+</ion-content>

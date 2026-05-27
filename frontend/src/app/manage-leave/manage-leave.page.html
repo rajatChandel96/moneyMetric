@@ -1,0 +1,235 @@
+<ion-header class="ion-no-border premium-header">
+    <ion-toolbar class="white-toolbar">
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="/profile" class="custom-back-btn"></ion-back-button>
+        </ion-buttons>
+        <ion-title class="main-title">Leave Requests</ion-title>
+    </ion-toolbar>
+
+    <div class="segment-container-v3">
+        <ion-segment [value]="activeTab" (ionChange)="segmentChanged($event)" mode="ios" class="compact-segment">
+            <ion-segment-button value="pending" class="segment-btn">
+                <div class="segment-btn-content">
+                    <span class="label">Pending</span>
+                    <span class="count-dot" *ngIf="pendingLeaves.length > 0">{{ pendingLeaves.length }}</span>
+                </div>
+            </ion-segment-button>
+            <ion-segment-button value="monthly" class="segment-btn">
+                <div class="segment-btn-content">
+                    <span class="label">All Leaves</span>
+                </div>
+            </ion-segment-button>
+        </ion-segment>
+    </div>
+
+    <!-- Month Selection Bar (Similar to Expense Month Picker) -->
+    <div class="month-bar" *ngIf="activeTab === 'monthly'">
+        <button class="nav-btn" (click)="changeMonth(-1)">
+            <ion-icon name="chevron-back-outline"></ion-icon>
+        </button>
+
+        <div class="date-center">
+            <div class="date-pill" id="open-month-picker-leave">
+                {{ formattedMonth }}
+            </div>
+            <ion-popover trigger="open-month-picker-leave" show-backdrop="false" class="date-popover">
+                <ng-template>
+                    <ion-datetime presentation="month-year" [value]="ionDate"
+                        (ionChange)="onMonthChange($event)"></ion-datetime>
+                </ng-template>
+            </ion-popover>
+        </div>
+
+        <button class="nav-btn" (click)="changeMonth(1)">
+            <ion-icon name="chevron-forward-outline"></ion-icon>
+        </button>
+    </div>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="premium-content">
+    <ion-refresher slot="fixed" (ionRefresh)="fetchLeaves($event)" class="custom-refresher">
+        <ion-refresher-content></ion-refresher-content>
+    </ion-refresher>
+
+    <div class="page-container-v3">
+        <!-- LOADING SKELETON STATE -->
+        <div *ngIf="isLoading" class="skeleton-list">
+            <div *ngFor="let i of [1,2,3]" class="skeleton-card-mini">
+                <ion-skeleton-text animated class="sk-avatar"></ion-skeleton-text>
+                <div class="sk-meta">
+                    <ion-skeleton-text animated class="sk-title"></ion-skeleton-text>
+                    <ion-skeleton-text animated class="sk-subtitle"></ion-skeleton-text>
+                </div>
+            </div>
+        </div>
+
+        <!-- ACTUAL CONTENT -->
+        <div *ngIf="!isLoading">
+
+            <!-- 1. PENDING LEAVE REQUESTS -->
+            <ng-container *ngIf="activeTab === 'pending'">
+                <!-- Empty State -->
+                <div *ngIf="pendingLeaves.length === 0" class="compact-empty-state">
+                    <div class="empty-icon success-tint">
+                        <ion-icon name="checkmark-done-circle-outline"></ion-icon>
+                    </div>
+                    <h3>All Caught Up</h3>
+                    <p>No pending leave requests at the moment.</p>
+                </div>
+
+                <!-- Requests List -->
+                <div class="compact-list" *ngIf="pendingLeaves.length > 0">
+                    <div *ngFor="let leave of pendingLeaves" class="compact-card pending-card"
+                        [class.is-expanded]="leave.isExpanded">
+
+                        <!-- Header / Compressed View -->
+                        <div class="card-main-row" (click)="leave.isExpanded = !leave.isExpanded">
+                            <div class="employee-avatar">
+                                {{ getInitials(leave.employeeName) }}
+                            </div>
+
+                            <div class="employee-meta">
+                                <h4 class="emp-name">{{ leave.employeeName }}</h4>
+                                <div class="emp-sub-row">
+                                    <span class="emp-code">ID: {{ leave.employeeCode }}</span>
+                                    <span class="dot-separator">•</span>
+                                    <span class="date-badge">{{ formatDate(leave.startDate) | date:'MMM d' }}</span>
+                                </div>
+                            </div>
+
+                            <!-- Action Icons -->
+                            <div class="action-icons-group" (click)="$event.stopPropagation()">
+                                <button class="icon-action-btn reject-icon-btn" (click)="rejectLeave(leave)"
+                                    title="Reject Request">
+                                    <ion-icon name="close-outline"></ion-icon>
+                                </button>
+                                <button class="icon-action-btn approve-icon-btn" (click)="approveLeave(leave)"
+                                    title="Approve Request">
+                                    <ion-icon name="checkmark-outline"></ion-icon>
+                                </button>
+                            </div>
+
+                            <ion-icon [name]="leave.isExpanded ? 'chevron-up-outline' : 'chevron-down-outline'"
+                                class="card-chevron"></ion-icon>
+                        </div>
+
+                        <!-- Collapsible Body / Details View as Table -->
+                        <div class="card-expanded-body" *ngIf="leave.isExpanded">
+                            <table class="compact-detail-table">
+                                <tbody>
+                                    <tr>
+                                        <td class="table-label">
+                                            <ion-icon name="calendar-outline"></ion-icon>
+                                            <span>Period</span>
+                                        </td>
+                                        <td class="table-value text-bold">
+                                            {{ formatDate(leave.startDate) }} — {{ formatDate(leave.endDate) }}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="table-label">
+                                            <ion-icon name="bookmark-outline"></ion-icon>
+                                            <span>Type</span>
+                                        </td>
+                                        <td class="table-value">
+                                            <span class="type-badge-mini">{{ leave.leaveType }}</span>
+                                        </td>
+                                    </tr>
+                                    <tr *ngIf="leave.reason">
+                                        <td class="table-label">
+                                            <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
+                                            <span>Reason</span>
+                                        </td>
+                                        <td class="table-value reason-cell">
+                                            "{{ leave.reason }}"
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            </ng-container>
+
+            <!-- 2. ALL LEAVE RECORDS (HISTORY) -->
+            <ng-container *ngIf="activeTab === 'monthly'">
+                <!-- Empty State -->
+                <div *ngIf="monthlyLeaves.length === 0" class="compact-empty-state">
+                    <div class="empty-icon neutral-tint">
+                        <ion-icon name="calendar-outline"></ion-icon>
+                    </div>
+                    <h3>No Leaves Logged</h3>
+                    <p>No records found for the selected period.</p>
+                </div>
+
+                <!-- History Grid -->
+                <div class="compact-list" *ngIf="monthlyLeaves.length > 0">
+                    <div *ngFor="let leave of monthlyLeaves" class="compact-card history-card-item"
+                        [class.is-expanded]="leave.isExpanded"
+                        [class.approved-border]="leave.leaveStatus === 'APPROVED'"
+                        [class.rejected-border]="leave.leaveStatus === 'REJECTED'">
+
+                        <!-- Header Row -->
+                        <div class="card-main-row" (click)="leave.isExpanded = !leave.isExpanded">
+                            <div class="employee-avatar secondary-avatar">
+                                {{ getInitials(leave.employeeName) }}
+                            </div>
+
+                            <div class="employee-meta">
+                                <h4 class="emp-name font-medium">{{ leave.employeeName }}</h4>
+                                <span class="emp-code">{{ formatDate(leave.startDate) }}</span>
+                            </div>
+
+                            <div class="history-status-section">
+                                <span class="status-tag" [class.status-approved]="leave.leaveStatus === 'APPROVED'"
+                                    [class.status-rejected]="leave.leaveStatus === 'REJECTED'"
+                                    [class.status-pending]="leave.leaveStatus !== 'APPROVED' && leave.leaveStatus !== 'REJECTED'">
+                                    {{ leave.leaveStatus }}
+                                </span>
+                            </div>
+
+                            <!-- Single Reject Icon Button if Approved -->
+                            <div class="action-icons-group" *ngIf="leave.leaveStatus === 'APPROVED'"
+                                (click)="$event.stopPropagation()">
+                                <button class="icon-action-btn reject-appointment-icon-btn" (click)="rejectLeave(leave)"
+                                    title="Reject Request">
+                                    <ion-icon name="close-circle-outline"></ion-icon>
+                                </button>
+                            </div>
+
+                            <ion-icon [name]="leave.isExpanded ? 'chevron-up-outline' : 'chevron-down-outline'"
+                                class="card-chevron"></ion-icon>
+                        </div>
+
+                        <!-- Collapsible Body as Table -->
+                        <div class="card-expanded-body" *ngIf="leave.isExpanded">
+                            <table class="compact-detail-table">
+                                <tbody>
+                                    <tr>
+                                        <td class="table-label">
+                                            <ion-icon name="bookmark-outline"></ion-icon>
+                                            <span>Type</span>
+                                        </td>
+                                        <td class="table-value text-bold">{{ leave.leaveType }}</td>
+                                    </tr>
+                                    <tr *ngIf="leave.reason">
+                                        <td class="table-label">
+                                            <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
+                                            <span>Reason</span>
+                                        </td>
+                                        <td class="table-value reason-cell italic">
+                                            "{{ leave.reason }}"
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                </div>
+            </ng-container>
+
+        </div>
+    </div>
+</ion-content>

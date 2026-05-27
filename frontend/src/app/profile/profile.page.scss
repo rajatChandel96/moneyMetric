@@ -1,0 +1,230 @@
+  ion-content {
+    // --background: #f8f9fa;
+  }
+
+  /* Back Button Wrapper */
+  .back-avatar {
+    width: 44px;
+    height: 44px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 16px 0 0 16px;
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    color: #444;
+    cursor: pointer;
+    transition: transform 0.2s;
+
+    &:active {
+      transform: scale(0.95);
+    }
+
+    ion-icon {
+      font-size: 1.2rem;
+    }
+  }
+
+  /* Main Profile Card */
+  .main-card {
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.03);
+    margin: 20px 16px;
+    background: white;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+
+    ion-card-content {
+      padding-top: 30px;
+      padding-bottom: 30px;
+    }
+
+    .profile-pic-container {
+      width: 50%;
+      // height: 110px;
+      margin: 0 auto 15px;
+      // background: linear-gradient(135deg, #1b5e20, #66bb6a);
+      // border-radius: 50%;
+      padding: 4px;
+      /* Border width */
+      // box-shadow: 0 8px 16px rgba(27, 94, 32, 0.2);
+
+      .profile-pic {
+        width: 100%;
+        height: 100%;
+        // border-radius: 50%;
+        background: white;
+        object-fit: cover;
+        // border: 4px solid white;
+      }
+    }
+
+    h2 {
+      font-weight: 800;
+      color: #1a1a1a;
+      margin: 0 0 6px 0;
+      font-size: 1.5rem;
+      letter-spacing: -0.5px;
+    }
+
+    p {
+      color: #888;
+      font-size: 0.95rem;
+      margin: 0 0 15px 0;
+      font-weight: 500;
+    }
+
+    .gold-badge {
+      --background: linear-gradient(135deg, #fff8e1, #ffecb3);
+      --color: #f57f17;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      letter-spacing: 0.5px;
+      box-shadow: 0 2px 6px rgba(245, 127, 23, 0.15);
+
+      ion-icon {
+        margin-right: 4px;
+        font-size: 1rem;
+        vertical-align: text-bottom;
+      }
+    }
+  }
+
+  /* Stats Grid */
+  .stats-grid {
+    padding: 0 10px;
+    /* Offset margin */
+    margin-bottom: 25px;
+
+    ion-col {
+      padding: 6px;
+    }
+
+    .stat-box {
+      background: white;
+      padding: 16px 10px;
+      border-radius: 18px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+      height: 100%;
+      transition: transform 0.2s;
+      border: 1px solid rgba(0, 0, 0, 0.02);
+
+      &:active {
+        transform: scale(0.98);
+        background: #fafafa;
+      }
+
+      ion-icon {
+        font-size: 1.6rem;
+        padding: 10px;
+        border-radius: 14px;
+        margin-bottom: 10px;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+      }
+
+      .leads-icon {
+        color: #2e7d32;
+        background: #e8f5e9;
+      }
+
+      .conv-icon {
+        color: #1565c0;
+        background: #e3f2fd;
+      }
+
+      .visit-icon {
+        color: #7b1fa2;
+        background: #f3e5f5;
+      }
+
+      .earn-icon {
+        color: #ef6c00;
+        background: #fff3e0;
+      }
+
+      h3 {
+        margin: 0;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: #444;
+      }
+    }
+  }
+
+  /* Menu List */
+  .menu-list {
+    background: transparent;
+    padding: 0 16px 40px;
+
+    ion-item {
+      --background: white;
+      --padding-start: 16px;
+      --inner-padding-end: 16px;
+      --min-height: 70px;
+      border-radius: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+
+      &::part(native) {
+        border-radius: 16px;
+      }
+
+      h2 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #333;
+        margin-bottom: 2px;
+      }
+
+      p {
+        font-size: 0.8rem;
+        color: #999;
+      }
+
+      .menu-icon {
+        padding: 10px;
+        border-radius: 12px;
+        font-size: 1.2rem;
+        margin-right: 16px;
+      }
+
+      .profile-bg {
+        background: #e0f2f1;
+        color: #009688;
+      }
+
+      .notify-bg {
+        background: #e3f2fd;
+        color: #2196f3;
+      }
+
+      .secure-bg {
+        background: #ede7f6;
+        color: #673ab7;
+      }
+
+      .settings-bg {
+        background: #fff3e0;
+        color: #ff9800;
+      }
+
+      .help-bg {
+        background: #fce4ec;
+        color: #e91e63;
+      }
+
+      .logout-bg {
+        background: #ffebee;
+        color: #d32f2f;
+      }
+    }
+
+    .logout-item {
+      h2 {
+        color: #d32f2f;
+      }
+    }
+  }

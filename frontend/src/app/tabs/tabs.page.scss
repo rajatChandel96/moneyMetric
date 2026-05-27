@@ -1,0 +1,40 @@
+ion-tab-bar {
+  --border: 1px solid #f0f0f0;
+  --background: #ffffff;
+  height: 75px;
+}
+
+ion-tab-button {
+  --color: #8a8a8a;          /* Default gray for inactive icons/text */
+  --color-selected: #386641; /* Dark green for active text label */
+  
+  ion-label {
+    font-size: 11px;
+    font-weight: 500;
+  }
+
+  .icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    transition: all 0.2s ease-in-out; /* Smooth transition when switching */
+    
+    ion-icon {
+      font-size: 22px;
+    }
+  }
+}
+
+/* Logic for the ACTIVE (selected) tab */
+.tab-selected {
+  .icon-wrapper {
+    background-color: #588157; /* Green circle background */
+    
+    ion-icon {
+      color: #ffffff !important; /* Forces icon to be white when active */
+    }
+  }
+}

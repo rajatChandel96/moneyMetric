@@ -1,0 +1,423 @@
+/* Minimalist Professional Design System */
+$slate-50: #f8fafc;
+$slate-100: #f1f5f9;
+$slate-200: #e2e8f0;
+$slate-400: #94a3b8;
+$slate-600: #475569;
+$slate-700: #334155;
+$slate-900: #0f172a;
+$blue-600: #2563eb;
+$surface: #ffffff;
+$p-emerald: #10b981;
+$p-emerald-dark: #059669;
+
+ion-buttons {
+  margin-left: 8px;
+
+  ion-back-button {
+    --color: #{$p-emerald};
+  }
+}
+
+ion-content {
+  // --background: #{$slate-50};
+}
+
+.white-toolbar {
+  --background: #ffffff;
+  --border-width: 0;
+
+  ion-title {
+    font-weight: 850;
+    color: #000;
+    letter-spacing: -0.8px;
+    font-size: 1.3rem;
+  }
+
+  .header-filter-btn {
+    --color: #{$slate-900};
+    font-size: 1.2rem;
+  }
+}
+
+.header-controls {
+  background: $surface;
+  padding: 0 16px 8px;
+  border-bottom: 1px solid $slate-100;
+
+  .segment-container {
+    padding: 4px;
+  }
+
+  .slim-segment {
+    --background: #{$slate-50};
+    // height: 36px;
+    border-radius: 10px;
+    padding: 2px;
+
+    ion-segment-button {
+      --indicator-color: #{$surface};
+      --color: #{$slate-600};
+      --color-checked: #{$slate-900};
+      --indicator-box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: none;
+      min-height: 25px;
+      border-radius: 8px;
+    }
+  }
+
+  .search-row {
+    margin-top: 4px;
+
+    .compact-search {
+      width: 100%;
+      --background: #{$slate-50};
+      --placeholder-color: #{$slate-400};
+      --icon-color: #{$slate-600};
+      --border-radius: 12px;
+      padding: 0;
+      height: 38px;
+      margin: 0;
+    }
+  }
+}
+
+.toolbar-date-btn {
+  --padding-start: 12px;
+  --padding-end: 8px;
+  height: 38px;
+  --background: #{$slate-50};
+  --border-radius: 10px;
+  margin-right: 8px;
+  text-transform: none;
+
+  span {
+    font-weight: 800;
+    font-size: 0.85rem;
+    color: $slate-900;
+  }
+
+  &:active {
+    opacity: 0.7;
+    transform: scale(0.96);
+  }
+}
+
+.invoice-list-container {
+  padding: 8px 0 100px;
+}
+
+.inv-card {
+  display: flex;
+  align-items: stretch;
+  margin: 0 16px 12px;
+  background: $surface;
+  border-radius: 16px;
+  border: 1px solid $slate-200;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  cursor: pointer;
+
+  &:active {
+    transform: scale(0.98);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  }
+
+  .inv-accent {
+    width: 6px;
+    background: linear-gradient(to bottom, #{$p-emerald}, #{$p-emerald-dark});
+    border-radius: 0;
+    flex-shrink: 0;
+  }
+
+  .inv-body {
+    flex: 1;
+    padding: 14px 16px;
+    min-width: 0;
+  }
+
+  .inv-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 10px;
+
+    .inv-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+
+      .inv-name {
+        font-size: 1rem;
+        font-weight: 800;
+        color: $slate-900;
+        letter-spacing: -0.2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .inv-id {
+        font-size: 0.7rem;
+        font-weight: 700;
+        color: $slate-400;
+        letter-spacing: 0.4px;
+      }
+    }
+
+    .inv-amount {
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+      flex-shrink: 0;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      padding: 4px 10px;
+
+      .inv-rupee {
+        font-size: 0.8rem;
+        font-weight: 800;
+        color: $blue-600;
+      }
+
+      .inv-total {
+        font-size: 1.05rem;
+        font-weight: 900;
+        color: $blue-600;
+        letter-spacing: -0.3px;
+      }
+    }
+  }
+
+  .inv-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 20px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      white-space: nowrap;
+
+      ion-icon {
+        font-size: 12px;
+      }
+
+      &.chip-date {
+        background: $slate-100;
+        color: $slate-600;
+      }
+
+      &.chip-type {
+        background: #fef3c7;
+        color: #92400e;
+        text-transform: capitalize;
+      }
+
+      &.chip-loan {
+        background: #dcfce7;
+        color: #166534;
+      }
+
+      &.chip-author {
+        background: #eff6ff;
+        color: $blue-600;
+      }
+    }
+  }
+
+  .inv-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid $slate-100;
+
+    .act-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 14px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+
+      ion-icon {
+        font-size: 13px;
+      }
+
+      &:active {
+        opacity: 0.7;
+      }
+
+      &.act-edit {
+        background: #eff6ff;
+        color: $blue-600;
+      }
+
+      &.act-delete {
+        background: #fff1f2;
+        color: #e11d48;
+      }
+
+      &.act-whatsapp {
+        background: #e8f5e9;
+        color: #2e7d32;
+      }
+    }
+  }
+}
+
+
+/* Modals & Popups */
+ion-modal {
+  --border-radius: 24px 24px 0 0;
+
+  &::part(content) {
+    box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.05);
+  }
+}
+
+.preview-box {
+  padding: 8px 0 24px;
+
+  .details-table {
+    background: #f8fafc;
+    border: 1px solid $slate-200;
+    border-radius: 16px;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.5), 0 2px 10px rgba(0, 0, 0, 0.02);
+
+    &.highlight-table {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+
+      .total-row .val {
+        color: $blue-600;
+      }
+    }
+
+    .section-badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #4338ca;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+
+      &.matrix {
+        background: #fef3c7;
+        color: #b45309;
+      }
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      .key {
+        font-size: 13px;
+        color: $slate-600;
+        font-weight: 600;
+      }
+
+      .val {
+        font-size: 14px;
+        color: $slate-900;
+        font-weight: 700;
+      }
+
+      &.total-row {
+        margin-top: 8px;
+        padding-top: 16px;
+        border-top: 1px solid $slate-200;
+
+        .key {
+          color: $slate-900;
+          font-weight: 800;
+          font-size: 15px;
+        }
+
+        .val {
+          color: $blue-600;
+          font-weight: 900;
+          font-size: 18px;
+        }
+      }
+    }
+  }
+}
+
+.empty-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80px 40px;
+  text-align: center;
+
+  ion-icon {
+    font-size: 64px;
+    color: $slate-200;
+    margin-bottom: 20px;
+  }
+
+  h3 {
+    margin: 0;
+    font-weight: 800;
+    color: $slate-700;
+    font-size: 1.1rem;
+  }
+
+  p {
+    margin: 8px 0 0;
+    color: $slate-400;
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+}
+
+ion-fab-button {
+  --background: linear-gradient(135deg, #{$p-emerald}, #{$p-emerald-dark});
+  --box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+}
+
+.download-pdf-btn {
+  --background: linear-gradient(135deg, #{$p-emerald}, #{$p-emerald-dark});
+  --color: #ffffff;
+  --box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+  font-weight: 800;
+  height: 56px;
+  --border-radius: 16px;
+  margin: 16px 0;
+  text-transform: none;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+
+  &:active {
+    transform: scale(0.97);
+  }
+}

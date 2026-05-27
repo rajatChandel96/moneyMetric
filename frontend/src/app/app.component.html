@@ -1,0 +1,7 @@
+<ion-app>
+  <ion-router-outlet></ion-router-outlet>
+
+  <div class="global-loader-overlay" *ngIf="commonService.isLoading$ | async">
+    <app-loader [message]="(commonService.loadingMessage$ | async) || 'Please wait...'"></app-loader>
+  </div>
+</ion-app>

@@ -1,0 +1,400 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button (click)="back()"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <h1>{{ isEditMode ? 'Edit Member' : 'Add Member' }}</h1>
+      <!-- <p class="subtitle">{{ isEditMode ? 'Update member details below' : 'Fill in the details to onboard a new team
+        member' }}</p> -->
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="page-content">
+  <form [formGroup]="teamForm" class="form-body">
+
+    <!-- ── SECTION: Basic Info ── -->
+    <div class="form-card">
+      <div class="card-header">
+        <div class="card-icon-wrap">
+          <ion-icon name="person-outline"></ion-icon>
+        </div>
+        <span>Basic Information</span>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Full Name <span class="req">*</span></label>
+        <div class="field-input-wrap"
+          [class.has-error]="teamForm.get('name')?.touched && teamForm.get('name')?.invalid">
+          <ion-icon name="person-outline" class="input-icon"></ion-icon>
+          <ion-input type="text" placeholder="E.g. Rahul Sharma" formControlName="name"
+            class="styled-input"></ion-input>
+        </div>
+        <div class="error-row" *ngIf="teamForm.get('name')?.touched && teamForm.get('name')?.errors?.['required']">
+          <ion-icon name="alert-circle-outline"></ion-icon> Full name is required
+        </div>
+        <div class="error-row" *ngIf="teamForm.get('name')?.touched && teamForm.get('name')?.errors?.['minlength']">
+          <ion-icon name="alert-circle-outline"></ion-icon> Minimum 3 characters required
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Phone <span class="req">*</span></label>
+        <div class="field-input-wrap"
+          [class.has-error]="teamForm.get('mobile')?.touched && teamForm.get('mobile')?.invalid">
+          <ion-icon name="call-outline" class="input-icon"></ion-icon>
+          <ion-input type="tel" placeholder="10-digit mobile number" formControlName="mobile" maxLength="10"
+            class="styled-input"></ion-input>
+        </div>
+        <div class="error-row" *ngIf="teamForm.get('mobile')?.touched && teamForm.get('mobile')?.errors?.['required']">
+          <ion-icon name="alert-circle-outline"></ion-icon> Phone number is required
+        </div>
+        <div class="error-row" *ngIf="teamForm.get('mobile')?.touched && teamForm.get('mobile')?.errors?.['pattern']">
+          <ion-icon name="alert-circle-outline"></ion-icon> Enter a valid 10-digit number
+        </div>
+      </div>
+
+      <div class="field-group" *ngIf="teamForm.get('role')?.value !== 'STAFF'">
+        <label class="field-label">Email <span class="req">*</span></label>
+        <div class="field-input-wrap"
+          [class.has-error]="teamForm.get('email')?.touched && teamForm.get('email')?.invalid">
+          <ion-icon name="mail-outline" class="input-icon"></ion-icon>
+          <ion-input type="email" placeholder="E.g. rahul@company.com" formControlName="email"
+            class="styled-input"></ion-input>
+        </div>
+        <div class="error-row" *ngIf="teamForm.get('email')?.touched && teamForm.get('email')?.errors?.['required']">
+          <ion-icon name="alert-circle-outline"></ion-icon> Email is required
+        </div>
+        <div class="error-row" *ngIf="teamForm.get('email')?.touched && teamForm.get('email')?.errors?.['email']">
+          <ion-icon name="alert-circle-outline"></ion-icon> Enter a valid email address
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Designation <span class="req">*</span></label>
+        <div class="field-input-wrap"
+          [class.has-error]="teamForm.get('designation')?.touched && teamForm.get('designation')?.invalid">
+          <ion-icon name="briefcase-outline" class="input-icon"></ion-icon>
+          <ion-input type="text" placeholder="E.g. Senior Analyst" formControlName="designation"
+            class="styled-input"></ion-input>
+        </div>
+        <div class="error-row"
+          *ngIf="teamForm.get('designation')?.touched && teamForm.get('designation')?.errors?.['required']">
+          <ion-icon name="alert-circle-outline"></ion-icon> Designation is required
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Role <span class="req">*</span></label>
+        <div class="field-input-wrap"
+          [class.has-error]="teamForm.get('role')?.touched && teamForm.get('role')?.invalid">
+          <ion-icon name="shield-outline" class="input-icon"></ion-icon>
+          <ion-select placeholder="Select role" interface="action-sheet" formControlName="role" class="styled-input">
+            <ion-select-option value="ADMIN">Admin</ion-select-option>
+            <ion-select-option value="EMPLOYEE">Employee</ion-select-option>
+            <ion-select-option value="STAFF">Staff</ion-select-option>
+          </ion-select>
+        </div>
+        <div class="error-row" *ngIf="teamForm.get('role')?.touched && teamForm.get('role')?.errors?.['required']">
+          <ion-icon name="alert-circle-outline"></ion-icon> Role is required
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Office Location <span class="req">*</span></label>
+        <div class="field-input-wrap"
+          [class.has-error]="teamForm.get('branchId')?.touched && teamForm.get('branchId')?.invalid">
+          <ion-icon name="location-outline" class="input-icon"></ion-icon>
+          <ion-select placeholder="Select office location" interface="action-sheet" formControlName="branchId"
+            class="styled-input">
+            <ion-select-option *ngFor="let loc of officeLocations" [value]="loc.id">{{ loc.name }}</ion-select-option>
+          </ion-select>
+        </div>
+        <div class="error-row"
+          *ngIf="teamForm.get('branchId')?.touched && teamForm.get('branchId')?.errors?.['required']">
+          <ion-icon name="alert-circle-outline"></ion-icon> Office location is required
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION: Employment & Salary ── -->
+    <div class="form-card" *ngIf="teamForm.get('role')?.value !== 'STAFF'">
+      <div class="card-header">
+        <div class="card-icon-wrap">
+          <ion-icon name="cash-outline"></ion-icon>
+        </div>
+        <span>Employment &amp; Salary</span>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Joining Date <span class="req">*</span></label>
+        <div class="field-input-wrap"
+          [class.has-error]="teamForm.get('dateOfJoining')?.touched && teamForm.get('dateOfJoining')?.invalid">
+          <ion-icon name="calendar-outline" class="input-icon"></ion-icon>
+          <ion-input type="date" formControlName="dateOfJoining" class="styled-input"></ion-input>
+        </div>
+        <div class="error-row"
+          *ngIf="teamForm.get('dateOfJoining')?.touched && teamForm.get('dateOfJoining')?.errors?.['required']">
+          <ion-icon name="alert-circle-outline"></ion-icon> Joining date is required
+        </div>
+      </div>
+
+      <!-- Add mode -->
+      <ng-container *ngIf="!isEditMode">
+        <div class="field-group">
+          <label class="field-label">CTC (Annual) <span class="req">*</span></label>
+          <div class="field-input-wrap"
+            [class.has-error]="teamForm.get('ctc')?.touched && teamForm.get('ctc')?.invalid">
+            <ion-icon name="wallet-outline" class="input-icon"></ion-icon>
+            <ion-input type="number" placeholder="E.g. 600000" formControlName="ctc" class="styled-input"></ion-input>
+          </div>
+          <div class="error-row" *ngIf="teamForm.get('ctc')?.touched && teamForm.get('ctc')?.errors?.['required']">
+            <ion-icon name="alert-circle-outline"></ion-icon> CTC is required
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Salary Start Date <span class="req">*</span></label>
+          <div class="field-input-wrap"
+            [class.has-error]="teamForm.get('salaryStartDate')?.touched && teamForm.get('salaryStartDate')?.invalid">
+            <ion-icon name="calendar-outline" class="input-icon"></ion-icon>
+            <ion-input type="date" formControlName="salaryStartDate" class="styled-input"></ion-input>
+          </div>
+          <div class="error-row"
+            *ngIf="teamForm.get('salaryStartDate')?.touched && teamForm.get('salaryStartDate')?.errors?.['required']">
+            <ion-icon name="alert-circle-outline"></ion-icon> Salary start date is required
+          </div>
+        </div>
+      </ng-container>
+
+      <!-- Edit mode -->
+      <ng-container *ngIf="isEditMode">
+        <div class="readonly-field">
+          <label class="field-label">Current Salary (Annual)</label>
+          <div class="field-input-wrap readonly">
+            <ion-icon name="wallet-outline" class="input-icon"></ion-icon>
+            <ion-input type="text" formControlName="ctc" readonly="true" [disabled]="true"
+              class="styled-input"></ion-input>
+          </div>
+        </div>
+
+        <div class="readonly-field">
+          <label class="field-label">Last Salary Effective Date</label>
+          <div class="field-input-wrap readonly">
+            <ion-icon name="calendar-outline" class="input-icon"></ion-icon>
+            <ion-input type="text" formControlName="salaryStartDate" readonly="true" [disabled]="true"
+              class="styled-input"></ion-input>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <ion-icon name="trending-up-outline" class="toggle-icon"></ion-icon>
+            <div>
+              <p class="toggle-label">Salary Increment</p>
+              <p class="toggle-sub">Grant a raise for this member</p>
+            </div>
+          </div>
+          <ion-toggle formControlName="isIncrementing" color="success"></ion-toggle>
+        </div>
+
+        <div *ngIf="teamForm.get('isIncrementing')?.value" class="animate-in increment-card">
+          <div class="increment-header">
+            <ion-icon name="trending-up-outline"></ion-icon>
+            Grant Increment
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">New Annual Salary <span class="req">*</span></label>
+            <div class="field-input-wrap"
+              [class.has-error]="teamForm.get('newCtc')?.touched && teamForm.get('newCtc')?.invalid">
+              <ion-icon name="wallet-outline" class="input-icon"></ion-icon>
+              <ion-input type="number" placeholder="Enter new CTC" formControlName="newCtc"
+                class="styled-input"></ion-input>
+            </div>
+            <div class="error-row"
+              *ngIf="teamForm.get('newCtc')?.touched && teamForm.get('newCtc')?.errors?.['required']">
+              <ion-icon name="alert-circle-outline"></ion-icon> New salary is required
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label">Effective Date <span class="req">*</span></label>
+            <div class="field-input-wrap"
+              [class.has-error]="teamForm.get('newEffectiveDate')?.touched && teamForm.get('newEffectiveDate')?.invalid">
+              <ion-icon name="calendar-outline" class="input-icon"></ion-icon>
+              <ion-input type="date" formControlName="newEffectiveDate" class="styled-input"></ion-input>
+            </div>
+            <div class="error-row"
+              *ngIf="teamForm.get('newEffectiveDate')?.touched && teamForm.get('newEffectiveDate')?.errors?.['required']">
+              <ion-icon name="alert-circle-outline"></ion-icon> Effective date is required
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+
+    <!-- ── SECTION: Personal Details ── -->
+    <div class="form-card" *ngIf="teamForm.get('role')?.value !== 'STAFF'">
+      <div class="card-header">
+        <div class="card-icon-wrap">
+          <ion-icon name="document-text-outline"></ion-icon>
+        </div>
+        <span>Personal &amp; KYC Details</span>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Address <span class="req">*</span></label>
+        <div class="field-input-wrap"
+          [class.has-error]="teamForm.get('address')?.touched && teamForm.get('address')?.invalid">
+          <ion-icon name="home-outline" class="input-icon"></ion-icon>
+          <ion-input type="text" placeholder="Residential address" formControlName="address"
+            class="styled-input"></ion-input>
+        </div>
+        <div class="error-row"
+          *ngIf="teamForm.get('address')?.touched && teamForm.get('address')?.errors?.['required']">
+          <ion-icon name="alert-circle-outline"></ion-icon> Address is required
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">PAN Number <span class="req">*</span></label>
+        <div class="field-input-wrap"
+          [class.has-error]="teamForm.get('panNumber')?.touched && teamForm.get('panNumber')?.invalid">
+          <ion-icon name="card-outline" class="input-icon"></ion-icon>
+          <ion-input type="text" placeholder="ABCDE1234F" formControlName="panNumber"
+            class="styled-input uppercase-input"></ion-input>
+        </div>
+        <div class="error-row"
+          *ngIf="teamForm.get('panNumber')?.touched && teamForm.get('panNumber')?.errors?.['required']">
+          <ion-icon name="alert-circle-outline"></ion-icon> PAN number is required
+        </div>
+        <div class="error-row"
+          *ngIf="teamForm.get('panNumber')?.touched && teamForm.get('panNumber')?.errors?.['pattern']">
+          <ion-icon name="alert-circle-outline"></ion-icon> Format: ABCDE1234F
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION: Banking Details ── -->
+    <div class="form-card" *ngIf="teamForm.get('role')?.value !== 'STAFF'">
+      <div class="card-header">
+        <div class="card-icon-wrap">
+          <ion-icon name="business-outline"></ion-icon>
+        </div>
+        <span>Banking Details</span>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Bank Name <span class="req">*</span></label>
+        <div class="field-input-wrap"
+          [class.has-error]="teamForm.get('bankName')?.touched && teamForm.get('bankName')?.invalid">
+          <ion-icon name="business-outline" class="input-icon"></ion-icon>
+          <ion-input type="text" placeholder="E.g. State Bank of India" formControlName="bankName"
+            class="styled-input"></ion-input>
+        </div>
+        <div class="error-row"
+          *ngIf="teamForm.get('bankName')?.touched && teamForm.get('bankName')?.errors?.['required']">
+          <ion-icon name="alert-circle-outline"></ion-icon> Bank name is required
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Account Number <span class="req">*</span></label>
+        <div class="field-input-wrap"
+          [class.has-error]="teamForm.get('bankAccount')?.touched && teamForm.get('bankAccount')?.invalid">
+          <ion-icon name="keypad-outline" class="input-icon"></ion-icon>
+          <ion-input type="text" placeholder="Enter account number" formControlName="bankAccount"
+            class="styled-input"></ion-input>
+        </div>
+        <div class="error-row"
+          *ngIf="teamForm.get('bankAccount')?.touched && teamForm.get('bankAccount')?.errors?.['required']">
+          <ion-icon name="alert-circle-outline"></ion-icon> Account number is required
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">IFSC Code <span class="req">*</span></label>
+        <div class="field-input-wrap"
+          [class.has-error]="teamForm.get('ifscCode')?.touched && teamForm.get('ifscCode')?.invalid">
+          <ion-icon name="code-outline" class="input-icon"></ion-icon>
+          <ion-input type="text" placeholder="E.g. SBIN0001234" formControlName="ifscCode"
+            class="styled-input uppercase-input"></ion-input>
+        </div>
+        <div class="error-row"
+          *ngIf="teamForm.get('ifscCode')?.touched && teamForm.get('ifscCode')?.errors?.['required']">
+          <ion-icon name="alert-circle-outline"></ion-icon> IFSC code is required
+        </div>
+        <div class="error-row"
+          *ngIf="teamForm.get('ifscCode')?.touched && teamForm.get('ifscCode')?.errors?.['pattern']">
+          <ion-icon name="alert-circle-outline"></ion-icon> Format: ABCD0123456
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECTION: Compliance ── -->
+    <div class="form-card" *ngIf="teamForm.get('role')?.value !== 'STAFF'">
+      <div class="card-header">
+        <div class="card-icon-wrap">
+          <ion-icon name="shield-checkmark-outline"></ion-icon>
+        </div>
+        <span>Compliance</span>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <ion-icon name="shield-checkmark-outline" class="toggle-icon"></ion-icon>
+          <div>
+            <p class="toggle-label">PF &amp; ESIC</p>
+            <p class="toggle-sub">Include statutory deductions</p>
+          </div>
+        </div>
+        <ion-toggle formControlName="hasPfEsic" color="primary"></ion-toggle>
+      </div>
+
+      <div *ngIf="teamForm.get('hasPfEsic')?.value" class="animate-in">
+        <div class="field-group" style="margin-top: 16px;">
+          <label class="field-label">UAN Number <span class="req">*</span></label>
+          <div class="field-input-wrap"
+            [class.has-error]="teamForm.get('uan')?.touched && teamForm.get('uan')?.invalid">
+            <ion-icon name="finger-print-outline" class="input-icon"></ion-icon>
+            <ion-input type="text" placeholder="12-digit UAN" formControlName="uan" maxLength="12"
+              class="styled-input"></ion-input>
+          </div>
+          <div class="error-row" *ngIf="teamForm.get('uan')?.touched && teamForm.get('uan')?.errors?.['required']">
+            <ion-icon name="alert-circle-outline"></ion-icon> UAN is required
+          </div>
+          <div class="error-row" *ngIf="teamForm.get('uan')?.touched && teamForm.get('uan')?.errors?.['pattern']">
+            <ion-icon name="alert-circle-outline"></ion-icon> Enter a valid 12-digit UAN
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">ESIC Number <span class="req">*</span></label>
+          <div class="field-input-wrap"
+            [class.has-error]="teamForm.get('esicNumber')?.touched && teamForm.get('esicNumber')?.invalid">
+            <ion-icon name="medkit-outline" class="input-icon"></ion-icon>
+            <ion-input type="text" placeholder="Enter ESIC number" formControlName="esicNumber"
+              class="styled-input"></ion-input>
+          </div>
+          <div class="error-row"
+            *ngIf="teamForm.get('esicNumber')?.touched && teamForm.get('esicNumber')?.errors?.['required']">
+            <ion-icon name="alert-circle-outline"></ion-icon> ESIC number is required
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-spacer"></div>
+  </form>
+</ion-content>
+
+<ion-footer class="ion-no-border">
+  <div class="footer-inner">
+    <ion-button expand="block" class="submit-btn" [disabled]="teamForm.invalid" (click)="saveMember()">
+      <ion-icon slot="start" [name]="isEditMode ? 'checkmark-circle-outline' : 'person-add-outline'"></ion-icon>
+      {{ isEditMode ? 'Update Member' : 'Add Member' }}
+    </ion-button>
+  </div>
+</ion-footer>

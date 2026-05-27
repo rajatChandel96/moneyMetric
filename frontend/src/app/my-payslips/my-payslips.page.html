@@ -1,0 +1,136 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="white-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/dashboard"></ion-back-button>
+    </ion-buttons>
+    <ion-title>My Payslips</ion-title>
+    <ion-buttons slot="end">
+      <ion-item lines="none" class="year-selector-item">
+        <ion-select [(ngModel)]="selectedYear" interface="popover" (ionChange)="loadPayslips()">
+          <ion-select-option *ngFor="let year of years" [value]="year">{{ year }}</ion-select-option>
+        </ion-select>
+        <ion-icon name="calendar-outline" slot="start" color="primary"></ion-icon>
+      </ion-item>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+
+  <!-- Streamlined Summary Row (Slate Theme) -->
+  <div class="metrics-summary-row">
+    <div class="metric-item">
+      <span class="m-label">Net Earnings</span>
+      <div class="m-value">₹{{ totalEarnings | number }}</div>
+    </div>
+    <div class="metric-item">
+      <span class="m-label">Records</span>
+      <div class="m-value">{{ payslips.length }} <small>SLIPS</small></div>
+    </div>
+  </div>
+
+  <div class="content-wrapper">
+    <div class="section-header">
+      <h2>Payslip History</h2>
+    </div>
+
+    <!-- Payslip Cards -->    <div class="payslip-grid">
+      <div *ngFor="let slip of payslips" class="payslip-card-v2" [class.is-expanded]="isExpanded(slip.month)">
+        <div class="card-main-info" (click)="toggleExpand(slip.month)">
+          <div class="month-box">
+            <span class="m-text">{{ (slip.month || '???')?.substring(0,3) }}</span>
+            <span class="y-text">{{ selectedYear }}</span>
+          </div>
+
+          <div class="salary-basic">
+            <span class="label">Net Salary</span>
+            <span class="value">₹{{ (slip.netSalary || 0) | number }}</span>
+          </div>
+
+          <div class="status-indicator">
+            <div class="status-box">
+              <span class="status-dot" [class]="slip.status?.toLowerCase()"></span>
+              <span class="status-text">{{ slip.status }}</span>
+            </div>
+            <ion-icon [name]="isExpanded(slip.month) ? 'chevron-up-outline' : 'chevron-down-outline'"
+              class="expand-icon"></ion-icon>
+          </div>
+        </div>
+
+        <!-- Detailed Breakdown (Expandable) -->
+        <div class="card-details" *ngIf="isExpanded(slip.month)">
+          
+          <div class="details-section-v3">
+            <h6 class="section-tag">Earnings Breakdown</h6>
+            <div class="detail-row">
+              <span class="l">Basic Salary</span>
+              <span class="v">₹{{ (slip.baseSalary || 0) | number }}</span>
+            </div>
+            <div class="detail-row" *ngIf="slip.hra">
+              <span class="l">HRA</span>
+              <span class="v">₹{{ (slip.hra || 0) | number }}</span>
+            </div>
+            <div class="detail-row" *ngIf="slip.specialAllowance">
+              <span class="l">Special Allowance</span>
+              <span class="v">₹{{ (slip.specialAllowance || 0) | number }}</span>
+            </div>
+            <div class="detail-row bonus" *ngIf="slip.bonus || slip.incentives">
+              <span class="l">Bonus & Incentives</span>
+              <span class="v plus">+₹{{ ((slip.bonus || 0) + (slip.incentives || 0)) | number }}</span>
+            </div>
+          </div>
+
+          <div class="details-section-v3">
+            <h6 class="section-tag deductions">Deductions</h6>
+            <div class="detail-row" *ngIf="slip.employeePf">
+              <span class="l">Employee PF</span>
+              <span class="v minus">-₹{{ slip.employeePf | number }}</span>
+            </div>
+            <div class="detail-row" *ngIf="slip.employeeEsic">
+              <span class="l">ESIC</span>
+              <span class="v minus">-₹{{ slip.employeeEsic | number }}</span>
+            </div>
+            <div class="detail-row" *ngIf="slip.deductions">
+              <span class="l">Other Deductions</span>
+              <span class="v minus">-₹{{ slip.deductions | number }}</span>
+            </div>
+          </div>
+
+          <div class="attendance-bar" *ngIf="slip.workingDays">
+            <div class="bar-item">
+              <span class="label">Total Days</span>
+              <span class="val">{{ slip.workingDays }}</span>
+            </div>
+            <div class="bar-separator"></div>
+            <div class="bar-item">
+              <span class="label">Attendance</span>
+              <span class="val">{{ slip.presentDays }} Days</span>
+            </div>
+          </div>
+
+          <div class="footer-actions">
+            <div class="disbursed-tag" *ngIf="slip.paidDate">
+              <ion-icon name="checkmark-done-circle-outline"></ion-icon>
+              <span>Disbursed: {{ slip.paidDate | date:'dd MMM yyyy' }}</span>
+            </div>
+            <ion-button size="small"
+              (click)="downloadSlip(slip); $event.stopPropagation()">
+              <ion-icon name="cloud-download-outline" slot="start"></ion-icon>
+              Get PDF
+            </ion-button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="payslips.length === 0 && !isLoading" class="empty-state-v2">
+      <div class="empty-icon-circle">
+        <ion-icon name="receipt-outline"></ion-icon>
+      </div>
+      <h3>No Records Found</h3>
+      <p>There are no payslips available for the fiscal year {{selectedYear}}.</p>
+    </div>
+  </div>
+</ion-content>

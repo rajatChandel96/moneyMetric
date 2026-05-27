@@ -1,0 +1,181 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="modern-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button (click)="back()"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <strong>{{ pageTitle }}</strong>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Decorative Background -->
+  <div class="decorative-blob blob-1"></div>
+  <div class="decorative-blob blob-2"></div>
+
+  <div class="form-container ion-padding">
+    <form [formGroup]="expenseForm">
+
+      <!-- Expense Details Card -->
+      <ion-card class="premium-card">
+        <ion-card-header>
+          <div class="section-title">
+            <ion-icon name="wallet-outline"></ion-icon> Expense Details
+          </div>
+        </ion-card-header>
+
+        <ion-card-content>
+          <div class="p-input-group full-width">
+            <label>Category *</label>
+            <div class="p-input-well" [class.invalid]="isInvalid('categoryId')">
+              <ion-icon name="pricetag-outline"></ion-icon>
+              <ion-select formControlName="categoryId" placeholder="Select category" interface="popover" style="width: 100%;">
+                <ion-select-option *ngFor="let cat of categories" [value]="cat.id">{{ cat.name }}</ion-select-option>
+              </ion-select>
+              <ion-button fill="clear" (click)="addNewCategory()" *ngIf="approvalStatus !== 'APPROVED'" style="margin: 0; --padding-start: 0; --padding-end: 0; height: auto;">
+                <ion-icon name="add-circle-outline" slot="icon-only" style="margin: 0; font-size: 1.5rem; color: #10b981;"></ion-icon>
+              </ion-button>
+            </div>
+            <div class="error-msg" *ngIf="isInvalid('categoryId')">
+              Please select a category
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Purpose *</label>
+            <div class="p-input-well" [class.invalid]="isInvalid('purpose')">
+              <ion-icon name="document-text-outline"></ion-icon>
+              <ion-input formControlName="purpose" placeholder="e.g., Client visit - Andheri West"></ion-input>
+            </div>
+            <div class="error-msg" *ngIf="isInvalid('purpose')">
+              Purpose is required (min 3 chars)
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Amount *</label>
+            <div class="p-input-well" [class.invalid]="isInvalid('amount')">
+              <span class="currency-symbol">₹</span>
+              <ion-input type="number" formControlName="amount" placeholder="850"></ion-input>
+            </div>
+            <div class="error-msg" *ngIf="isInvalid('amount')">
+              Valid amount is required
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Date *</label>
+            <div class="p-input-well" [class.invalid]="isInvalid('expenseDate')">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <ion-input [value]="expenseForm.get('expenseDate')?.value | date:'dd MMM yyyy'" placeholder="Pick a date"
+                readonly id="open-date-picker"></ion-input>
+              <ion-popover #datePopover trigger="open-date-picker" show-backdrop="false" *ngIf="approvalStatus !== 'APPROVED'">
+                <ng-template>
+                  <ion-datetime presentation="date" formControlName="expenseDate" (ionChange)="datePopover.dismiss()"></ion-datetime>
+                </ng-template>
+              </ion-popover>
+            </div>
+            <div class="error-msg" *ngIf="isInvalid('expenseDate')">
+              Date is required
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Payment Details Card -->
+      <ion-card class="premium-card">
+        <ion-card-header>
+          <div class="section-title">
+            <ion-icon name="cash-outline"></ion-icon> Payment Details
+          </div>
+        </ion-card-header>
+
+        <ion-card-content>
+          <div class="p-input-group full-width">
+            <label>Payment Status *</label>
+            <div class="status-chips">
+              <div class="status-chip" [class.active]="expenseForm.get('paymentStatus')?.value === 'paid'"
+                (click)="expenseForm.get('paymentStatus')?.setValue('paid')">
+                <ion-icon name="checkmark-circle-outline"></ion-icon>
+                <ion-label>Paid</ion-label>
+              </div>
+              <div class="status-chip" [class.active]="expenseForm.get('paymentStatus')?.value === 'unpaid'"
+                (click)="expenseForm.get('paymentStatus')?.setValue('unpaid')">
+                <ion-icon name="time-outline"></ion-icon>
+                <ion-label>Unpaid</ion-label>
+              </div>
+            </div>
+          </div>
+
+          @if(expenseForm.get('paymentStatus')?.value === 'paid'){
+          <div class="p-input-group full-width">
+            <label>Payment Mode *</label>
+            <div class="p-input-well" [class.invalid]="isInvalid('paymentMode')">
+              <ion-icon name="card-outline"></ion-icon>
+              <ion-select formControlName="paymentMode" placeholder="Select payment mode" interface="popover" style="width: 100%;">
+                <ion-select-option value="cash">Cash</ion-select-option>
+                <ion-select-option value="upi">UPI / Online</ion-select-option>
+                <ion-select-option value="credit card">Credit Card</ion-select-option>
+              </ion-select>
+            </div>
+            <div class="error-msg" *ngIf="isInvalid('paymentMode')">
+              Payment mode is required
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Payment By *</label>
+            <div class="p-input-well" [class.invalid]="isInvalid('paymentBy')">
+              <ion-icon name="person-outline"></ion-icon>
+              <ion-input formControlName="paymentBy" placeholder="Name of person who paid"></ion-input>
+            </div>
+            <div class="error-msg" *ngIf="isInvalid('paymentBy')">
+              Payment by is required
+            </div>
+          </div>
+
+          @if(expenseForm.get('paymentMode')?.value !== 'cash' && expenseForm.get('paymentMode')?.value !== ''){
+          <div class="p-input-group full-width">
+            <label>Account / Bank *</label>
+            <div class="p-input-well" [class.invalid]="isInvalid('account')">
+              <ion-icon name="business-outline"></ion-icon>
+              <ion-input formControlName="account" placeholder="Enter account or bank name"></ion-input>
+            </div>
+            <div class="error-msg" *ngIf="isInvalid('account')">
+              Account/Bank is required
+            </div>
+          </div>
+          }
+
+          <div class="p-input-group full-width">
+            <label>Payment To *</label>
+            <div class="p-input-well" [class.invalid]="isInvalid('paymentTo')">
+              <ion-icon name="people-outline"></ion-icon>
+              <ion-input formControlName="paymentTo" placeholder="Vendor or recipient name"></ion-input>
+            </div>
+            <div class="error-msg" *ngIf="isInvalid('paymentTo')">
+              Payment to is required
+            </div>
+          </div>
+          }
+
+          <div class="p-input-group full-width">
+            <label>Additional Details</label>
+            <div class="p-input-well" style="align-items: flex-start; padding-top: 12px;">
+              <ion-icon name="clipboard-outline" style="margin-top: 2px;"></ion-icon>
+              <ion-textarea formControlName="notes" placeholder="Any additional notes for the expense..." rows="3"></ion-textarea>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-button expand="block" class="submit-btn" (click)="submitExpense()" [disabled]="expenseForm.invalid">
+        <ion-icon [name]="pageTitle === 'Edit Expense' ? 'create-outline' : 'add-circle-outline'"></ion-icon>
+        {{ pageTitle === 'Edit Expense' ? 'Update Expense' : 'Submit Expense' }}
+      </ion-button>
+
+      <div style="height: 40px;"></div>
+    </form>
+  </div>
+</ion-content>

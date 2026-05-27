@@ -1,0 +1,332 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="white-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/profile"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Daily Visitor Log</ion-title>
+  </ion-toolbar>
+
+  <!-- Date navigation -->
+  <div class="date-bar">
+    <button class="nav-btn" (click)="changeDate(-1)">
+      <ion-icon name="chevron-back-outline"></ion-icon>
+    </button>
+
+    <div class="date-center">
+      <ion-datetime-button datetime="vdatetime" class="date-pill"></ion-datetime-button>
+      <ion-modal [keepContentsMounted]="true">
+        <ng-template>
+          <ion-datetime id="vdatetime" presentation="date" [value]="ionDate" (ionChange)="onDateChange($event)"
+            color="primary"></ion-datetime>
+        </ng-template>
+      </ion-modal>
+    </div>
+
+    <button class="nav-btn" (click)="changeDate(1)">
+      <ion-icon name="chevron-forward-outline"></ion-icon>
+    </button>
+  </div>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="page-bg">
+
+  <!-- ── Stats row ── -->
+  <div class="stats-row">
+    <div class="stat-tile">
+      <span class="stat-val">{{ summary.total }}</span>
+      <span class="stat-lbl">Total</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-tile">
+      <span class="stat-val green">{{ summary.active }}</span>
+      <span class="stat-lbl">In Office</span>
+    </div>
+    <div class="stat-divider"></div>
+    <div class="stat-tile">
+      <span class="stat-val blue">{{ summary.completed }}</span>
+      <span class="stat-lbl">Visited</span>
+    </div>
+  </div>
+
+  <!-- ── Search + Location filter ── -->
+  <div class="filter-bar">
+    <div class="search-wrap">
+      <ion-searchbar class="s-bar" mode="ios" placeholder="Search name, phone…" [(ngModel)]="searchQuery"
+        (ionInput)="onSearch($event)" [showCancelButton]="'never'">
+      </ion-searchbar>
+    </div>
+    <div class="loc-filter">
+      <ion-icon name="location-outline" class="loc-icon"></ion-icon>
+      <ion-select [value]="filterLocationId" (ionChange)="setLocationFilter($event.detail.value)" placeholder="All"
+        interface="popover" mode="md" class="loc-select">
+        <ion-select-option [value]="null">All Locations</ion-select-option>
+        <ion-select-option *ngFor="let loc of officeLocations" [value]="loc.id">{{ loc.name }}</ion-select-option>
+      </ion-select>
+    </div>
+  </div>
+
+  <!-- ── Loading state ── -->
+  <div *ngIf="isLoading" class="loading-state">
+    <ion-spinner name="crescent" class="page-spinner"></ion-spinner>
+    <p>Fetching records…</p>
+  </div>
+
+  <!-- ── Empty state ── -->
+  <div *ngIf="!isLoading && filteredVisitors.length === 0" class="empty-state">
+    <div class="empty-icon-wrap">
+      <ion-icon name="people-outline"></ion-icon>
+    </div>
+    <p class="empty-title">No Visitors Found</p>
+    <p class="empty-sub">No records for the selected date or filter.</p>
+  </div>
+
+  <!-- ── Visitor cards ── -->
+  <div class="visitors-list" *ngIf="!isLoading && filteredVisitors.length > 0">
+    <div class="visitor-card" *ngFor="let visitor of filteredVisitors" (click)="openAction(visitor)">
+
+      <!-- Left status bar -->
+      <div class="status-bar" [class.active]="visitor.status === 'CHECKED_IN'"></div>
+
+      <!-- Body -->
+      <div class="vc-body">
+        <div class="vc-top">
+          <div class="vc-name-wrap">
+            <span class="vc-name">{{ visitor.name }}</span>
+            <span class="meet-tag">
+              <ion-icon name="person-circle-outline"></ion-icon>
+              {{ visitor.office }}
+            </span>
+          </div>
+          <div class="status-chip" [class.out]="visitor.status === 'CHECKED_OUT'">
+            <ion-icon [name]="visitor.status === 'CHECKED_IN' ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+            {{ visitor.status === 'CHECKED_IN' ? 'In' : 'Out' }}
+          </div>
+        </div>
+
+        <div class="vc-meta">
+          <span class="meta-item">
+            <ion-icon name="briefcase-outline"></ion-icon>
+            {{ visitor.purpose }}
+          </span>
+          <span class="meta-item phone-row">
+            <ion-icon name="call-outline"></ion-icon>
+            {{ visitor.mobile }}
+            <button class="inline-btn call-btn" (click)="$event.stopPropagation(); callVisitor(visitor.mobile)">
+              <ion-icon name="call-outline"></ion-icon>
+            </button>
+            <button class="inline-btn wa-btn" (click)="$event.stopPropagation(); openWhatsApp(visitor.mobile)">
+              <ion-icon name="logo-whatsapp"></ion-icon>
+            </button>
+          </span>
+          <span class="meta-item" *ngIf="visitor.locationAddress">
+            <ion-icon name="location-outline"></ion-icon>
+            {{ visitor.locationAddress }}
+          </span>
+        </div>
+
+        <p class="vc-notes" *ngIf="visitor.notes">
+          <ion-icon name="document-text-outline"></ion-icon>
+          {{ visitor.notes }}
+        </p>
+      </div>
+
+      <!-- Time column -->
+      <div class="time-col">
+        <div class="time-block in">
+          <span class="t-lbl">IN</span>
+          <span class="t-val">{{ visitor.inTime }}</span>
+        </div>
+        <div class="time-block out" *ngIf="visitor.status === 'CHECKED_OUT'">
+          <span class="t-lbl">OUT</span>
+          <span class="t-val">{{ visitor.outTime }}</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       VISITOR DETAILS MODAL
+  ══════════════════════════════════════ -->
+  <ion-modal [isOpen]="isDetailsModalOpen" (didDismiss)="isDetailsModalOpen = false">
+    <ng-template>
+
+      <ion-header class="ion-no-border">
+        <ion-toolbar class="modal-toolbar">
+          <ion-buttons slot="start">
+            <ion-button (click)="isDetailsModalOpen = false" class="modal-cancel-btn">
+              <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+          <div class="modal-title-wrap">
+            <h2>{{ isEditMode ? 'Edit Visitor' : 'Visitor Details' }}</h2>
+          </div>
+          <ion-buttons slot="end">
+            <ion-button *ngIf="!isEditMode && selectedVisitor" (click)="toggleEdit()" class="modal-edit-btn">
+              <ion-icon slot="start" name="create-outline"></ion-icon>
+              Edit
+            </ion-button>
+            <ion-button *ngIf="isEditMode" (click)="saveVisitor()" [disabled]="isLoading || !isFormValid()"
+              class="modal-save-btn">
+              <ion-icon slot="start" name="checkmark-outline"></ion-icon>
+              Save
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="modal-content" *ngIf="selectedVisitor">
+
+        <!-- Visitor avatar hero -->
+        <div class="visitor-hero">
+          <div class="vh-left">
+            <div class="vh-avatar">{{ originalVisitor.name.charAt(0).toUpperCase() }}</div>
+          </div>
+          <div class="vh-info">
+            <h2 class="vh-name">{{ originalVisitor.name }}</h2>
+            <p class="vh-detail">
+              <ion-icon name="briefcase-outline"></ion-icon>
+              {{ originalVisitor.purpose }}
+            </p>
+            <p class="vh-detail">
+              <ion-icon name="call-outline"></ion-icon>
+              {{ originalVisitor.mobile }}
+            </p>
+            <div class="vh-status" [class.out]="originalVisitor.status === 'CHECKED_OUT'">
+              <ion-icon
+                [name]="originalVisitor.status === 'CHECKED_IN' ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+              {{ originalVisitor.status === 'CHECKED_IN' ? 'Checked In' : 'Checked Out' }}
+            </div>
+          </div>
+          <div class="vh-actions">
+            <button class="vh-btn call" (click)="callVisitor(originalVisitor.mobile)">
+              <ion-icon name="call-outline"></ion-icon>
+            </button>
+            <button class="vh-btn whatsapp" (click)="openWhatsApp(originalVisitor.mobile)">
+              <ion-icon name="logo-whatsapp"></ion-icon>
+            </button>
+          </div>
+        </div>
+
+        <!-- Form fields -->
+        <div class="modal-form">
+
+          <div class="modal-section">
+            <div class="ms-header">
+              <ion-icon name="person-outline"></ion-icon>
+              Personal
+            </div>
+
+            <div class="mf-field">
+              <label class="mf-label">Full Name</label>
+              <div class="mf-input-wrap" [class.editable]="isEditMode">
+                <ion-input [(ngModel)]="selectedVisitor.name" #eName="ngModel" required minlength="3" maxlength="20"
+                  [disabled]="!isEditMode" class="mf-input">
+                </ion-input>
+              </div>
+              <div class="err-row" *ngIf="isEditMode && eName.invalid && eName.touched">
+                <ion-icon name="alert-circle-outline"></ion-icon>
+                <span *ngIf="eName.errors?.['required']">Full name is required.</span>
+                <span *ngIf="eName.errors?.['minlength']">Minimum 3 characters.</span>
+                <span *ngIf="eName.errors?.['maxlength']">Maximum 20 characters.</span>
+              </div>
+            </div>
+
+            <div class="mf-field">
+              <label class="mf-label">Phone Number</label>
+              <div class="mf-input-wrap" [class.editable]="isEditMode">
+                <ion-input type="tel" [(ngModel)]="selectedVisitor.mobile" #eMobile="ngModel" required
+                  pattern="[0-9]{10}" maxlength="10" [disabled]="!isEditMode" class="mf-input">
+                </ion-input>
+              </div>
+              <div class="err-row" *ngIf="isEditMode && eMobile.invalid && eMobile.touched">
+                <ion-icon name="alert-circle-outline"></ion-icon>
+                <span *ngIf="eMobile.errors?.['required']">Phone is required.</span>
+                <span *ngIf="eMobile.errors?.['pattern']">Enter a valid 10-digit number.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-section">
+            <div class="ms-header">
+              <ion-icon name="briefcase-outline"></ion-icon>
+              Visit Details
+            </div>
+
+            <div class="mf-field">
+              <label class="mf-label">Purpose</label>
+              <div class="mf-input-wrap" [class.editable]="isEditMode">
+                <ion-select [(ngModel)]="selectedVisitor.purpose" #ePurpose="ngModel" required interface="action-sheet"
+                  placeholder="Select Purpose" [disabled]="!isEditMode" class="mf-input">
+                  <ion-select-option value="Loan">Loan Regarding</ion-select-option>
+                  <ion-select-option value="Payment">Payment Regarding</ion-select-option>
+                  <ion-select-option value="Banker">Banker Visit</ion-select-option>
+                  <ion-select-option value="File">File Regarding</ion-select-option>
+                  <ion-select-option value="Documents">Documents Regarding</ion-select-option>
+                  <ion-select-option value="Office">Office Verification</ion-select-option>
+                  <ion-select-option value="Other">Other</ion-select-option>
+                </ion-select>
+              </div>
+              <div class="err-row" *ngIf="isEditMode && ePurpose.invalid && ePurpose.touched">
+                <ion-icon name="alert-circle-outline"></ion-icon>
+                <span>Visit purpose is required.</span>
+              </div>
+            </div>
+
+            <div class="mf-field">
+              <label class="mf-label">Meeting With</label>
+              <div class="mf-input-wrap" [class.editable]="isEditMode">
+                <ion-input [(ngModel)]="selectedVisitor.office" #eOffice="ngModel" required minlength="3" maxlength="20"
+                  [disabled]="!isEditMode" class="mf-input">
+                </ion-input>
+              </div>
+              <div class="err-row" *ngIf="isEditMode && eOffice.invalid && eOffice.touched">
+                <ion-icon name="alert-circle-outline"></ion-icon>
+                <span *ngIf="eOffice.errors?.['required']">Meeting person is required.</span>
+                <span *ngIf="eOffice.errors?.['minlength']">Minimum 3 characters.</span>
+                <span *ngIf="eOffice.errors?.['maxlength']">Maximum 20 characters.</span>
+              </div>
+            </div>
+
+            <div class="mf-field">
+              <label class="mf-label">Notes</label>
+              <div class="mf-input-wrap textarea" [class.editable]="isEditMode">
+                <ion-textarea [(ngModel)]="selectedVisitor.notes" [disabled]="!isEditMode" rows="3" class="mf-input">
+                </ion-textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="modal-section">
+            <div class="ms-header">
+              <ion-icon name="time-outline"></ion-icon>
+              Timing
+            </div>
+
+            <div class="time-info-row">
+              <div class="time-info-card in">
+                <span class="ti-label">Check-In</span>
+                <span class="ti-val">{{ selectedVisitor.inTime }}</span>
+              </div>
+              <div class="time-info-card out" *ngIf="selectedVisitor.status === 'CHECKED_OUT'">
+                <span class="ti-label">Check-Out</span>
+                <span class="ti-val">{{ selectedVisitor.outTime }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Checkout button -->
+          <!-- <ion-button expand="block" class="checkout-action-btn"
+            *ngIf="!isEditMode && selectedVisitor.status === 'CHECKED_IN'"
+            (click)="markOut(selectedVisitor); isDetailsModalOpen = false">
+            <ion-icon slot="start" name="log-out-outline"></ion-icon>
+            Check Out Now
+          </ion-button> -->
+
+        </div>
+      </ion-content>
+
+    </ng-template>
+  </ion-modal>
+
+</ion-content>

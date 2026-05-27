@@ -1,0 +1,115 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button (click)="back()"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <strong>EMI Calculator</strong>
+      <p class="subtitle">Estimate your monthly loan repayments</p>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+
+  <ion-card class="input-card">
+    <ion-card-content>
+      <div class="input-header">
+        <ion-label>Loan Amount</ion-label>
+        <div class="value-box">
+          <span>₹</span>
+          <ion-input type="number" name="loanAmount" [(ngModel)]="loanAmount"></ion-input>
+        </div>
+      </div>
+      <ion-range min="100000" max="5000000" color="success" [(ngModel)]="loanAmount"></ion-range>
+
+      <div class="input-header">
+        <ion-label>Interest Rate (%)</ion-label>
+        <div class="value-box">
+          <ion-input type="number" name="interestRate" [(ngModel)]="interestRate"></ion-input>
+          <span>%</span>
+        </div>
+      </div>
+      <ion-range min="5" max="30" color="success" [(ngModel)]="interestRate"></ion-range>
+
+      <div class="input-header">
+        <ion-label>Tenure (Months)</ion-label>
+        <div class="value-box">
+          <ion-icon name="calendar-outline"></ion-icon>
+          <ion-input type="number" name="tenure" [(ngModel)]="tenure"></ion-input>
+        </div>
+      </div>
+      <ion-range min="12" max="360" color="success" [(ngModel)]="tenure"></ion-range>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="emi-banner ion-text-center">
+    <p>MONTHLY EMI</p>
+    <h2>₹{{ calculateEMI() | number:'1.0-0' }}</h2>
+  </div>
+
+  <ion-card class="summary-card">
+    <ion-card-content>
+      <div class="chart-container">
+        <div class="donut-chart" [style.--p]="getInterestPercentage()"></div>
+      </div>
+
+      <div class="legend">
+        <span class="principal"><ion-badge color="success">.</ion-badge> Principal Amount</span>
+        <span class="interest"><ion-badge color="dark">.</ion-badge> Total Interest</span>
+      </div>
+
+      <hr />
+
+      <ion-list lines="none">
+        <ion-item class="borderTop">
+          <ion-label>Principal Amount</ion-label>
+          <ion-note slot="end">₹{{ getPrincipalAm() }}</ion-note>
+        </ion-item>
+        <ion-item>
+          <ion-label>Total Interest</ion-label>
+          <ion-note slot="end">₹{{ getTotalInterest() }}</ion-note>
+        </ion-item>
+        <ion-item class="total-payable borderTop">
+          <ion-label>Total Amount Payable</ion-label>
+          <ion-note slot="end" class="totalAmtPay">₹{{ getTotalPayable() }}</ion-note>
+        </ion-item>
+      </ion-list>
+    </ion-card-content>
+  </ion-card>
+
+  <div class="button-group ion-padding-top ion-padding-bottom">
+    <ion-button expand="block" fill="solid" (click)="shareAsPDF()" class="share-pdf-btn">
+      <ion-icon slot="start" name="share-social-outline"></ion-icon>
+      Share as PDF
+    </ion-button>
+    <ion-button expand="block" fill="outline" color="success" (click)="toggleSchedule()">
+      {{ showSchedule ? 'Hide Repayment Schedule' : 'View Repayment Schedule' }}
+    </ion-button>
+  </div>
+
+  <div *ngIf="showSchedule" class="schedule-container">
+    <ion-card class="schedule-card">
+      <ion-card-content>
+        <table class="schedule-table">
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Principal</th>
+              <th>Interest</th>
+              <th>Balance</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let item of getRepaymentSchedule()">
+              <td>{{ item.month }}</td>
+              <td>{{ item.principal | number:'1.0-0' }}</td>
+              <td>{{ item.interest | number:'1.0-0' }}</td>
+              <td>{{ item.balance | number:'1.0-0' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </ion-card-content>
+    </ion-card>
+  </div>
+</ion-content>

@@ -1,0 +1,1733 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button (click)="back()"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <div class="header-title-wrapper">
+        <strong>{{ leadDetails.customerName }}</strong>
+        <p class="subtitle">
+          <span>₹{{ leadDetails.loanAmount | number }}</span>
+        </p>
+      </div>
+    </ion-title>
+    <ion-buttons slot="end">
+      <span class="status-badge" [class]="currentStatusClass"
+        [class.clickable]="userRole === 'Admin' && currentStatusLevel != 10 "
+        (click)="(userRole === 'Admin'  && currentStatusLevel != 10) ? openStatusModal() : null">{{ currentStatus
+        }}</span>
+    </ion-buttons>
+  </ion-toolbar>
+  <ion-toolbar class="nav-toolbar">
+    <ion-segment [(ngModel)]="activeSegment" mode="md" select-on-focus="false" scrollable="true">
+      <ion-segment-button value="overview">
+        <ion-label>Overview</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="finances" *ngIf="userRole === 'Admin' && currentStatusLevel > 4">
+        <ion-label>Finances</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="commissions" *ngIf="userRole === 'Admin' && currentStatusLevel > 7">
+        <ion-label>Commissions</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="referral" *ngIf="userRole === 'Admin' && currentStatusLevel > 7">
+        <ion-label>Referral</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="summary" *ngIf="userRole === 'Admin' && currentStatusLevel > 7">
+        <ion-label>Summary</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="history" *ngIf="userRole === 'Admin'">
+        <ion-label>History</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="my-commission"
+        *ngIf="(userRole === 'Employee' || userRole === 'Connector') && currentStatusLevel == 10">
+        <ion-label>My Commission</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding gray-bg">
+  @if(activeSegment === 'overview'){
+  <div class="overview-section">
+
+    <!-- ① CLIENT HERO CARD -->
+    <div class="client-hero-card">
+      <!-- Gradient Header -->
+      <div class="client-hero-header">
+        <div class="client-avatar-large">
+          {{ leadDetails.customerName?.charAt(0)?.toUpperCase() }}
+        </div>
+        <div class="client-hero-info">
+          <h2 class="client-hero-name">{{ leadDetails.customerName }}</h2>
+          <span class="client-loan-type-tag">
+            <ion-icon name="briefcase-outline"></ion-icon>
+            {{ leadDetails.loanType }}
+          </span>
+        </div>
+        <div class="client-hero-actions">
+          <ion-button
+            *ngIf="(7 > currentStatusLevel && userRole !== 'Connector') || (userRole === 'Connector' && currentStatusLevel == 1)"
+            fill="clear" class="hero-edit-btn" (click)="editLead()">
+            <ion-icon name="create-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+
+      <!-- Quick Info Table -->
+      <div class="client-quick-table">
+        <div class="cq-row">
+          <div class="cq-label">
+            <ion-icon name="call-outline" class="cq-icon-green"></ion-icon>
+            Mobile
+          </div>
+          <div class="cq-value">{{ leadDetails.customerMobile || '—' }}</div>
+        </div>
+        <div class="cq-row">
+          <div class="cq-label">
+            <ion-icon name="cash-outline" class="cq-icon-blue"></ion-icon>
+            Loan Amount
+          </div>
+          <div class="cq-value amount-green">₹ {{ leadDetails.loanAmount | number }}</div>
+        </div>
+        <div class="cq-row" *ngIf="leadDetails.disbursedAmount">
+          <div class="cq-label">
+            <ion-icon name="checkmark-done-outline" class="cq-icon-purple"></ion-icon>
+            Disbursed
+          </div>
+          <div class="cq-value amount-green">₹ {{ leadDetails.disbursedAmount | number }}</div>
+        </div>
+        <div class="cq-row" *ngIf="leadDetails.customerAddress">
+          <div class="cq-label">
+            <ion-icon name="location-outline" class="cq-icon-orange"></ion-icon>
+            Address
+          </div>
+          <div class="cq-value cq-address">{{ leadDetails.customerAddress }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ② ADDITIONAL DETAILS -->
+    <div class="overview-card"
+      *ngIf="userRole !== 'Connector' && (hasAdditionalDetails() || (currentStatusLevel > 1 && currentStatusLevel < 7))">
+      <div class="overview-card-header">
+        <div class="oc-icon-box"><ion-icon name="document-text-outline"></ion-icon></div>
+        <span class="oc-title">Additional Details</span>
+      </div>
+
+      <!-- Empty state CTA -->
+      <div class="oc-empty-cta" *ngIf="!hasAdditionalDetails() && (currentStatusLevel > 1 && currentStatusLevel < 7)"
+        (click)="editLead()">
+        <ion-icon name="add-circle-outline"></ion-icon>
+        <span>Complete Profile Details</span>
+        <ion-icon name="chevron-forward-outline" class="cta-arrow"></ion-icon>
+      </div>
+
+      <!-- Detail rows -->
+      <div class="oc-rows" *ngIf="hasAdditionalDetails()">
+        <div class="oc-row" *ngIf="leadDetails.aadharNumber">
+          <span class="oc-row-label"><ion-icon name="card-outline"></ion-icon>Aadhar</span>
+          <span class="oc-row-value">{{ leadDetails.aadharNumber }}</span>
+        </div>
+        <div class="oc-row" *ngIf="leadDetails.panNumber">
+          <span class="oc-row-label"><ion-icon name="document-outline"></ion-icon>PAN</span>
+          <span class="oc-row-value">{{ leadDetails.panNumber }}</span>
+        </div>
+        <div class="oc-row" *ngIf="leadDetails.customerSegment">
+          <span class="oc-row-label"><ion-icon name="people-outline"></ion-icon>Segment</span>
+          <span class="oc-row-value">{{ leadDetails.customerSegment }}</span>
+        </div>
+        <div class="oc-row" *ngIf="leadDetails.natureOfIncome">
+          <span class="oc-row-label"><ion-icon name="briefcase-outline"></ion-icon>Income Type</span>
+          <span class="oc-row-value">{{ leadDetails.natureOfIncome }}</span>
+        </div>
+        <div class="oc-row" *ngIf="leadDetails.incomeAmount">
+          <span class="oc-row-label"><ion-icon name="wallet-outline"></ion-icon>Income</span>
+          <span class="oc-row-value oc-green">₹ {{ leadDetails.incomeAmount | number }}</span>
+        </div>
+        <div class="oc-row" *ngIf="leadDetails.workingLocation">
+          <span class="oc-row-label"><ion-icon name="business-outline"></ion-icon>Work Location</span>
+          <span class="oc-row-value">{{ leadDetails.workingLocation }}</span>
+        </div>
+        <div class="oc-row" *ngIf="leadDetails.propertyAddress">
+          <span class="oc-row-label"><ion-icon name="home-outline"></ion-icon>Property Address</span>
+          <span class="oc-row-value">{{ leadDetails.propertyAddress }}</span>
+        </div>
+        <div class="oc-row" *ngIf="leadDetails.propertyType">
+          <span class="oc-row-label"><ion-icon name="layers-outline"></ion-icon>Property Type</span>
+          <span class="oc-row-value">{{ leadDetails.propertyType }}</span>
+        </div>
+        <div class="oc-row" *ngIf="leadDetails.propertyNature">
+          <span class="oc-row-label"><ion-icon name="list-outline"></ion-icon>Property Nature</span>
+          <span class="oc-row-value">{{ leadDetails.propertyNature }}</span>
+        </div>
+        <div class="oc-row" *ngIf="leadDetails.productDiscussed">
+          <span class="oc-row-label"><ion-icon name="chatbubbles-outline"></ion-icon>Product</span>
+          <span class="oc-row-value">{{ leadDetails.productDiscussed }}</span>
+        </div>
+        <div class="oc-row" *ngIf="leadDetails.productCalls">
+          <span class="oc-row-label"><ion-icon name="call-outline"></ion-icon>Product Calls</span>
+          <span class="oc-row-value">{{ leadDetails.productCalls }}</span>
+        </div>
+        <div class="oc-row" *ngIf="leadDetails.roiCommitted">
+          <span class="oc-row-label"><ion-icon name="trending-up-outline"></ion-icon>ROI Committed</span>
+          <span class="oc-row-value oc-green">{{ leadDetails.roiCommitted }}%</span>
+        </div>
+        <div class="oc-row" *ngIf="leadDetails.subReferenceName">
+          <span class="oc-row-label"><ion-icon name="person-outline"></ion-icon>Sub Reference</span>
+          <span class="oc-row-value">{{ leadDetails.subReferenceName }}<span *ngIf="leadDetails.subReferenceMobile"> ·
+              {{ leadDetails.subReferenceMobile }}</span></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ③ CONVERSION DETAILS -->
+    <div class="overview-card overview-card-conversion"
+      *ngIf="userRole !== 'Connector' && userRole !== 'Employee' && leadDetails.disbursedAmount">
+      <div class="overview-card-header conversion-header">
+        <div class="oc-icon-box oc-icon-green"><ion-icon name="checkmark-circle"></ion-icon></div>
+        <span class="oc-title" style="color: var(--brand-green);">Conversion Details</span>
+      </div>
+      <div class="oc-rows">
+        <div class="oc-row">
+          <span class="oc-row-label"><ion-icon name="business-outline"></ion-icon>Bank</span>
+          <span class="oc-row-value">{{ leadDetails.bankName }}</span>
+        </div>
+        <div class="oc-row">
+          <span class="oc-row-label"><ion-icon name="cash-outline"></ion-icon>Disbursed</span>
+          <span class="oc-row-value oc-green">₹ {{ leadDetails.disbursedAmount | number }}</span>
+        </div>
+        <div class="oc-row">
+          <span class="oc-row-label"><ion-icon name="person-outline"></ion-icon>RM Name</span>
+          <span class="oc-row-value">{{ leadDetails.rmName }}</span>
+        </div>
+        <div class="oc-row">
+          <span class="oc-row-label"><ion-icon name="call-outline"></ion-icon>RM Mobile</span>
+          <span class="oc-row-value">{{ leadDetails.rmMobile }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ④ STATUS HISTORY -->
+    <div class="overview-card" *ngIf="statusHistory.length > 0">
+      <div class="overview-card-header">
+        <div class="oc-icon-box"><ion-icon name="swap-horizontal-outline"></ion-icon></div>
+        <span class="oc-title">Status History</span>
+        <span class="oc-count-badge">{{ statusHistory.length }}</span>
+      </div>
+      <div class="status-history-card">
+        <div class="status-history-item" *ngFor="let entry of statusHistory; let last = last">
+          <div class="sh-connector" *ngIf="!last"></div>
+          <div class="sh-dot" [ngClass]="getStatusClass(entry.metadata?.status)"></div>
+          <div class="sh-body">
+            <div class="sh-top">
+              <span class="sh-status-label" [ngClass]="getStatusClass(entry.metadata?.status)">
+                {{ entry.metadata?.status.replace('_', ' ') || '—' }}
+              </span>
+              <span class="sh-date">{{ entry.performedAt | date:'dd MMM yy, hh:mm a' }}</span>
+            </div>
+            <div class="sh-performer" *ngIf="entry.performedByName">
+              <ion-icon name="person-outline"></ion-icon>
+              <span>{{ entry.performedByName }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  }
+  @else if (activeSegment === 'finances') {
+  <div class="finances-section">
+    <!-- COLLECTED CHARGES CARD -->
+    <div class="finance-summary-card charges-card">
+      <div class="card-header" (click)="isChargesExpanded = !isChargesExpanded" style="cursor:pointer">
+        <div class="title-group">
+          <div class="icon-box" style="background: #ccfbf1;">
+            <ion-icon name="trending-up-outline" style="color: #0d9488;"></ion-icon>
+          </div>
+          <span class="title">COLLECTED CHARGES</span>
+          <span class="entry-count-badge" style="background: #0d9488;" *ngIf="fees.length > 0">{{ fees.length }}</span>
+        </div>
+        <div class="card-header-actions">
+          <ion-button *ngIf="currentStatusLevel !== 10 && isChargesExpanded" fill="outline" class="charges-add-btn"
+            size="small" (click)="openAddChargeModal(); $event.stopPropagation()">
+            <ion-icon name="add" slot="start"></ion-icon> Add
+          </ion-button>
+          <button class="collapse-toggle-btn charges-collapse-btn" [class.is-collapsed]="!isChargesExpanded"
+            (click)="$event.stopPropagation(); isChargesExpanded = !isChargesExpanded">
+            <ion-icon name="chevron-down-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="card-content referral-collapsible-content" [class.is-open]="isChargesExpanded"
+        *ngIf="isChargesExpanded">
+        @if(fees.length > 0) {
+
+        <!-- CHARGES TIMELINE FLOW -->
+        <div class="charges-timeline">
+          <div class="ref-timeline-item" *ngFor="let fee of fees; let i = index">
+
+            <!-- Card body -->
+            <div class="rtl-body">
+
+              <!-- TOP ROW: Identity + Amount chip + Actions -->
+              <div class="rtl-top-row">
+                <div class="rtl-identity">
+                  <div class="rtl-avatar charges-avatar">
+                    <ion-icon name="cash-outline"></ion-icon>
+                  </div>
+                  <div class="rtl-name-block">
+                    <span class="rtl-name">{{ fee.category || 'Unnamed Charge' }}</span>
+                    <span class="rtl-date">
+                      <ion-icon name="time-outline"></ion-icon>
+                      {{ fee.entryDate | date:'dd MMM yyyy' }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="rtl-right-controls">
+                  <!-- Floating amount chip (cyan for charges) -->
+                  <div class="rtl-amount-chip charges-amount-chip">
+                    <span class="rtl-amount-currency">+₹</span>
+                    <span class="rtl-amount-value">{{ fee.amount | number }}</span>
+                  </div>
+
+                  <!-- Actions -->
+                  <div class="rtl-actions" *ngIf="currentStatusLevel !== 10">
+                    <button class="rtl-action-btn rtl-edit" (click)="editCharge(i)">
+                      <ion-icon name="pencil-outline"></ion-icon>
+                    </button>
+                    <button class="rtl-action-btn rtl-delete" (click)="confirmDeleteCharge(fee.id, 'Charge')">
+                      <ion-icon name="trash-outline"></ion-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BOTTOM ROW: Status + Meta pill -->
+              <div class="rtl-meta-row">
+                <!-- Collected / Pending status pill -->
+                <span class="rtl-category-pill" [class.charges-status-collected]="fee.collected"
+                  [class.charges-status-pending]="!fee.collected">
+                  <ion-icon [name]="fee.collected ? 'checkmark-circle-outline' : 'time-outline'"></ion-icon>
+                  {{ fee.collected ? 'Collected' : 'Pending' }}
+                </span>
+
+                <!-- Payment Mode / Notes -->
+                <span class="rtl-commission-pill" *ngIf="fee.paymentMode">
+                  <ion-icon name="card-outline"></ion-icon>
+                  {{ fee.paymentMode }}
+                </span>
+                <span class="rtl-commission-pill" *ngIf="fee.notes"
+                  style="background: #f8fafc; color: #64748b; border-color: #e2e8f0; font-style: italic;">
+                  <ion-icon name="chatbubble-outline"></ion-icon>
+                  {{ fee.notes }}
+                </span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        } @else {
+        <div class="empty-state">
+          <ion-icon name="cash-outline" color="medium"></ion-icon>
+          <p class="empty-text">No charges collected yet</p>
+          <p class="empty-subtext">Get started by adding your first charge</p>
+        </div>
+        }
+      </div>
+
+      <div class="card-footer charges-footer">
+        <div class="footer-left-icon">
+          <ion-icon name="trending-up-outline" style="color: #0d9488;"></ion-icon>
+          <span class="footer-title">Total Collected</span>
+        </div>
+        <span class="footer-amount" style="color: #0d9488;">₹ {{ totalCharges | number }}</span>
+      </div>
+    </div>
+
+    <!-- EXPENSES CARD -->
+    <div class="finance-summary-card expenses-card">
+      <div class="card-header" (click)="isExpensesExpanded = !isExpensesExpanded" style="cursor:pointer">
+        <div class="title-group">
+          <div class="icon-box" style="background: #fee2e2;">
+            <ion-icon name="trending-down-outline" style="color: #dc2626;"></ion-icon>
+          </div>
+          <span class="title">OPERATIONAL EXPENSES</span>
+          <span class="entry-count-badge" style="background: #dc2626;" *ngIf="expenses.length > 0">{{ expenses.length
+            }}</span>
+        </div>
+        <div class="card-header-actions">
+          <ion-button *ngIf="currentStatusLevel !== 10 && isExpensesExpanded" fill="outline" class="expenses-add-btn"
+            size="small" (click)="openAddExpenseModal(); $event.stopPropagation()">
+            <ion-icon name="add" slot="start"></ion-icon> Add
+          </ion-button>
+          <button class="collapse-toggle-btn expenses-collapse-btn" [class.is-collapsed]="!isExpensesExpanded"
+            (click)="$event.stopPropagation(); isExpensesExpanded = !isExpensesExpanded">
+            <ion-icon name="chevron-down-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="card-content referral-collapsible-content" [class.is-open]="isExpensesExpanded"
+        *ngIf="isExpensesExpanded">
+        @if(expenses.length > 0) {
+
+        <!-- EXPENSES TIMELINE FLOW -->
+        <div class="expenses-timeline">
+          <div class="ref-timeline-item" *ngFor="let expense of expenses; let i = index">
+
+            <!-- Card body -->
+            <div class="rtl-body">
+
+              <!-- TOP ROW: Identity + Amount chip + Actions -->
+              <div class="rtl-top-row">
+                <div class="rtl-identity">
+                  <div class="rtl-avatar expenses-avatar">
+                    <ion-icon name="receipt-outline"></ion-icon>
+                  </div>
+                  <div class="rtl-name-block">
+                    <span class="rtl-name">{{ expense.category || 'Unnamed Expense' }}</span>
+                    <span class="rtl-date">
+                      <ion-icon name="time-outline"></ion-icon>
+                      {{ expense.entryDate | date:'dd MMM yyyy' }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="rtl-right-controls">
+                  <!-- Floating amount chip (red for expenses) -->
+                  <div class="rtl-amount-chip expenses-amount-chip">
+                    <span class="rtl-amount-currency">-₹</span>
+                    <span class="rtl-amount-value">{{ expense.amount | number }}</span>
+                  </div>
+
+                  <!-- Actions -->
+                  <div class="rtl-actions" *ngIf="currentStatusLevel !== 10">
+                    <button class="rtl-action-btn rtl-edit" (click)="editExpense(i)">
+                      <ion-icon name="pencil-outline"></ion-icon>
+                    </button>
+                    <button class="rtl-action-btn rtl-delete" (click)="confirmDeleteCharge(expense.id, 'Expense')">
+                      <ion-icon name="trash-outline"></ion-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BOTTOM ROW: Status + Meta pill -->
+              <div class="rtl-meta-row">
+                <!-- Expense Type Tag -->
+                <span class="rtl-category-pill expenses-type-pill">
+                  <ion-icon name="cash-outline"></ion-icon>
+                  Expense
+                </span>
+
+                <!-- Paid To / Notes -->
+                <span class="rtl-commission-pill" *ngIf="expense.paidTo">
+                  <ion-icon name="person-outline"></ion-icon>
+                  {{ expense.paidTo }}
+                </span>
+                <span class="rtl-commission-pill" *ngIf="expense.notes"
+                  style="background: #f8fafc; color: #64748b; border-color: #e2e8f0; font-style: italic;">
+                  <ion-icon name="chatbubble-outline"></ion-icon>
+                  {{ expense.notes }}
+                </span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        } @else {
+        <div class="empty-state">
+          <ion-icon name="cash-outline" color="medium"></ion-icon>
+          <p class="empty-text">No expenses recorded yet</p>
+          <p class="empty-subtext">Keep track of your operational costs here</p>
+        </div>
+        }
+      </div>
+
+      <div class="card-footer expenses-footer">
+        <div class="footer-left-icon">
+          <ion-icon name="trending-down-outline" style="color: #dc2626;"></ion-icon>
+          <span class="footer-title">Total Expenses</span>
+        </div>
+        <span class="footer-amount" style="color: #dc2626;">₹ {{ totalExpenses | number }}</span>
+      </div>
+    </div>
+  </div>
+  }
+  @else if (activeSegment === 'commissions') {
+  <div class="commissions-section">
+    <!-- COMMISSION CARD -->
+    <div class="finance-summary-card commission-card">
+      <div class="card-header" (click)="isCommissionsExpanded = !isCommissionsExpanded" style="cursor:pointer">
+        <div class="title-group">
+          <div class="icon-box commission-icon">
+            <ion-icon name="ribbon-outline"></ion-icon>
+          </div>
+          <span class="title">COMMISSIONS EARNED</span>
+          <span class="entry-count-badge badge-purple" *ngIf="(commisionCollected || []).length > 0">{{
+            (commisionCollected || []).length }}</span>
+        </div>
+        <div class="card-header-actions">
+          <ion-button *ngIf="currentStatusLevel !== 10 && isCommissionsExpanded" fill="outline"
+            class="commission-add-btn" size="small" (click)="openAddCommissionModal(); $event.stopPropagation()">
+            <ion-icon name="add" slot="start"></ion-icon> Add
+          </ion-button>
+          <button class="collapse-toggle-btn commission-collapse-btn" [class.is-collapsed]="!isCommissionsExpanded"
+            (click)="$event.stopPropagation(); isCommissionsExpanded = !isCommissionsExpanded">
+            <ion-icon name="chevron-down-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="card-content referral-collapsible-content" [class.is-open]="isCommissionsExpanded"
+        *ngIf="isCommissionsExpanded">
+        @if((commisionCollected || []).length > 0) {
+
+        <!-- COMMISSION TIMELINE FLOW -->
+        <div class="commission-timeline">
+          <div class="ref-timeline-item" *ngFor="let comm of commisionCollected; let i = index">
+
+            <!-- Card body -->
+            <div class="rtl-body">
+
+              <!-- TOP ROW: Identity + Amount chip + Actions -->
+              <div class="rtl-top-row">
+                <div class="rtl-identity">
+                  <div class="rtl-avatar comm-avatar" [class.comm-bank]="comm.category === 'BANK_COMMISSION'"
+                    [class.comm-mv]="comm.category === 'MV_COMMISSION'">
+                    <ion-icon
+                      [name]="comm.category === 'BANK_COMMISSION' ? 'business-outline' : 'storefront-outline'"></ion-icon>
+                  </div>
+                  <div class="rtl-name-block">
+                    <span class="rtl-name">
+                      {{ comm.category === 'BANK_COMMISSION' ? 'Bank Commission' : 'MV Commission' }}
+                    </span>
+                    <span class="rtl-date">
+                      <ion-icon name="time-outline"></ion-icon>
+                      {{ comm.entryDate | date:'dd MMM yyyy' }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="rtl-right-controls">
+                  <!-- Floating amount chip (purple for commission) -->
+                  <div class="rtl-amount-chip comm-amount-chip">
+                    <span class="rtl-amount-currency">₹</span>
+                    <span class="rtl-amount-value">{{ comm.amount | number }}</span>
+                  </div>
+
+                  <!-- Actions -->
+                  <div class="rtl-actions" *ngIf="currentStatusLevel !== 10">
+                    <button class="rtl-action-btn rtl-edit" (click)="editCommission(i)">
+                      <ion-icon name="pencil-outline"></ion-icon>
+                    </button>
+                    <button class="rtl-action-btn rtl-delete" (click)="confirmDeleteCharge(comm.id, 'Commission')">
+                      <ion-icon name="trash-outline"></ion-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BOTTOM ROW: Status + Commission formula pill -->
+              <div class="rtl-meta-row">
+                <!-- Collected / Pending status pill -->
+                <span class="rtl-category-pill" [class.comm-status-received]="comm.collected"
+                  [class.comm-status-pending]="!comm.collected">
+                  <ion-icon [name]="comm.collected ? 'checkmark-circle-outline' : 'time-outline'"></ion-icon>
+                  {{ comm.collected ? 'Received' : 'Pending' }}
+                </span>
+                <!-- Commission formula pill -->
+                <span class="rtl-commission-pill" [class.is-pct]="comm.commissionType === 'PERCENTAGE'">
+                  <ion-icon name="options-outline"></ion-icon>
+                  <ng-container *ngIf="comm.commissionType === 'PERCENTAGE'">
+                    {{ comm.commissionValue }}% of ₹{{ comm.commissionAmount | number }}
+                  </ng-container>
+                  <ng-container *ngIf="comm.commissionType !== 'PERCENTAGE'">
+                    Flat Commission
+                  </ng-container>
+                </span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        } @else {
+        <div class="empty-state">
+          <ion-icon name="ribbon-outline" color="medium"></ion-icon>
+          <p class="empty-text">No commissions recorded yet</p>
+          <p class="empty-subtext">Add bank or MV commissions earned on this lead</p>
+        </div>
+        }
+      </div>
+
+      <div class="card-footer commission-footer">
+        <div class="footer-left-icon">
+          <ion-icon name="ribbon-outline" style="color: var(--commission-purple);"></ion-icon>
+          <span class="footer-title">Total Commission</span>
+        </div>
+        <span class="footer-amount commission-total">₹ {{ totalCommission | number }}</span>
+      </div>
+    </div>
+  </div>
+  }
+  @else if(activeSegment === 'history'){
+  <div class="history-section" style="padding: 16px;">
+    <!-- History Summary Header -->
+    <div class="section-block" style="margin-bottom: 20px;">
+      <div class="section-header">
+        <div class="icon-box" style="background: #e2e8f0; color: #475569;">
+          <ion-icon name="time-outline"></ion-icon>
+        </div>
+        <ion-label style="font-weight: 700; color: var(--brand-navy); font-size: 1.1rem;">Activity Timeline</ion-label>
+        <span
+          style="margin-left: auto; font-size: 0.8rem; background: #f1f5f9; padding: 4px 10px; border-radius: 12px; color: #64748b; font-weight: 600;">
+          {{ activityTimeline.length }} Events
+        </span>
+      </div>
+    </div>
+
+    <!-- Feed -->
+    <div class="status-history-card" *ngIf="activityTimeline.length > 0; else noHistory">
+      <div class="status-history-item" *ngFor="let activity of activityTimeline; let last = last">
+        <div class="sh-connector" *ngIf="!last"></div>
+        <div class="sh-dot" [ngClass]="getActivityBadgeClass(activity.activityType)"></div>
+        <div class="sh-body">
+          <div class="sh-top">
+            <span class="sh-status-label" [ngClass]="getActivityBadgeClass(activity.activityType)">
+              {{ getActivityLabel(activity.activityType) }}
+            </span>
+            <span class="sh-date" style="font-size: 0.75rem; color: #64748b; font-weight: 600;">{{ activity.performedAt
+              | date:'dd MMM yy, hh:mm a' }}</span>
+          </div>
+          <div class="sh-desc" style="font-size: 0.9rem; color: #334155; margin: 6px 0; line-height: 1.4;">
+            {{ activity.description }}
+          </div>
+
+          <!-- Metadata -->
+          <div class="sh-meta" style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px;"
+            *ngIf="activity.metadata">
+            <span *ngIf="activity.metadata.status"
+              style="font-size: 0.75rem; background: #f8fafc; border: 1px solid #e2e8f0; padding: 2px 8px; border-radius: 4px; color: #475569; display: flex; align-items: center; gap: 4px;">
+              <ion-icon name="layers-outline"></ion-icon> {{ activity.metadata.status?.replace('_', ' ') }}
+            </span>
+            <span
+              *ngIf="activity.metadata.amount && activity.metadata.amount != null && activity.metadata.amount !== ''"
+              style="font-size: 0.75rem; background: #f0fdf4; border: 1px solid #bbf7d0; padding: 2px 8px; border-radius: 4px; color: #166534; display: flex; align-items: center; gap: 4px;">
+              <ion-icon name="wallet-outline"></ion-icon> ₹{{ activity.metadata.amount | number }}
+            </span>
+            <span *ngIf="activity.metadata.remarks"
+              style="font-size: 0.75rem; background: #f1f5f9; border: 1px solid #e2e8f0; padding: 2px 8px; border-radius: 4px; color: #475569; display: flex; align-items: center; gap: 4px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+              <ion-icon name="chatbubbles-outline"></ion-icon> {{ activity.metadata.remarks }}
+            </span>
+          </div>
+
+          <!-- Performer -->
+          <div class="sh-performer" *ngIf="activity.performedByName"
+            style="margin-top: 8px; display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: #64748b; font-weight: 500;">
+            <ion-icon name="person-outline"></ion-icon>
+            <span>{{ activity.performedByName }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <ng-template #noHistory>
+      <div class="empty-state"
+        style="text-align: center; padding: 40px 20px; background: #ffffff; border-radius: 16px; border: 1px dashed #cbd5e1;">
+        <ion-icon name="time-outline" style="font-size: 3rem; color: #94a3b8; margin-bottom: 12px;"></ion-icon>
+        <h3 style="font-size: 1.1rem; font-weight: 700; color: #475569; margin: 0 0 8px;">No Activity Recorded</h3>
+        <p style="font-size: 0.9rem; color: #64748b; margin: 0;">System events and timeline updates will appear here.
+        </p>
+      </div>
+    </ng-template>
+  </div>
+  }
+  @else if(activeSegment === 'summary'){
+  <div class="summaryDiv">
+
+    <!-- ① NET PROFIT HERO -->
+    <div class="summary-hero-card">
+      <div class="hero-left">
+        <div class="hero-icon">
+          <ion-icon name="wallet-outline"></ion-icon>
+        </div>
+        <div class="hero-text">
+          <span class="hero-label">NET PROFIT</span>
+          <!-- <span class="hero-sub">Revenue minus all payouts</span> -->
+        </div>
+      </div>
+      <div class="hero-amount">
+        ₹ {{ (totalCharges + totalCommission - totalReferralPayout - totalExpenses) | number }}
+      </div>
+    </div>
+
+    <!-- ② QUICK STATS GRID 2×2 -->
+    <div class="summary-stats-grid">
+      <div class="summary-stat-chip chip-green">
+        <div class="stat-icon"><ion-icon name="cash-outline"></ion-icon></div>
+        <div class="stat-body">
+          <span class="stat-label">Client Charges</span>
+          <span class="stat-value">₹ {{ totalCharges | number }}</span>
+        </div>
+      </div>
+      <div class="summary-stat-chip chip-purple">
+        <div class="stat-icon"><ion-icon name="ribbon-outline"></ion-icon></div>
+        <div class="stat-body">
+          <span class="stat-label">Commissions</span>
+          <span class="stat-value">₹ {{ totalCommission | number }}</span>
+        </div>
+      </div>
+      <div class="summary-stat-chip chip-orange">
+        <div class="stat-icon"><ion-icon name="people-outline"></ion-icon></div>
+        <div class="stat-body">
+          <span class="stat-label">Referral Payouts</span>
+          <span class="stat-value">₹ {{ totalReferralPayout | number }}</span>
+        </div>
+      </div>
+      <div class="summary-stat-chip chip-red">
+        <div class="stat-icon"><ion-icon name="receipt-outline"></ion-icon></div>
+        <div class="stat-body">
+          <span class="stat-label">Expenses</span>
+          <span class="stat-value">₹ {{ totalExpenses | number }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ③ REVENUE vs PAYOUT BREAKDOWN -->
+    <div class="summary-breakdown-row">
+
+      <div class="breakdown-card breakdown-income">
+        <div class="breakdown-header">
+          <ion-icon name="trending-up-outline"></ion-icon>
+          <span>Total Revenue</span>
+        </div>
+        <div class="breakdown-lines">
+          <div class="breakdown-line">
+            <span class="bl-label">Client Charges</span>
+            <span class="bl-value">₹ {{ totalCharges | number }}</span>
+          </div>
+          <div class="breakdown-line">
+            <span class="bl-label">Commissions</span>
+            <span class="bl-value">₹ {{ totalCommission | number }}</span>
+          </div>
+        </div>
+        <div class="breakdown-total">
+          <span>Total</span>
+          <span class="bt-value income-color">₹ {{ (totalCharges + totalCommission) | number }}</span>
+        </div>
+      </div>
+
+      <div class="breakdown-card breakdown-expense">
+        <div class="breakdown-header">
+          <ion-icon name="trending-down-outline"></ion-icon>
+          <span>Total Payouts</span>
+        </div>
+        <div class="breakdown-lines">
+          <div class="breakdown-line">
+            <span class="bl-label">Referral</span>
+            <span class="bl-value">₹ {{ totalReferralPayout | number }}</span>
+          </div>
+          <div class="breakdown-line">
+            <span class="bl-label">Expenses</span>
+            <span class="bl-value">₹ {{ totalExpenses | number }}</span>
+          </div>
+        </div>
+        <div class="breakdown-total">
+          <span>Total</span>
+          <span class="bt-value expense-color">₹ {{ (totalReferralPayout + totalExpenses) | number }}</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ④ PROFIT MARGIN BAR -->
+    <div class="summary-margin-card">
+      <div class="margin-top-row">
+        <div class="margin-title-group">
+          <ion-icon name="analytics-outline"></ion-icon>
+          <span class="margin-title">Profit Margin</span>
+        </div>
+        <span class="margin-pct">
+          {{ ((totalCharges + totalCommission - totalReferralPayout - totalExpenses) /
+          (totalCharges + totalCommission) * 100) | number:'1.1-1' }}%
+        </span>
+      </div>
+      <div class="margin-bar-track">
+        <div class="margin-bar-fill" [style.width.%]="((totalCharges + totalCommission - totalReferralPayout - totalExpenses) /
+                            (totalCharges + totalCommission)) * 100">
+        </div>
+      </div>
+      <div class="margin-legend">
+        <span>0%</span>
+        <span class="legend-mid">50%</span>
+        <span>100%</span>
+      </div>
+    </div>
+
+  </div>
+  }
+  @else if (activeSegment === 'referral') {
+  <div class="finances-section">
+
+
+    <!-- REFERRAL PAYOUTS CARD -->
+    <div class="finance-summary-card referral-card">
+      <div class="card-header" (click)="isReferralExpanded = !isReferralExpanded" style="cursor:pointer">
+        <div class="title-group">
+          <div class="icon-box referral-icon">
+            <ion-icon name="people-outline"></ion-icon>
+          </div>
+          <span class="title">REFERRAL PAYOUTS</span>
+          <span class="referral-count-badge" *ngIf="referralData && referralData.length > 0">
+            {{ referralData.length }}
+          </span>
+        </div>
+        <div class="card-header-actions">
+          <ion-button *ngIf="currentStatusLevel !== 10 && isReferralExpanded" fill="outline" class="referral-add-btn"
+            size="small" (click)="openAddReferralModal(); $event.stopPropagation()">
+            <ion-icon name="add" slot="start"></ion-icon> Add
+          </ion-button>
+          <button class="collapse-toggle-btn" [class.is-collapsed]="!isReferralExpanded"
+            (click)="$event.stopPropagation(); isReferralExpanded = !isReferralExpanded">
+            <ion-icon name="chevron-down-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="card-content referral-collapsible-content" [class.is-open]="isReferralExpanded"
+        *ngIf="isReferralExpanded">
+        @if(referralData && referralData.length > 0) {
+
+        <!-- REFERRAL TIMELINE FLOW -->
+        <div class="referral-timeline">
+          <div class="ref-timeline-item" *ngFor="let ref of referralData; let i = index; let last = last">
+            <!-- Right: The main card body -->
+            <div class="rtl-body">
+
+              <!-- TOP ROW: Name + Amount chip + Actions -->
+              <div class="rtl-top-row">
+                <div class="rtl-identity">
+                  <div class="rtl-avatar">{{ (ref.referralUserName || 'U').charAt(0).toUpperCase() }}</div>
+                  <div class="rtl-name-block">
+                    <span class="rtl-name">{{ ref.referralUserName || 'Unknown Referrer' }}</span>
+                    <span class="rtl-date">
+                      <ion-icon name="time-outline"></ion-icon>
+                      {{ ref.entryDate | date:'dd MMM yyyy' }}
+                    </span>
+                  </div>
+                </div>
+
+                <div class="rtl-right-controls">
+                  <!-- Floating payout chip -->
+                  <div class="rtl-amount-chip">
+                    <span class="rtl-amount-currency">₹</span>
+                    <span class="rtl-amount-value">{{ ref.amount | number }}</span>
+                  </div>
+
+                  <!-- Actions -->
+                  <div class="rtl-actions" *ngIf="currentStatusLevel !== 10">
+                    <button class="rtl-action-btn rtl-edit" (click)="editReferral(i)">
+                      <ion-icon name="pencil-outline"></ion-icon>
+                    </button>
+                    <button class="rtl-action-btn rtl-delete" (click)="confirmDeleteCharge(ref.id, 'Referral')">
+                      <ion-icon name="trash-outline"></ion-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BOTTOM ROW: Category + Commission formula pill + Notes -->
+              <div class="rtl-meta-row">
+                <span class="rtl-category-pill">
+                  <ion-icon name="pricetag-outline"></ion-icon>
+                  {{ ref.category || 'Referral' }}
+                </span>
+                <span class="rtl-commission-pill" [class.is-pct]="ref.commissionType === 'PERCENTAGE'">
+                  <ion-icon name="trending-up-outline"></ion-icon>
+                  <ng-container *ngIf="ref.commissionType === 'PERCENTAGE'">
+                    {{ ref.commissionValue }}% of ₹{{ ref.commissionAmount | number }}
+                  </ng-container>
+                  <ng-container *ngIf="ref.commissionType !== 'PERCENTAGE'">
+                    Flat Payout
+                  </ng-container>
+                </span>
+                <span class="rtl-notes-pill" *ngIf="ref.notes" [title]="ref.notes">
+                  <ion-icon name="document-text-outline"></ion-icon>
+                  {{ ref.notes.length > 40 ? (ref.notes | slice:0:40) + '…' : ref.notes }}
+                </span>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        } @else {
+        <div class="empty-state referral-empty">
+          <div class="referral-empty-icon">
+            <ion-icon name="people-outline"></ion-icon>
+          </div>
+          <p class="empty-text">No referral payouts recorded</p>
+          <p class="empty-subtext">Connector ancestors and custom referrals will appear here.</p>
+          <ion-button *ngIf="currentStatusLevel  !== 10" fill="outline" class="referral-add-btn" size="small"
+            (click)="openAddReferralModal()">
+            <ion-icon name="add" slot="start"></ion-icon> Add First Referral
+          </ion-button>
+        </div>
+        }
+      </div>
+
+      <div class="card-footer referral-footer">
+        <div class="footer-left">
+          <ion-icon name="wallet-outline"></ion-icon>
+          <span class="footer-title">Total Referral Payout</span>
+        </div>
+        <span class="footer-amount referral-total">₹ {{ totalReferralPayout | number }}</span>
+      </div>
+    </div>
+
+  </div>
+  }
+  @else if(activeSegment === 'my-commission') {
+  <div class="my-commission-page">
+
+    <!-- ── REWARD HERO CARD ────────────────────────────── -->
+    <div class="reward-hero-card">
+      <!-- decorative circles -->
+      <div class="reward-deco reward-deco-1"></div>
+      <div class="reward-deco reward-deco-2"></div>
+      <div class="reward-deco reward-deco-3"></div>
+
+      <div class="reward-trophy-icon">
+        <ion-icon name="ribbon-outline"></ion-icon>
+      </div>
+
+      <p class="reward-label">YOUR REFERRAL REWARD</p>
+      <h1 class="reward-amount">₹ {{ myCommissionTotal | number }}</h1>
+      <p class="reward-lead-name">{{ leadDetails.customerName }}</p>
+
+      <div class="reward-meta-row">
+        <div class="reward-meta-chip">
+          <ion-icon name="briefcase-outline"></ion-icon>
+          <span>{{ leadDetails.loanType || '—' }}</span>
+        </div>
+        <div class="reward-meta-chip">
+          <ion-icon name="cash-outline"></ion-icon>
+          <span>₹ {{ leadDetails.loanAmount | number }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── ENTRIES LIST ────────────────────────────────── -->
+    <ng-container *ngIf="(referralData || []).length > 0; else noMyCommission">
+      <div class="reward-entries-label">Payout Breakdown</div>
+
+      <ng-container *ngFor="let ref of referralData; let i = index">
+        <div class="reward-entry-chip" *ngIf="ref.referralUserId === userId || !ref.referralUserId">
+          <div class="rec-left">
+            <div class="rec-index">{{ i + 1 }}</div>
+            <div class="rec-info">
+              <span class="rec-commission">
+                {{ ref.commissionType === 'PERCENTAGE' ? ref.commissionValue + '% of ₹' + (ref.commissionAmount |
+                number) : 'Flat amount' }}
+              </span>
+              <span class="rec-date">{{ ref.entryDate | date:'dd MMM yyyy' }}</span>
+            </div>
+          </div>
+          <span class="rec-amount">₹ {{ ref.amount | number }}</span>
+        </div>
+      </ng-container>
+    </ng-container>
+
+    <!-- ── EMPTY STATE ─────────────────────────────────── -->
+    <ng-template #noMyCommission>
+      <div class="reward-empty-state">
+        <div class="reward-empty-icon">
+          <ion-icon name="ribbon-outline"></ion-icon>
+        </div>
+        <p class="reward-empty-title">No Commission Yet</p>
+        <p class="reward-empty-sub">Your referral payout for this lead will appear here once recorded by the admin.</p>
+      </div>
+    </ng-template>
+
+  </div>
+  }
+</ion-content>
+<ion-footer class="ion-no-border action-footer"
+  *ngIf="userRole !== 'Connector' && currentStatusLevel !== 10 && currentStatusLevel !== 3 && currentStatusLevel !== 4">
+  <!-- New Status Actions (Admin & Employee) -->
+  <div class="action-btn-group" *ngIf="currentStatusLevel  === 1">
+    <button class="btn-modern btn-start" (click)="openStatusModal('IN_PROGRESS')">
+      <ion-icon name="play-outline"></ion-icon>
+      Start Process
+    </button>
+  </div>
+
+  <!-- In Progress Actions (Admin & Employee) -->
+  <div class="action-btn-group split" *ngIf="currentStatusLevel  === 2">
+    <button class="btn-modern btn-lost" (click)="openStatusModal('LOSS')">
+      <ion-icon name="close-circle-outline"></ion-icon>
+      Lost
+    </button>
+    <button class="btn-modern btn-converted" (click)="openStatusModal('CONVERTED')">
+      <ion-icon name="checkmark-circle-outline"></ion-icon>
+      Converted
+    </button>
+  </div>
+
+  <!-- Converted Actions (Admin Only) -->
+  <div class="action-btn-group split" *ngIf="currentStatusLevel  === 5 && userRole === 'Admin'">
+    <button class="btn-modern btn-lost" (click)="openStatusModal('REJECTED')">
+      <ion-icon name="ban-outline"></ion-icon>
+      Reject
+    </button>
+    <button class="btn-modern btn-start" (click)="openStatusModal('QUALIFIED')">
+      <ion-icon name="shield-checkmark-outline"></ion-icon>
+      Qualify
+    </button>
+  </div>
+
+  <!-- Qualified Actions (Admin Only) -->
+  <div class="action-btn-group split" *ngIf="currentStatusLevel  === 6 && userRole === 'Admin'">
+    <button class="btn-modern btn-lost" (click)="openStatusModal('REJECTED')">
+      <ion-icon name="ban-outline"></ion-icon>
+      Reject
+    </button>
+    <button class="btn-modern btn-converted" (click)="openStatusModal('APPROVED')">
+      <ion-icon name="thumbs-up-outline"></ion-icon>
+      Approve
+    </button>
+  </div>
+
+  <!-- Approved Actions (Admin Only) -->
+  <div class="action-btn-group" *ngIf="currentStatusLevel  === 7 && userRole === 'Admin'">
+    <button class="btn-modern btn-start" (click)="openStatusModal('SANCTION')">
+      <ion-icon name="document-text-outline"></ion-icon>
+      Mark as Sanctioned
+    </button>
+  </div>
+
+  <!-- Sanction Actions (Admin Only) -->
+  <div class="action-btn-group" *ngIf="currentStatusLevel  === 8 && userRole === 'Admin'">
+    <button class="btn-modern btn-converted" (click)="openStatusModal('DISBURSED')">
+      <ion-icon name="cash-outline"></ion-icon>
+      Mark as Disbursed
+    </button>
+  </div>
+
+  <!-- Disbursed Actions (Admin Only) -->
+  <div class="action-btn-group" *ngIf="currentStatusLevel  === 9 && userRole === 'Admin'">
+    <button class="btn-modern btn-start" (click)="openStatusModal('COMPLETED')">
+      <ion-icon name="checkmark-done-outline"></ion-icon>
+      Complete Lead
+    </button>
+  </div>
+</ion-footer>
+
+<!-- Add/Edit Charge Modal -->
+<ion-modal [isOpen]="isAddChargeModalOpen" (willDismiss)="isAddChargeModalOpen = false" [breakpoints]="[0, 1]"
+  [initialBreakpoint]="1" class="form-modal">
+  <ng-template>
+    <ion-header class="ion-no-border">
+      <ion-toolbar class="modern-toolbar">
+        <ion-buttons slot="start">
+          <ion-button (click)="closeAddChargeModal()" color="medium">
+            <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+        <ion-title class="ion-text-center">
+          <strong>{{ editingChargeIndex !== null ? 'Edit' : 'Add' }} Charge</strong>
+        </ion-title>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding" style="--background:#f4f6f8">
+      <div class="form-container">
+        <form #chargeForm="ngForm">
+          <ion-card class="premium-card">
+            <ion-card-content>
+              <div class="p-input-group full-width">
+                <label>Charge Category *</label>
+                <div class="p-input-well" [class.invalid]="chargeCategory.invalid && chargeCategory.touched">
+                  <ion-icon name="layers-outline"></ion-icon>
+                  <ion-select [(ngModel)]="newCharge.category" name="chargeCategory" #chargeCategory="ngModel"
+                    interface="action-sheet" placeholder="Select category" required>
+                    <ion-select-option value="Login Fee">Login Fee</ion-select-option>
+                    <ion-select-option value="Legal Fee">Legal Fee</ion-select-option>
+                    <ion-select-option value="Technical Fee">Technical Fee</ion-select-option>
+                    <ion-select-option value="Loan Docket Expense">Loan Docket Expense</ion-select-option>
+                    <ion-select-option value="EM Amount">EM Amount</ion-select-option>
+                    <ion-select-option value="Bank Proc. Fee">Bank Proc. Fee</ion-select-option>
+                    <ion-select-option value="Insurance">Insurance</ion-select-option>
+                    <ion-select-option value="Other">Other (Custom)</ion-select-option>
+                  </ion-select>
+                </div>
+                <div class="error-msg" *ngIf="chargeCategory.invalid && chargeCategory.touched">Category is required
+                </div>
+              </div>
+
+              <div class="p-input-group full-width animate__animated animate__fadeIn"
+                *ngIf="newCharge.category === 'Other'">
+                <label>Custom Name *</label>
+                <div class="p-input-well" [class.invalid]="customCategory.invalid && customCategory.touched">
+                  <ion-icon name="create-outline"></ion-icon>
+                  <ion-input [(ngModel)]="newCharge.customCategory" name="customCategory" #customCategory="ngModel"
+                    placeholder="Enter custom charge name" required></ion-input>
+                </div>
+                <div class="error-msg" *ngIf="customCategory.invalid && customCategory.touched">Custom Name is required
+                </div>
+              </div>
+
+              <div class="p-input-group full-width">
+                <label>Amount (₹) *</label>
+                <div class="p-input-well" [class.invalid]="chargeAmount.invalid && chargeAmount.touched">
+                  <span class="currency-symbol">₹</span>
+                  <ion-input type="number" [(ngModel)]="newCharge.amount" name="chargeAmount" #chargeAmount="ngModel"
+                    placeholder="0.00" required></ion-input>
+                </div>
+                <div class="error-msg" *ngIf="chargeAmount.invalid && chargeAmount.touched">Amount is required</div>
+              </div>
+
+              <div class="p-input-group full-width">
+                <label>Payment Mode *</label>
+                <div class="p-input-well" [class.invalid]="paymentMode.invalid && paymentMode.touched">
+                  <ion-icon name="card-outline"></ion-icon>
+                  <ion-select [(ngModel)]="newCharge.paymentMode" name="paymentMode" #paymentMode="ngModel"
+                    interface="action-sheet" placeholder="Select mode" required>
+                    <ion-select-option value="UPI">UPI / QR Scan</ion-select-option>
+                    <ion-select-option value="Bank">Bank Transfer</ion-select-option>
+                    <ion-select-option value="Cash">Cash Payment</ion-select-option>
+                  </ion-select>
+                </div>
+                <div class="error-msg" *ngIf="paymentMode.invalid && paymentMode.touched">Payment Mode is required</div>
+              </div>
+
+              <div class="p-input-group full-width">
+                <div class="p-input-well"
+                  style="padding-left: 14px; padding-right: 14px; display: flex; justify-content: space-between; align-items: center;">
+                  <div style="display: flex; align-items: center;">
+                    <ion-icon name="checkmark-circle-outline" color="success"
+                      style="font-size: 1.4rem; margin-right: 12px;"></ion-icon>
+                    <span style="font-weight: 700; color: var(--brand-navy); font-size: 0.95rem;">Amount
+                      Collected</span>
+                  </div>
+                  <ion-toggle [(ngModel)]="newCharge.collected" name="chargeCollected" color="success"></ion-toggle>
+                </div>
+              </div>
+
+              <div class="p-input-group full-width">
+                <label>Notes / Remarks</label>
+                <div class="p-input-well">
+                  <ion-icon name="document-text-outline"></ion-icon>
+                  <ion-textarea rows="3" [(ngModel)]="newCharge.notes" name="chargeNotes"
+                    placeholder="Add details..."></ion-textarea>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-button expand="block" class="submit-btn" (click)="saveNewCharge()" [disabled]="chargeForm.invalid">
+            <ion-icon name="save-outline"></ion-icon>
+            {{ editingChargeIndex !== null ? 'Update' : 'Add' }} Charge
+          </ion-button>
+        </form>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Add Expense Modal -->
+<ion-modal [isOpen]="isAddExpenseModalOpen" (willDismiss)="isAddExpenseModalOpen = false" [breakpoints]="[0, 1]"
+  [initialBreakpoint]="1" class="form-modal">
+  <ng-template>
+    <ion-header class="ion-no-border">
+      <ion-toolbar class="modern-toolbar">
+        <ion-buttons slot="start">
+          <ion-button (click)="closeAddExpenseModal()" color="medium">
+            <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+        <ion-title class="ion-text-center">
+          <strong>{{ editingExpenseIndex !== null ? 'Edit' : 'Add' }} Expense</strong>
+        </ion-title>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding" style="--background:#f4f6f8">
+      <div class="form-container">
+        <form #expenseForm="ngForm">
+          <ion-card class="premium-card">
+            <ion-card-content>
+              <div class="p-input-group full-width">
+                <label>Expense Name *</label>
+                <div class="p-input-well" [class.invalid]="expenseCategory.invalid && expenseCategory.touched">
+                  <ion-icon name="layers-outline"></ion-icon>
+                  <ion-select [(ngModel)]="newExpense.category" name="expenseCategory" #expenseCategory="ngModel"
+                    interface="action-sheet" placeholder="Select Expense Name" required>
+                    <ion-select-option value="Login Fee">Login Fee</ion-select-option>
+                    <ion-select-option value="Legal Fee">Legal Fee</ion-select-option>
+                    <ion-select-option value="Technical Fee">Technical Fee</ion-select-option>
+                    <ion-select-option value="Loan Docket Expense">Loan Docket Expense</ion-select-option>
+                    <ion-select-option value="EM Amount">EM Amount</ion-select-option>
+                    <ion-select-option value="Bank Proc. Fee">Bank Proc. Fee</ion-select-option>
+                    <ion-select-option value="Insurance">Insurance</ion-select-option>
+                    <ion-select-option value="Other">Other</ion-select-option>
+                  </ion-select>
+                </div>
+                <div class="error-msg" *ngIf="expenseCategory.invalid && expenseCategory.touched">Expense Name is
+                  required</div>
+              </div>
+
+              <div class="p-input-group full-width animate__animated animate__fadeIn"
+                *ngIf="newExpense.category === 'Other'">
+                <label>Custom Expense Name *</label>
+                <div class="p-input-well" [class.invalid]="expCustomCategory.invalid && expCustomCategory.touched">
+                  <ion-icon name="create-outline"></ion-icon>
+                  <ion-input [(ngModel)]="newExpense.customCategory" name="expCustomCategory"
+                    #expCustomCategory="ngModel" placeholder="Enter Custom Expense Name" required></ion-input>
+                </div>
+                <div class="error-msg" *ngIf="expCustomCategory.invalid && expCustomCategory.touched">Custom Name is
+                  required</div>
+              </div>
+
+              <div class="p-input-group full-width">
+                <label>Amount (₹) *</label>
+                <div class="p-input-well" [class.invalid]="expenseAmount.invalid && expenseAmount.touched">
+                  <span class="currency-symbol">₹</span>
+                  <ion-input type="number" [(ngModel)]="newExpense.amount" name="expenseAmount" #expenseAmount="ngModel"
+                    placeholder="Enter Amount" required></ion-input>
+                </div>
+                <div class="error-msg" *ngIf="expenseAmount.invalid && expenseAmount.touched">Amount is required</div>
+              </div>
+
+              <div class="p-input-group full-width">
+                <label>Paid To</label>
+                <div class="p-input-well">
+                  <ion-icon name="person-outline"></ion-icon>
+                  <ion-input [(ngModel)]="newExpense.paidTo" name="paidTo" placeholder="e.g. Agency Name"></ion-input>
+                </div>
+              </div>
+
+              <div class="p-input-group full-width">
+                <label>Expense Date *</label>
+                <div class="p-input-well">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                  <ion-datetime-button datetime="expense-date"></ion-datetime-button>
+                  <ion-modal [keepContentsMounted]="true">
+                    <ng-template>
+                      <ion-datetime id="expense-date" presentation="date" [(ngModel)]="newExpense.entryDate"
+                        name="expenseDate" [max]="maxDate" [showDefaultButtons]="true"></ion-datetime>
+                    </ng-template>
+                  </ion-modal>
+                </div>
+              </div>
+
+              <div class="p-input-group full-width">
+                <label>Notes / Remarks</label>
+                <div class="p-input-well">
+                  <ion-icon name="document-text-outline"></ion-icon>
+                  <ion-textarea rows="3" [(ngModel)]="newExpense.notes" name="expenseNotes"
+                    placeholder="Add details..."></ion-textarea>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-button expand="block" class="submit-btn"
+            style="--background: linear-gradient(135deg, #ef4444, #b91c1c); --box-shadow: 0 15px 35px rgba(239, 68, 68, 0.35);"
+            (click)="saveNewExpense()" [disabled]="expenseForm.invalid">
+            <ion-icon name="save-outline"></ion-icon>
+            {{ editingExpenseIndex !== null ? 'Update' : 'Add' }} Expense
+          </ion-button>
+        </form>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Add / Edit Commission Modal -->
+<ion-modal [isOpen]="isAddCommissionModalOpen" (willDismiss)="isAddCommissionModalOpen = false" [breakpoints]="[0, 1]"
+  [initialBreakpoint]="1" class="form-modal">
+  <ng-template>
+    <ion-header class="ion-no-border">
+      <ion-toolbar class="modern-toolbar">
+        <ion-buttons slot="start">
+          <ion-button (click)="closeAddCommissionModal()" color="medium">
+            <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+        <ion-title class="ion-text-center">
+          <strong>{{ editingCommissionIndex !== null ? 'Edit' : 'Add' }} Commission</strong>
+        </ion-title>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding" style="--background:#f4f6f8">
+      <div class="form-container">
+        <form #commissionForm="ngForm">
+          <ion-card class="premium-card">
+            <ion-card-content>
+              <div class="p-input-group full-width">
+                <label>Commission Type *</label>
+                <div class="p-input-well" [class.invalid]="commCategory.invalid && commCategory.touched">
+                  <ion-icon name="ribbon-outline"></ion-icon>
+                  <ion-select [(ngModel)]="newCommission.category" name="commCategory" #commCategory="ngModel"
+                    interface="action-sheet" placeholder="Select type" required>
+                    <ion-select-option value="BANK_COMMISSION">Bank Commission</ion-select-option>
+                    <ion-select-option value="MV_COMMISSION">MV Commission</ion-select-option>
+                  </ion-select>
+                </div>
+                <div class="error-msg" *ngIf="commCategory.invalid && commCategory.touched">Commission Type is required
+                </div>
+              </div>
+
+              <div class="p-input-group full-width">
+                <label>Calculation Method *</label>
+                <div class="p-input-well" [class.invalid]="commCalcMethod.invalid && commCalcMethod.touched">
+                  <ion-icon name="options-outline"></ion-icon>
+                  <ion-select [(ngModel)]="newCommission.commissionType" name="commCalcMethod" #commCalcMethod="ngModel"
+                    interface="action-sheet" placeholder="Select method" required>
+                    <ion-select-option value="PERCENTAGE">Percentage (%)</ion-select-option>
+                    <ion-select-option value="FLAT">Flat Amount (₹)</ion-select-option>
+                  </ion-select>
+                </div>
+                <div class="error-msg" *ngIf="commCalcMethod.invalid && commCalcMethod.touched">Method is required</div>
+              </div>
+
+              <div class="p-input-group full-width">
+                <label>Disbursed Amount (₹) *</label>
+                <div class="p-input-well" [class.invalid]="commDisbursedAmount.invalid && commDisbursedAmount.touched">
+                  <span class="currency-symbol">₹</span>
+                  <ion-input type="number" [(ngModel)]="newCommission.commissionAmount" name="commDisbursedAmount"
+                    #commDisbursedAmount="ngModel" placeholder="Base amount" required></ion-input>
+                </div>
+                <div class="error-msg" *ngIf="commDisbursedAmount.invalid && commDisbursedAmount.touched">Disbursed
+                  Amount is required</div>
+              </div>
+
+              <div class="p-input-group full-width">
+                <label>{{ newCommission.commissionType === 'PERCENTAGE' ? 'Commission Rate (%) *' : 'Commission Amount
+                  (₹) *' }}</label>
+                <div class="p-input-well" [class.invalid]="commValue.invalid && commValue.touched">
+                  <ion-icon name="pricetag-outline" *ngIf="newCommission.commissionType === 'PERCENTAGE'"></ion-icon>
+                  <span class="currency-symbol" *ngIf="newCommission.commissionType !== 'PERCENTAGE'">₹</span>
+                  <ion-input type="number" [(ngModel)]="newCommission.commissionValue" name="commValue"
+                    #commValue="ngModel"
+                    [placeholder]="newCommission.commissionType === 'PERCENTAGE' ? 'e.g. 1.5' : 'e.g. 25000'"
+                    required></ion-input>
+                </div>
+                <div class="error-msg" *ngIf="commValue.invalid && commValue.touched">Value is required</div>
+              </div>
+
+              <div class="amount-preview" *ngIf="newCommission.commissionValue"
+                style="margin-bottom: 24px; padding: 16px; background: #f0fdf4; border-radius: 12px; border: 1px solid #bbf7d0; display: flex; align-items: center; justify-content: space-between;">
+                <div style="font-size: 0.9rem; color: #166534; font-weight: 700;">Calculated Commission</div>
+                <div style="font-size: 1.4rem; font-weight: 800; color: #15803d;">₹ {{ calculatedChargeAmount | number
+                  }}</div>
+              </div>
+
+              <div class="p-input-group full-width">
+                <label>Commission Date *</label>
+                <div class="p-input-well">
+                  <ion-icon name="calendar-outline"></ion-icon>
+                  <ion-datetime-button datetime="commission-date"></ion-datetime-button>
+                  <ion-modal [keepContentsMounted]="true">
+                    <ng-template>
+                      <ion-datetime id="commission-date" presentation="date" [(ngModel)]="newCommission.entryDate"
+                        name="commEntryDate" [max]="maxDate" [showDefaultButtons]="true"></ion-datetime>
+                    </ng-template>
+                  </ion-modal>
+                </div>
+              </div>
+
+              <div class="p-input-group full-width">
+                <div class="p-input-well"
+                  style="padding-left: 14px; padding-right: 14px; display: flex; justify-content: space-between; align-items: center;">
+                  <div style="display: flex; align-items: center;">
+                    <ion-icon name="checkmark-circle-outline" color="success"
+                      style="font-size: 1.4rem; margin-right: 12px;"></ion-icon>
+                    <span style="font-weight: 700; color: var(--brand-navy); font-size: 0.95rem;">Commission
+                      Received</span>
+                  </div>
+                  <ion-toggle [(ngModel)]="newCommission.collected" name="commCollected" color="success"></ion-toggle>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-button expand="block" class="submit-btn"
+            style="--background: linear-gradient(135deg, #a855f7, #7e22ce); --box-shadow: 0 15px 35px rgba(168, 85, 247, 0.35);"
+            (click)="saveNewCommission()" [disabled]="commissionForm.invalid">
+            <ion-icon name="save-outline"></ion-icon>
+            {{ editingCommissionIndex !== null ? 'Update' : 'Add' }} Commission
+          </ion-button>
+        </form>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Status Update Modal -->
+<ion-modal [isOpen]="isStatusModalOpen" (willDismiss)="isStatusModalOpen = false" [breakpoints]="[0, 1]"
+  [initialBreakpoint]="1" class="status-modal">
+  <ng-template>
+    <ion-header class="ion-no-border">
+      <ion-toolbar class="modern-toolbar">
+        <ion-buttons slot="start">
+          <ion-button (click)="closeStatusModal()" color="medium">
+            <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+        <ion-title class="ion-text-center">
+          <strong>Update Lead Status</strong>
+        </ion-title>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding" style="--background:#f4f6f8">
+      <div class="form-container">
+        <form #statusForm="ngForm">
+          <ion-card class="premium-card">
+            <ion-card-content>
+              <div class="status-summary-well"
+                style="margin-bottom: 24px; padding: 16px; background: #f8fafc; border-radius: 16px; border: 1px solid #e2e8f0; display: flex; align-items: center; justify-content: space-between;">
+                <div class="well-item" style="display: flex; flex-direction: column; gap: 8px;">
+                  <span class="well-label"
+                    style="font-size: 0.7rem; font-weight: 800; color: #94a3b8; letter-spacing: 1px;">CURRENT</span>
+                  <span class="status-badge" [class]="currentStatusClass">{{ currentStatus }}</span>
+                </div>
+                <div class="well-divider" style="color: #cbd5e1; font-size: 1.5rem;">
+                  <ion-icon name="arrow-forward-outline"></ion-icon>
+                </div>
+                <div class="well-item" style="display: flex; flex-direction: column; gap: 8px; align-items: flex-end;">
+                  <span class="well-label"
+                    style="font-size: 0.7rem; font-weight: 800; color: #94a3b8; letter-spacing: 1px;">NEW</span>
+                  <span class="status-badge status-preview" [class]="getStatusClass(newStatus)">{{ newStatus ||
+                    'Select...' }}</span>
+                </div>
+              </div>
+
+              <div class="p-input-group full-width" *ngIf="!isStatusLocked">
+                <label>Select Progression *</label>
+                <div class="p-input-well" [class.invalid]="newStatusSelect.invalid && newStatusSelect.touched">
+                  <ion-icon name="options-outline"></ion-icon>
+                  <ion-select [(ngModel)]="newStatus" name="newStatusSelect" #newStatusSelect="ngModel"
+                    interface="action-sheet" placeholder="Choose new status" required>
+                    <ion-select-option value="NEW">New Lead</ion-select-option>
+                    <ion-select-option value="IN_PROGRESS">In Progress</ion-select-option>
+                    <ion-select-option value="QUALIFIED">Qualified</ion-select-option>
+                    <ion-select-option value="SANCTION">Sanctioned</ion-select-option>
+                    <ion-select-option value="APPROVED">Approved</ion-select-option>
+                    <ion-select-option value="CONVERTED">Converted</ion-select-option>
+                    <ion-select-option value="DISBURSED">Disbursed</ion-select-option>
+                    <ion-select-option value="REJECTED">Rejected</ion-select-option>
+                    <ion-select-option value="LOSS">Loss/Lost</ion-select-option>
+                    <ion-select-option value="COMPLETED">Completed</ion-select-option>
+                  </ion-select>
+                </div>
+                <div class="error-msg" *ngIf="newStatusSelect.invalid && newStatusSelect.touched">Status is required
+                </div>
+              </div>
+
+              <div class="p-input-group full-width">
+                <label>Status Remarks</label>
+                <div class="p-input-well">
+                  <ion-icon name="chatbubble-ellipses-outline"></ion-icon>
+                  <ion-textarea rows="4" [(ngModel)]="statusRemarks" name="statusRemarks"
+                    placeholder="Provide a brief update..."></ion-textarea>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-button expand="block" class="submit-btn"
+            style="--background: linear-gradient(135deg, #3b82f6, #2563eb); --box-shadow: 0 15px 35px rgba(59, 130, 246, 0.35);"
+            (click)="saveStatusUpdate()" [disabled]="statusForm.invalid">
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+            Update Lead Status
+          </ion-button>
+        </form>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Sanction Details Modal -->
+<ion-modal [isOpen]="showConversionModal" (willDismiss)="showConversionModal = false" [breakpoints]="[0, 1]"
+  [initialBreakpoint]="1" class="form-modal">
+  <ng-template>
+    <ion-header class="ion-no-border">
+      <ion-toolbar class="modern-toolbar">
+        <ion-buttons slot="start">
+          <ion-button (click)="cancelConversion()" color="medium">
+            <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+        <ion-title class="ion-text-center">
+          <strong>Sanction Details</strong>
+        </ion-title>
+      </ion-toolbar>
+    </ion-header>
+    <ion-content class="ion-padding" style="--background:#f4f6f8">
+      <div class="form-container">
+        <form #sanctionForm="ngForm">
+          <ion-card class="premium-card">
+            <ion-card-content>
+              <div class="p-input-group full-width">
+                <label>Bank Name *</label>
+                <div class="p-input-well" [class.invalid]="bankNameInput.invalid && bankNameInput.touched">
+                  <ion-icon name="business-outline"></ion-icon>
+                  <ion-input [(ngModel)]="conversionDetails.bankName" name="bankNameInput" #bankNameInput="ngModel"
+                    placeholder="Enter bank name" required></ion-input>
+                </div>
+                <div class="error-msg" *ngIf="bankNameInput.invalid && bankNameInput.touched">
+                  Bank Name is required
+                </div>
+              </div>
+
+              <div class="p-input-group full-width">
+                <label>Relationship Manager *</label>
+                <div class="p-input-well" [class.invalid]="rmNameInput.invalid && rmNameInput.touched">
+                  <ion-icon name="person-outline"></ion-icon>
+                  <ion-input [(ngModel)]="conversionDetails.rmName" name="rmNameInput" #rmNameInput="ngModel"
+                    placeholder="RM Name" required></ion-input>
+                </div>
+                <div class="error-msg" *ngIf="rmNameInput.invalid && rmNameInput.touched">
+                  RM Name is required
+                </div>
+              </div>
+
+              <div class="p-input-group full-width">
+                <label>RM Mobile *</label>
+                <div class="p-input-well" [class.invalid]="rmMobileInput.invalid && rmMobileInput.touched">
+                  <ion-icon name="call-outline"></ion-icon>
+                  <ion-input type="tel" [(ngModel)]="conversionDetails.rmMobile" name="rmMobileInput"
+                    #rmMobileInput="ngModel" placeholder="Contact number" maxlength="10" required></ion-input>
+                </div>
+                <div class="error-msg" *ngIf="rmMobileInput.invalid && rmMobileInput.touched">
+                  RM Mobile is required
+                </div>
+              </div>
+
+              <div class="p-input-group full-width">
+                <label>Disbursement Amount (₹) *</label>
+                <div class="p-input-well"
+                  [class.invalid]="disbursedAmountInput.invalid && disbursedAmountInput.touched">
+                  <span class="currency-symbol">₹</span>
+                  <ion-input type="number" [(ngModel)]="conversionDetails.disbursedAmount" name="disbursedAmountInput"
+                    #disbursedAmountInput="ngModel" placeholder="0.00" required></ion-input>
+                </div>
+                <div class="error-msg" *ngIf="disbursedAmountInput.invalid && disbursedAmountInput.touched">
+                  Disbursement Amount is required
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-button expand="block" class="submit-btn" (click)="submitConversion()" [disabled]="sanctionForm.invalid">
+            <ion-icon name="checkmark-circle-outline"></ion-icon>
+            Confirm Sanction
+          </ion-button>
+        </form>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<!-- Add Referral Modal -->
+<ion-modal [isOpen]="isAddReferralModalOpen" (willDismiss)="isAddReferralModalOpen = false" [breakpoints]="[0, 1]"
+  [initialBreakpoint]="1" class="form-modal">
+  <ng-template>
+    <ion-header class="ion-no-border">
+      <ion-toolbar class="modern-toolbar">
+        <ion-buttons slot="start">
+          <ion-button (click)="closeAddReferralModal()" color="medium">
+            <ion-icon name="close-outline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </ion-buttons>
+        <ion-title class="ion-text-center">
+          <strong>{{ editingReferralIndex !== null ? 'Edit' : 'Add' }} Referral</strong>
+        </ion-title>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding" style="--background:#f4f6f8">
+      <div class="form-container">
+        <form #referralForm="ngForm">
+
+          <ion-card class="premium-card">
+            <ion-card-content>
+              <!-- Referral Source Selection -->
+              <div class="p-input-group full-width" *ngIf="connectorAncestors.length > 0" style="margin-bottom: 20px;">
+                <ion-segment [(ngModel)]="newReferral.referralSource" name="referralSource" mode="ios">
+                  <ion-segment-button value="ANCESTOR">
+                    <ion-label>Connector Ancestor</ion-label>
+                  </ion-segment-button>
+                  <ion-segment-button value="ADDITIONAL">
+                    <ion-label>Additional Referral</ion-label>
+                  </ion-segment-button>
+                </ion-segment>
+              </div>
+
+              <!-- Ancestor Selection -->
+              <div class="p-input-group full-width animate__animated animate__fadeIn"
+                *ngIf="newReferral.referralSource === 'ANCESTOR'">
+                <label>Select Connector *</label>
+                <div class="p-input-well" [class.invalid]="selectedAncestor.invalid && selectedAncestor.touched">
+                  <ion-icon name="people-outline"></ion-icon>
+                  <ion-select [(ngModel)]="newReferral.selectedAncestorId" name="selectedAncestor"
+                    #selectedAncestor="ngModel" interface="action-sheet" placeholder="Select connector" required>
+                    <ion-select-option *ngFor="let a of connectorAncestors" [value]="a.id">
+                      {{ a.name }} (Level {{ a.level }})
+                    </ion-select-option>
+                  </ion-select>
+                </div>
+                <div class="error-msg" *ngIf="selectedAncestor.invalid && selectedAncestor.touched">
+                  Please select a connector
+                </div>
+              </div>
+
+              <!-- Additional Referral Selection -->
+              <ng-container *ngIf="newReferral.referralSource === 'ADDITIONAL'">
+                <div class="p-input-group full-width animate__animated animate__fadeIn">
+                  <label>Role *</label>
+                  <div class="p-input-well" [class.invalid]="roleInput.invalid && roleInput.touched">
+                    <ion-icon name="briefcase-outline"></ion-icon>
+                    <ion-select [(ngModel)]="newReferral.role" name="roleInput" #roleInput="ngModel"
+                      (ionChange)="onReferralRoleChange()" interface="action-sheet" placeholder="Select role" required>
+                      <ion-select-option value="EMPLOYEE">Employee</ion-select-option>
+                      <ion-select-option value="CONNECTOR">Connector</ion-select-option>
+                      <ion-select-option value="ADMIN">Admin</ion-select-option>
+                      <ion-select-option value="OTHER">Other</ion-select-option>
+                    </ion-select>
+                  </div>
+                  <div class="error-msg" *ngIf="roleInput.invalid && roleInput.touched">
+                    Role is required
+                  </div>
+                </div>
+
+                <div class="p-input-group full-width animate__animated animate__fadeIn"
+                  *ngIf="['EMPLOYEE', 'CONNECTOR', 'ADMIN'].includes(newReferral.role)">
+                  <label>Select User *</label>
+                  <div class="p-input-well" [class.invalid]="selectedUser.invalid && selectedUser.touched">
+                    <ion-icon name="person-outline"></ion-icon>
+                    <ion-select [(ngModel)]="newReferral.selectedUserId" name="selectedUser" #selectedUser="ngModel"
+                      interface="action-sheet" placeholder="Select user" required>
+                      <ion-select-option *ngFor="let u of filteredUsers" [value]="u.id">
+                        {{ u.name || u.firstName + ' ' + (u.lastName || '') }}
+                      </ion-select-option>
+                    </ion-select>
+                  </div>
+                  <div class="error-msg" *ngIf="selectedUser.invalid && selectedUser.touched">
+                    Please select a user
+                  </div>
+                </div>
+
+                <div class="p-input-group full-width animate__animated animate__fadeIn"
+                  *ngIf="newReferral.role === 'OTHER'">
+                  <label>Referral Name *</label>
+                  <div class="p-input-well" [class.invalid]="referralName.invalid && referralName.touched">
+                    <ion-icon name="person-outline"></ion-icon>
+                    <ion-input [(ngModel)]="newReferral.referralUserName" name="referralName" #referralName="ngModel"
+                      placeholder="Enter name" required></ion-input>
+                  </div>
+                  <div class="error-msg" *ngIf="referralName.invalid && referralName.touched">
+                    Referral Name is required
+                  </div>
+                </div>
+              </ng-container>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-card class="premium-card">
+            <ion-card-content>
+              <!-- Commission Config -->
+              <div class="p-input-group full-width">
+                <label>Commission Type *</label>
+                <div class="p-input-well" [class.invalid]="commissionType.invalid && commissionType.touched">
+                  <ion-icon name="calculator-outline"></ion-icon>
+                  <ion-select [(ngModel)]="newReferral.commissionType" name="commissionType" #commissionType="ngModel"
+                    interface="action-sheet" required>
+                    <ion-select-option value="PERCENTAGE">Percentage (%)</ion-select-option>
+                    <ion-select-option value="FLAT">Flat Amount (₹)</ion-select-option>
+                  </ion-select>
+                </div>
+              </div>
+
+              <ng-container *ngIf="newReferral.commissionType === 'PERCENTAGE'">
+                <div class="p-input-group full-width">
+                  <label>Percentage Value (%) *</label>
+                  <div class="p-input-well" [class.invalid]="pctValue.invalid && pctValue.touched">
+                    <ion-icon name="pie-chart-outline"></ion-icon>
+                    <ion-input type="number" [(ngModel)]="newReferral.commissionValue" name="pctValue"
+                      #pctValue="ngModel" placeholder="e.g. 1.5" required></ion-input>
+                  </div>
+                  <div class="error-msg" *ngIf="pctValue.invalid && pctValue.touched">
+                    Percentage is required
+                  </div>
+                </div>
+
+                <div class="p-input-group full-width">
+                  <label>Base Amount (₹) *</label>
+                  <div class="p-input-well" [class.invalid]="baseAmount.invalid && baseAmount.touched">
+                    <span class="currency-symbol">₹</span>
+                    <ion-input type="number" [(ngModel)]="newReferral.commissionAmount" name="baseAmount"
+                      #baseAmount="ngModel" placeholder="0.00" required></ion-input>
+                  </div>
+                  <div class="error-msg" *ngIf="baseAmount.invalid && baseAmount.touched">
+                    Base Amount is required
+                  </div>
+                </div>
+              </ng-container>
+
+              <ng-container *ngIf="newReferral.commissionType === 'FLAT'">
+                <div class="p-input-group full-width">
+                  <label>Flat Amount (₹) *</label>
+                  <div class="p-input-well" [class.invalid]="flatValue.invalid && flatValue.touched">
+                    <span class="currency-symbol">₹</span>
+                    <ion-input type="number" [(ngModel)]="newReferral.commissionValue" name="flatValue"
+                      #flatValue="ngModel" placeholder="0.00" required></ion-input>
+                  </div>
+                  <div class="error-msg" *ngIf="flatValue.invalid && flatValue.touched">
+                    Flat Amount is required
+                  </div>
+                </div>
+              </ng-container>
+
+              <!-- Calculated Preview -->
+              <div class="amount-preview" *ngIf="calculatedReferralAmount > 0"
+                style="margin-bottom: 24px; padding: 16px; background: #f0fdf4; border-radius: 12px; border: 1px solid #bbf7d0; display: flex; align-items: center; justify-content: space-between;">
+                <div style="font-size: 0.9rem; color: #166534; font-weight: 700;">Calculated Payout</div>
+                <div style="font-size: 1.4rem; font-weight: 800; color: #15803d;">₹ {{ calculatedReferralAmount | number
+                  }}</div>
+              </div>
+
+              <!-- Notes -->
+              <div class="p-input-group full-width">
+                <label>Notes / Remarks</label>
+                <div class="p-input-well">
+                  <ion-icon name="document-text-outline"></ion-icon>
+                  <ion-textarea rows="2" [(ngModel)]="newReferral.notes" name="notes"
+                    placeholder="Add any details..."></ion-textarea>
+                </div>
+              </div>
+            </ion-card-content>
+          </ion-card>
+
+          <ion-button expand="block" class="submit-btn" (click)="saveNewReferral()" [disabled]="referralForm.invalid">
+            <ion-icon name="save-outline"></ion-icon>
+            {{ editingReferralIndex !== null ? 'Update' : 'Add' }} Referral
+          </ion-button>
+
+          <div style="height: 20px;"></div>
+        </form>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>

@@ -1,0 +1,322 @@
+// ── Design Tokens ─────────────────────────────────────────────
+$brand: #16a34a;
+$brand-mid: #15803d;
+$brand-light: #dcfce7;
+$brand-xlight: #f0fdf4;
+$text-dark: #0f172a;
+$text-mid: #475569;
+$text-light: #94a3b8;
+$surface: #ffffff;
+$bg: #f1f5f9;
+$danger: #ef4444;
+$success: #16a34a;
+$radius-card: 20px;
+$radius-input: 14px;
+
+:host {
+  --ion-background-color: #{$bg};
+}
+
+ion-header {
+  background-color: #ffffff;
+  min-height: 55px;
+  box-shadow: none;
+}
+
+ion-toolbar {
+  --background: transparent;
+  min-height: 55px;
+}
+
+.white-toolbar {
+  --background: #ffffff;
+  --border-width: 0;
+  padding: 8px 16px 4px;
+
+  .header-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .brand-section {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-circle {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: $brand-light;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .text-section {
+    .main-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: $text-dark;
+      letter-spacing: -0.3px;
+
+      span {
+        color: $brand;
+      }
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 0.7rem;
+      color: $text-light;
+      font-weight: 400;
+    }
+  }
+
+  .user-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: $brand;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+
+    .avatar-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.5px;
+    }
+  }
+}
+
+.page-bg {
+  --background: #{$bg};
+}
+
+.hero-card {
+  background: linear-gradient(135deg, $brand, $brand-mid);
+  border-radius: $radius-card;
+  padding: 22px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 8px 24px rgba(22, 163, 74, 0.25);
+  margin: 16px;
+
+  .hero-greeting {
+    margin: 0;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.75);
+    font-weight: 500;
+  }
+
+  .hero-name {
+    margin: 4px 0 10px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #ffffff;
+    letter-spacing: -0.4px;
+  }
+
+  .hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .meta-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.85);
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 20px;
+    padding: 3px 10px;
+
+    ion-icon {
+      font-size: 12px;
+    }
+  }
+
+  .hero-icon-wrap {
+    width: 52px;
+    height: 52px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+    flex-shrink: 0;
+
+    ion-icon {
+      font-size: 26px;
+      color: #ffffff;
+    }
+  }
+}
+
+.form-card {
+  background: $surface;
+  border-radius: $radius-card;
+  padding: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.03);
+  margin: 0 16px 16px;
+}
+
+.form-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f1f5f9;
+
+  .form-card-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: $brand-light;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    ion-icon {
+      font-size: 17px;
+      color: $brand;
+    }
+  }
+
+  span {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: $text-dark;
+  }
+}
+
+.field-group {
+  margin-bottom: 14px;
+
+  &:last-of-type {
+    margin-bottom: 0;
+  }
+}
+
+.field-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: $text-mid;
+  margin-bottom: 6px;
+
+  .req {
+    color: $danger;
+    margin-left: 2px;
+  }
+
+  .optional {
+    font-weight: 400;
+    color: $text-light;
+  }
+}
+
+.field-wrap {
+  display: flex;
+  align-items: center;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: $radius-input;
+  padding: 0 14px;
+  min-height: 52px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &:focus-within {
+    border-color: $brand;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.07);
+  }
+
+  .fi {
+    font-size: 18px;
+    color: $text-light;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+}
+
+.fi-input {
+  flex: 1;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: $text-dark;
+  --placeholder-color: #{$text-light};
+  --background: transparent;
+}
+
+.err-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: $danger;
+  margin-top: 5px;
+  padding-left: 2px;
+  animation: errFade 0.2s ease-out;
+
+  ion-icon {
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+
+@keyframes errFade {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.submit-btn {
+  --background: linear-gradient(135deg, #{$brand}, #{$brand-mid});
+  --border-radius: 14px;
+  --box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+  height: 52px;
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: none;
+  margin-top: 20px;
+
+  &[disabled] {
+    --background: #cbd5e1;
+    --box-shadow: none;
+    opacity: 1;
+  }
+}

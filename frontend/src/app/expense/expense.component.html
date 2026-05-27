@@ -1,0 +1,375 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar class="white-toolbar">
+    <div class="header-container">
+      <div class="brand-section">
+        <div class="logo-circle">
+          <img src="assets/icon/logo.png" alt="Money Metric Logo" />
+        </div>
+        <div class="text-section">
+          <p class="ion-no-padding main-title"><span>Money</span> Metric</p>
+          <p class="subtitle">Your Financial Partner</p>
+        </div>
+      </div>
+
+      <ion-buttons slot="end">
+        <ion-avatar class="user-avatar" (click)="goToProfile()">
+          <div class="avatar-text">{{common.getInitials(userName)}}</div>
+        </ion-avatar>
+      </ion-buttons>
+    </div>
+  </ion-toolbar>
+
+  <ion-toolbar class="white-toolbar">
+    <div class="search-container">
+      <ion-searchbar class="custom-search" mode="ios" placeholder="Search expenses..."
+        (ionInput)="onSearchChange($event)"></ion-searchbar>
+      <ion-button fill="clear" class="filter-btn" (click)="openFilterModal()">
+        <ion-icon name="funnel-outline" slot="icon-only"></ion-icon>
+        <span class="filter-badge" *ngIf="activeFiltersCount > 0">{{ activeFiltersCount }}</span>
+      </ion-button>
+    </div>
+
+    <div class="month-bar" *ngIf="!filterStartDate && !filterEndDate">
+      <button class="nav-btn" (click)="changeMonth(-1)">
+        <ion-icon name="chevron-back-outline"></ion-icon>
+      </button>
+
+      <div class="date-center">
+        <div class="date-pill" id="open-month-picker">
+          {{ formattedMonthYear }}
+        </div>
+        <ion-popover trigger="open-month-picker" show-backdrop="false" class="date-popover">
+          <ng-template>
+            <ion-datetime presentation="month-year" [value]="pickerDateString" [max]="maxDate"
+              (ionChange)="onMonthPickerChange($event)"></ion-datetime>
+          </ng-template>
+        </ion-popover>
+      </div>
+
+      <button class="nav-btn" (click)="changeMonth(1)" [disabled]="!canGoForward">
+        <ion-icon name="chevron-forward-outline"></ion-icon>
+      </button>
+    </div>
+  </ion-toolbar>
+</ion-header>
+<ion-content style="padding-top: 0px;" [fullscreen]="true" class="ion-padding" [scrollEvents]="true"
+  (ionScroll)="onContentScroll($event)">
+
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- Month Selection Bar -->
+
+  <div class="summary-card compact-card">
+    <div class="card-main">
+      <div class="header-row">
+        <div class="label-group">
+          <ion-icon name="trending-down-outline"></ion-icon>
+          <span>Total Expenses</span>
+        </div>
+      </div>
+
+      <h1 class="total-amount">₹{{ totalExpenses | number }}</h1>
+    </div>
+
+    <div class="card-footer-stats">
+      <div class="stat-item">
+        <span class="stat-label">Paid Amount</span>
+        <span class="stat-value">₹{{ totalPaid | number }}</span>
+      </div>
+      <div class="stat-separator"></div>
+      <div class="stat-item">
+        <span class="stat-label">Unpaid Amount</span>
+        <span class="stat-value due">₹{{ totalUnpaid | number }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- <div class="chip-container">
+  <ion-chip [class.active]="selectedCategory === 'All'" (click)="setFilter('All')">
+    <ion-label>All</ion-label>
+  </ion-chip>
+  <ion-chip 
+    *ngFor="let filter of filters" 
+    [class.active]="selectedCategory === filter"
+    (click)="setFilter(filter)">
+    <ion-label>{{ filter }}</ion-label>
+  </ion-chip>
+</div> -->
+  <div class="expense-grid">
+    <div class="expense-card-v2" *ngFor="let item of filteredExpenses" [class.is-expanded]="isExpanded(item.id)">
+
+      <div class="card-main-info" (click)="toggleExpand(item.id)">
+        <div class="date-box">
+          <span class="d-text">{{ item.expenseDate | date:'dd' }}</span>
+          <span class="m-text">{{ item.expenseDate | date:'MMM' }}</span>
+        </div>
+
+        <div class="expense-basic">
+          <span class="label">{{ getCategoryName(item.categoryId) }}</span>
+          <span class="value">{{ item.purpose }}</span>
+        </div>
+
+        <div class="amount-section">
+          <span class="amt-val">-₹{{ item.amount | number }}</span>
+          <div class="status-dot-box">
+            <span class="status-dot" [class.paid]="item.paymentStatus === 'paid'"
+              [class.unpaid]="item.paymentStatus !== 'paid'"></span>
+            <span class="status-text">{{ item.paymentStatus }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Small Card Admin Actions -->
+      <div class="small-actions">
+        <div class="expand-btn" (click)="toggleExpand(item.id); $event.stopPropagation()">
+          <span>{{ isExpanded(item.id) ? 'Hide Details' : 'View Details' }}</span>
+          <ion-icon [name]="isExpanded(item.id) ? 'chevron-up-outline' : 'chevron-down-outline'"></ion-icon>
+        </div>
+
+        <div class="action-btns" *ngIf="userRole === 'Admin'" (click)="$event.stopPropagation()">
+          <ng-container *ngIf="item.approvalStatus === 'PENDING' || item.approvalStatus === 'REJECTED'">
+            <ion-button size="small" fill="clear" color="success" class="icon-only-btn"
+              (click)="verifyExpense(item, 'APPROVED')">
+              <ion-icon name="checkmark-circle-outline"></ion-icon>
+            </ion-button>
+            <ion-button *ngIf="item.approvalStatus !== 'REJECTED'" size="small" fill="clear" color="danger"
+              class="icon-only-btn" (click)="verifyExpense(item, 'REJECTED')">
+              <ion-icon name="close-circle-outline"></ion-icon>
+            </ion-button>
+          </ng-container>
+
+          <ion-button size="small" fill="clear" color="primary" class="icon-only-btn" (click)="editExpense(item)">
+            <ion-icon name="create-outline"></ion-icon>
+          </ion-button>
+          <ion-button size="small" fill="clear" color="danger" class="icon-only-btn" (click)="deleteExpense(item.id)">
+            <ion-icon name="trash-outline"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+
+      <!-- Detailed Breakdown (Expandable) -->
+      <div class="card-details" *ngIf="isExpanded(item.id)">
+        <div class="notes-block" *ngIf="item.notes">
+          "{{ item.notes }}"
+        </div>
+
+        <div class="details-section-v3">
+          <h6 class="section-tag">Record Details</h6>
+          <div class="detail-row" *ngIf="item.createdByName">
+            <span class="l"><ion-icon name="person-outline"></ion-icon> Created By</span>
+            <span class="v">{{ item.createdByName }}</span>
+          </div>
+          <ng-container *ngIf="item.paymentStatus === 'paid'">
+            <div class="detail-row">
+              <span class="l"><ion-icon name="wallet-outline"></ion-icon> Payment Mode</span>
+              <span class="v">{{ item.paymentMode }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="l"><ion-icon name="person-outline"></ion-icon> Paid By</span>
+              <span class="v">{{ item.paymentBy }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="l"><ion-icon name="business-outline"></ion-icon> Paid To</span>
+              <span class="v">{{ item.paymentTo }}</span>
+            </div>
+            <div class="detail-row" *ngIf="item.account">
+              <span class="l"><ion-icon name="card-outline"></ion-icon> Account</span>
+              <span class="v">{{ item.account }}</span>
+            </div>
+          </ng-container>
+        </div>
+
+        <div class="footer-actions">
+          <div class="app-status" [ngClass]="item.approvalStatus?.toLowerCase() || 'pending'">
+            <ion-icon
+              [name]="item.approvalStatus === 'APPROVED' ? 'checkmark-circle' : (item.approvalStatus === 'REJECTED' ? 'close-circle' : 'time-outline')"></ion-icon>
+            <span>{{ item.approvalStatus || 'PENDING' }}</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button color="warning" (click)="goToAddExpense()">
+      <ion-icon name="add" color="light"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
+
+<ion-modal class="custom-filter-modal" [isOpen]="isFilterModalOpen" (didDismiss)="closeFilterModal()"
+  [initialBreakpoint]="1" [breakpoints]="[0, 1]" [canDismiss]="canDismiss">
+  <ng-template>
+    <ion-header class="ion-no-border premium-modal-header">
+      <ion-toolbar class="modal-toolbar">
+        <div class="modal-title-container">
+          <ion-title class="modal-main-title">Filter Expenses</ion-title>
+          <span class="modal-active-badge" *ngIf="activeFiltersCount > 0">{{ activeFiltersCount }} active</span>
+        </div>
+        <ion-buttons slot="end">
+          <button class="close-circle-btn" (click)="closeFilterModal()">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding modal-premium-content">
+      <!-- Employee Filter -->
+      <div class="filter-field-container" *ngIf="userRole === 'Admin'">
+        <div class="filter-field-label">
+          <ion-icon name="person-outline"></ion-icon>
+          <span>Employee</span>
+        </div>
+
+        <!-- Trigger Card -->
+        <button class="search-select-trigger" [class.is-expanded]="activeSearchField === 'employee'"
+          (click)="toggleSearchField('employee')">
+          <span class="selected-value">{{ getEmployeeName(tempSelectedEmployee) }}</span>
+          <ion-icon [name]="activeSearchField === 'employee' ? 'chevron-up-outline' : 'chevron-down-outline'"
+            class="trigger-chevron"></ion-icon>
+        </button>
+
+        <!-- Collapsible Drawer Panel -->
+        <div class="search-drawer" *ngIf="activeSearchField === 'employee'">
+          <div class="drawer-search-box">
+            <ion-icon name="search-outline" class="search-icon"></ion-icon>
+            <input type="text" [(ngModel)]="searchEmployeeQuery" placeholder="Search employees..."
+              class="drawer-search-input" />
+            <button class="clear-search-btn" *ngIf="searchEmployeeQuery" (click)="searchEmployeeQuery = ''">
+              <ion-icon name="close-circle"></ion-icon>
+            </button>
+          </div>
+
+          <div class="drawer-employee-list">
+            <!-- All Employees Option -->
+            <button class="drawer-list-item" [class.is-selected]="tempSelectedEmployee === 'all'"
+              (click)="selectEmployee('all')">
+              <div class="emp-avatar all-avatar">All</div>
+              <span class="emp-name">All Staff Members</span>
+              <ion-icon name="checkmark-outline" class="select-check" *ngIf="tempSelectedEmployee === 'all'"></ion-icon>
+            </button>
+
+            <!-- Matched List -->
+            <button class="drawer-list-item" *ngFor="let emp of getFilteredEmployees(searchEmployeeQuery)"
+              [class.is-selected]="tempSelectedEmployee === emp.id" (click)="selectEmployee(emp.id)">
+              <div class="emp-avatar">{{ common.getInitials(emp.name) }}</div>
+              <span class="emp-name">{{ emp.name }}</span>
+              <ion-icon name="checkmark-outline" class="select-check"
+                *ngIf="tempSelectedEmployee === emp.id"></ion-icon>
+            </button>
+
+            <!-- Empty state inside drawer -->
+            <div class="drawer-empty-state" *ngIf="getFilteredEmployees(searchEmployeeQuery).length === 0">
+              No matching employees
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="filter-field-container">
+        <div class="filter-field-label">
+          <ion-icon name="briefcase-outline"></ion-icon>
+          <span>Category</span>
+        </div>
+
+        <!-- Trigger Card -->
+        <button class="search-select-trigger" [class.is-expanded]="activeSearchField === 'category'"
+          (click)="toggleSearchField('category')">
+          <span class="selected-value">{{ getCategoryName(tempCategory) }}</span>
+          <ion-icon [name]="activeSearchField === 'category' ? 'chevron-up-outline' : 'chevron-down-outline'"
+            class="trigger-chevron"></ion-icon>
+        </button>
+
+        <!-- Collapsible Drawer Panel -->
+        <div class="search-drawer" *ngIf="activeSearchField === 'category'">
+          <div class="drawer-search-box">
+            <ion-icon name="search-outline" class="search-icon"></ion-icon>
+            <input type="text" [(ngModel)]="searchCategoryQuery" placeholder="Search categories..."
+              class="drawer-search-input" />
+            <button class="clear-search-btn" *ngIf="searchCategoryQuery" (click)="searchCategoryQuery = ''">
+              <ion-icon name="close-circle"></ion-icon>
+            </button>
+          </div>
+
+          <div class="drawer-employee-list">
+            <!-- All Categories Option -->
+            <button class="drawer-list-item" [class.is-selected]="tempCategory === 'All'"
+              (click)="selectCategory('All')">
+              <div class="emp-avatar all-avatar">All</div>
+              <span class="emp-name">All Categories</span>
+              <ion-icon name="checkmark-outline" class="select-check" *ngIf="tempCategory === 'All'"></ion-icon>
+            </button>
+
+            <!-- Matched List -->
+            <button class="drawer-list-item" *ngFor="let cat of getFilteredCategories(searchCategoryQuery)"
+              [class.is-selected]="tempCategory === cat.id" (click)="selectCategory(cat.id)">
+              <div class="emp-avatar">{{ common.getInitials(cat.name) }}</div>
+              <span class="emp-name">{{ cat.name }}</span>
+              <ion-icon name="checkmark-outline" class="select-check" *ngIf="tempCategory === cat.id"></ion-icon>
+            </button>
+
+            <!-- Empty state inside drawer -->
+            <div class="drawer-empty-state" *ngIf="getFilteredCategories(searchCategoryQuery).length === 0">
+              No matching categories
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Status Chips -->
+      <div class="filter-field-container">
+        <div class="filter-field-label">
+          <ion-icon name="sync-outline"></ion-icon>
+          <span>Payment Status</span>
+        </div>
+        <div class="status-chips-container">
+          <button class="status-select-chip" [class.is-active]="tempStatus === 'all'" (click)="tempStatus = 'all'">
+            All Expenses
+          </button>
+          <button class="status-select-chip" [class.is-active]="tempStatus === 'paid'" (click)="tempStatus = 'paid'">
+            Paid
+          </button>
+          <button class="status-select-chip" [class.is-active]="tempStatus === 'unpaid'"
+            (click)="tempStatus = 'unpaid'">
+            Unpaid
+          </button>
+        </div>
+      </div>
+
+      <!-- Period Range Inputs -->
+      <div class="filter-field-container">
+        <div class="filter-field-label">
+          <ion-icon name="calendar-outline"></ion-icon>
+          <span>Period Range</span>
+        </div>
+        <div class="date-inputs-row">
+          <div class="date-input-wrapper">
+            <span class="date-input-label">Start Date</span>
+            <input type="date" [(ngModel)]="tempStartDate" (ngModelChange)="onStartDateChange()" class="premium-date-input" />
+          </div>
+          <div class="date-input-wrapper">
+            <span class="date-input-label">End Date</span>
+            <input type="date" [(ngModel)]="tempEndDate" [min]="tempStartDate" [disabled]="!tempStartDate" class="premium-date-input" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons Footer -->
+      <div class="filter-actions-container">
+        <button class="modal-action-btn reset-btn" (click)="resetFilters()">
+          <ion-icon name="sync-outline"></ion-icon>
+          <span>Reset</span>
+        </button>
+        <button class="modal-action-btn apply-btn" (click)="applyModalFilters()">
+          <ion-icon name="checkmark-outline"></ion-icon>
+          <span>Apply Filters</span>
+        </button>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>

@@ -1,0 +1,389 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="white-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/dashboard"></ion-back-button>
+    </ion-buttons>
+    <!-- <ion-title>Invoices</ion-title> -->
+    <ion-buttons slot="end">
+      <!-- Month & Year Selector in Toolbar -->
+      <ion-button id="open-month-year-picker" class="toolbar-date-btn" color="dark">
+        <ion-icon slot="start" name="calendar-outline" style="font-size: 1.1rem; color: #2563eb;"></ion-icon>
+        <span style="font-size: 0.85rem; font-weight: 700; margin-right: 4px;">{{ currentMonthName }}</span>
+        <ion-icon slot="end" name="chevron-down-outline" style="font-size: 0.7rem; opacity: 0.5;"></ion-icon>
+      </ion-button>
+
+      <ion-button (click)="openFilterModal()" class="filter-btn">
+        <ion-icon name="funnel-outline" color="dark" size="small"></ion-icon>
+        <span class="filter-badge" *ngIf="activeFiltersCount > 0">{{ activeFiltersCount }}</span>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <div class="header-controls">
+    <!-- Admin Segment -->
+    <div class="segment-container" *ngIf="currentUserRole === 'Admin'">
+      <ion-segment [value]="segmentValue" (ionChange)="segmentChanged($event)" mode="ios" class="slim-segment">
+        <ion-segment-button value="self">My Invoice's</ion-segment-button>
+        <ion-segment-button value="team">Team Invoice's</ion-segment-button>
+      </ion-segment>
+    </div>
+
+    <!-- Full Width Search Row -->
+    <div class="search-row">
+      <ion-searchbar class="compact-search" mode="ios"
+        [placeholder]="segmentValue === 'team' ? 'Find records...' : 'Search...'"
+        (ionInput)="onSearchChange($event)"></ion-searchbar>
+    </div>
+  </div>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content refreshingSpinner="crescent"></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-modal #monthPickerModal trigger="open-month-year-picker" [keepContentsMounted]="true" [initialBreakpoint]="0.5"
+    [breakpoints]="[0, 0.5]">
+    <ng-template>
+      <ion-header class="ion-no-border">
+        <ion-toolbar class="white-toolbar">
+          <ion-title style="font-weight: 700;">Select Month & Year</ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="monthPickerModal.dismiss()" color="primary" style="font-weight: 700;">Done</ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding modal-content">
+        <div style="display: flex; justify-content: center;">
+          <ion-datetime presentation="month-year" [(ngModel)]="pickerDateString"
+            (ionChange)="onMonthPickerChange($event)" size="cover">
+          </ion-datetime>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <div class="invoice-list-container ion-padding-horizontal">
+    <!-- Empty State -->
+    <div *ngIf="displayedInvoices.length === 0" class="empty-placeholder">
+      <ion-icon name="documents-outline"></ion-icon>
+      <h3>Nothing here yet</h3>
+      <p>Try adjusting your search filters or create a new invoice.</p>
+    </div>
+
+    <!-- Redesigned Invoice Cards -->
+    <div *ngFor="let inv of displayedInvoices" class="inv-card" (click)="openPreview(inv)">
+      <div class="inv-accent"></div>
+      <div class="inv-body">
+        <div class="inv-top">
+          <div class="inv-left">
+            <span class="inv-name">{{ inv.customerName }}</span>
+            <span class="inv-id">#{{ inv.invoiceNumber }}</span>
+          </div>
+          <div class="inv-amount">
+            <span class="inv-rupee">₹</span>
+            <span class="inv-total">{{ (inv.overallTotal >= 10000000) ? (inv.overallTotal/10000000 | number:'1.0-2') +
+              'Cr' :
+              ((inv.overallTotal >= 100000) ? (inv.overallTotal/100000 | number:'1.0-2') + 'L' : (inv.overallTotal |
+              number)) }}</span>
+          </div>
+        </div>
+        <div class="inv-chips">
+          <span class="chip chip-date">
+            <ion-icon name="calendar-outline"></ion-icon>
+            {{ inv.invoiceDate }}
+          </span>
+          <span class="chip chip-type">
+            <ion-icon name="business-outline"></ion-icon>
+            {{ inv.productType }}
+          </span>
+          <span class="chip chip-loan" *ngIf="inv.loanAmount">
+            <ion-icon name="wallet-outline"></ion-icon>
+            ₹{{ (inv.loanAmount >= 10000000) ? (inv.loanAmount/10000000 | number:'1.0-2') + 'Cr' :
+            ((inv.loanAmount >= 100000) ? (inv.loanAmount/100000 | number:'1.0-2') + 'L' : (inv.loanAmount | number)) }}
+          </span>
+          <span class="chip chip-author" *ngIf="inv.createdByName && segmentValue === 'team'">
+            <ion-icon name="person-outline"></ion-icon>
+            {{ inv.createdByName }}
+          </span>
+        </div>
+        <div class="inv-actions">
+          <button class="act-btn act-edit" (click)="editInvoice(inv); $event.stopPropagation()">
+            <ion-icon name="create-outline"></ion-icon>
+            Edit
+          </button>
+          <button *ngIf="inv.customerMobile" class="act-btn act-whatsapp" style="margin-left: auto;"
+            (click)="openWhatsapp(inv); $event.stopPropagation()">
+            <ion-icon name="logo-whatsapp"></ion-icon>
+            WhatsApp
+          </button>
+          <!-- <button class="act-btn act-delete" (click)="deleteInvoice(inv); $event.stopPropagation()">
+            <ion-icon name="trash-outline"></ion-icon>
+            Delete
+          </button> -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="openCreateInvoice()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+  <!-- Preview Modal Highly Detailed -->
+  <ion-modal #previewModal [isOpen]="isPreviewOpen" (didDismiss)="closePreview()">
+    <ng-template>
+      <ion-header class="ion-no-border">
+        <ion-toolbar class="white-toolbar">
+          <ion-title style="font-weight: 700;">Record Details</ion-title>
+          <ion-buttons slot="end">
+            <!-- <ion-button (click)="editInvoice(selectedInvoice)" color="primary">
+              <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+            </ion-button>
+            <ion-button (click)="deleteInvoice(selectedInvoice)" color="danger">
+              <ion-icon slot="icon-only" name="trash-outline"></ion-icon>
+            </ion-button> -->
+            <ion-button (click)="closePreview()" color="medium">
+              <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content class="ion-padding modal-content">
+        <div class="preview-box" *ngIf="selectedInvoice">
+
+          <div class="details-table">
+            <div class="section-badge">Client & Loan Info</div>
+            <div class="row">
+              <span class="key">Reference ID</span>
+              <span class="val">#{{ selectedInvoice.invoiceNumber }}</span>
+            </div>
+            <div class="row">
+              <span class="key">Client Name</span>
+              <span class="val">{{ selectedInvoice.customerName }}</span>
+            </div>
+            <div class="row" *ngIf="selectedInvoice.customerMobile">
+              <span class="key">Mobile Number</span>
+              <span class="val">{{ selectedInvoice.customerMobile }}</span>
+            </div>
+            <div class="row">
+              <span class="key">Invoice Date</span>
+              <span class="val">{{ selectedInvoice.invoiceDate }}</span>
+            </div>
+            <div class="row">
+              <span class="key">Service Info</span>
+              <span class="val">{{ selectedInvoice.productType | titlecase }}</span>
+            </div>
+            <div class="row">
+              <span class="key">Bank Partner</span>
+              <span class="val">{{ selectedInvoice.bankName }}</span>
+            </div>
+            <div class="row" *ngIf="selectedInvoice.loanAmount">
+              <span class="key">Loan Amount</span>
+              <span class="val">₹{{ selectedInvoice.loanAmount | number }}</span>
+            </div>
+            <div class="row" *ngIf="selectedInvoice.loanTenure">
+              <span class="key">Tenure</span>
+              <span class="val">{{ selectedInvoice.loanTenure }} {{ selectedInvoice.loanTenure > 1 ? 'Years' : 'Year'
+                }}</span>
+            </div>
+            <div class="row" *ngIf="selectedInvoice.loanRoi">
+              <span class="key">ROI (Reducing)</span>
+              <span class="val">{{ selectedInvoice.loanRoi }}%</span>
+            </div>
+            <div class="row" *ngIf="selectedInvoice.emiAmount">
+              <span class="key">EMI Amount</span>
+              <span class="val">₹{{ selectedInvoice.emiAmount | number }}</span>
+            </div>
+          </div>
+
+          <div class="details-table">
+            <div class="section-badge matrix">Disbursement Matrix</div>
+            <div class="row" *ngIf="selectedInvoice.loginFees">
+              <span class="key">Login Fees</span>
+              <span class="val">₹{{ selectedInvoice.loginFees | number }}</span>
+            </div>
+            <div class="row" *ngIf="selectedInvoice.legalFee">
+              <span class="key">Legal Fee</span>
+              <span class="val">₹{{ selectedInvoice.legalFee | number }}</span>
+            </div>
+            <div class="row" *ngIf="selectedInvoice.technicalFee">
+              <span class="key">Technical Fee</span>
+              <span class="val">₹{{ selectedInvoice.technicalFee | number }}</span>
+            </div>
+            <div class="row" *ngIf="selectedInvoice.loanDocketExpense">
+              <span class="key">Loan Docket Expense</span>
+              <span class="val">₹{{ selectedInvoice.loanDocketExpense | number }}</span>
+            </div>
+            <div *ngIf="!selectedInvoice.twoEm && selectedInvoice.emAmount" class="row">
+              <span class="key">EM ({{ selectedInvoice.emPercentage || 0 }}%)</span>
+              <span class="val">₹{{ selectedInvoice.emAmount | number }}</span>
+            </div>
+            <ng-container *ngIf="selectedInvoice.twoEm">
+              <div class="row" *ngIf="selectedInvoice.emAmount">
+                <span class="key">EM ({{ selectedInvoice.emPercentage || 0 }}% on {{ (selectedInvoice.firstEmCalAmount
+                  >= 10000000) ? (selectedInvoice.firstEmCalAmount/10000000 | number:'1.0-2') + 'Cr' :
+                  ((selectedInvoice.firstEmCalAmount >= 100000) ? (selectedInvoice.firstEmCalAmount/100000 |
+                  number:'1.0-2') + 'L' :
+                  (selectedInvoice.firstEmCalAmount | number)) }})</span>
+                <span class="val">₹{{ selectedInvoice.emAmount | number }}</span>
+              </div>
+              <div class="row" *ngIf="selectedInvoice.secondEmAmount">
+                <span class="key">EM ({{ selectedInvoice.secondEmCalPerc || 0 }}% on {{
+                  (selectedInvoice.secondEmCalAmount >= 10000000) ? (selectedInvoice.secondEmCalAmount/10000000 |
+                  number:'1.0-2') + 'Cr' : ((selectedInvoice.secondEmCalAmount >= 100000) ?
+                  (selectedInvoice.secondEmCalAmount/100000 |
+                  number:'1.0-2') + 'L' : (selectedInvoice.secondEmCalAmount | number)) }})</span>
+                <span class="val">₹{{ selectedInvoice.secondEmAmount | number }}</span>
+              </div>
+            </ng-container>
+            <div class="row" *ngIf="selectedInvoice.bankProcAmount">
+              <span class="key">Bank Proc. ({{ selectedInvoice.bankProcPercentage || 0 }}%)</span>
+              <span class="val">₹{{ selectedInvoice.bankProcAmount | number }}</span>
+            </div>
+            <div class="row" *ngIf="selectedInvoice.insurance">
+              <span class="key">Insurance</span>
+              <span class="val">₹{{ selectedInvoice.insurance | number }}</span>
+            </div>
+            <div class="row" *ngIf="selectedInvoice.mvAmount">
+              <span class="key">MV Fees ({{ selectedInvoice.mvLoanFeesPercentage || 0 }}%)</span>
+              <span class="val">₹{{ selectedInvoice.mvAmount | number }}</span>
+            </div>
+          </div>
+
+          <div class="details-table highlight-table">
+            <div class="row">
+              <span class="key">Total Bank Outflow</span>
+              <span class="val">₹{{ selectedInvoice.totalBankExpenses | number }}</span>
+            </div>
+            <div class="row total-row">
+              <span class="key">Consolidated Total</span>
+              <span class="val">₹{{ selectedInvoice.overallTotal | number }}</span>
+            </div>
+            <div class="row" style="flex-direction: column; gap: 8px; border: none; padding-top: 16px;"
+              *ngIf="selectedInvoice.amountInWords">
+              <span class="key" style="font-size: 11px; text-transform: uppercase;">Amount in Words</span>
+              <span class="val" style="font-size: 13px; font-weight: 600; line-height: 1.4; color: #475569;">{{
+                selectedInvoice.amountInWords }}</span>
+            </div>
+          </div>
+
+          <div style="margin-top: 24px; margin-bottom: 24px;">
+            <ion-button expand="block" shape="round" class="download-pdf-btn" (click)="downloadPDF(selectedInvoice)">
+              <ion-icon slot="start" name="cloud-download-outline"></ion-icon>
+              Download PDF
+            </ion-button>
+          </div>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+  <!-- Filter Modal Redesigned -->
+  <ion-modal class="custom-filter-modal" [isOpen]="isFilterModalOpen" (didDismiss)="closeFilterModal()"
+    [initialBreakpoint]="1" [breakpoints]="[0, 1]" [canDismiss]="canDismiss">
+    <ng-template>
+      <ion-header class="ion-no-border premium-modal-header">
+        <ion-toolbar class="modal-toolbar">
+          <div class="modal-title-container">
+            <ion-title class="modal-main-title">Filter Invoices</ion-title>
+            <span class="modal-active-badge" *ngIf="activeFiltersCount > 0">{{ activeFiltersCount }} active</span>
+          </div>
+          <ion-buttons slot="end">
+            <button class="close-circle-btn" (click)="closeFilterModal()">
+              <ion-icon name="close-outline"></ion-icon>
+            </button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding modal-premium-content">
+        <!-- Record Author Filter (Visible only when segmentValue === 'team' and role is Admin) -->
+        <div class="filter-field-container" *ngIf="segmentValue === 'team' && currentUserRole === 'Admin'">
+          <div class="filter-field-label">
+            <ion-icon name="person-outline"></ion-icon>
+            <span>Record Author</span>
+          </div>
+
+          <!-- Trigger Card -->
+          <button class="search-select-trigger" [class.is-expanded]="activeSearchField === 'employee'"
+            (click)="toggleSearchField('employee')">
+            <span class="selected-value">{{ getEmployeeName(tempSelectedEmployee) }}</span>
+            <ion-icon [name]="activeSearchField === 'employee' ? 'chevron-up-outline' : 'chevron-down-outline'"
+              class="trigger-chevron"></ion-icon>
+          </button>
+
+          <!-- Collapsible Drawer Panel -->
+          <div class="search-drawer" *ngIf="activeSearchField === 'employee'">
+            <div class="drawer-search-box">
+              <ion-icon name="search-outline" class="search-icon"></ion-icon>
+              <input type="text" [(ngModel)]="searchEmployeeQuery" placeholder="Search employees..."
+                class="drawer-search-input" />
+              <button class="clear-search-btn" *ngIf="searchEmployeeQuery" (click)="searchEmployeeQuery = ''">
+                <ion-icon name="close-circle"></ion-icon>
+              </button>
+            </div>
+
+            <div class="drawer-employee-list">
+              <!-- Organization Wide Option -->
+              <button class="drawer-list-item" [class.is-selected]="tempSelectedEmployee === 'all'"
+                (click)="selectEmployee('all')">
+                <div class="emp-avatar all-avatar">All</div>
+                <span class="emp-name">Organization Wide</span>
+                <ion-icon name="checkmark-outline" class="select-check"
+                  *ngIf="tempSelectedEmployee === 'all'"></ion-icon>
+              </button>
+
+              <!-- Matched List -->
+              <button class="drawer-list-item" *ngFor="let emp of getFilteredEmployees(searchEmployeeQuery)"
+                [class.is-selected]="tempSelectedEmployee === emp.id" (click)="selectEmployee(emp.id)">
+                <div class="emp-avatar">{{ common.getInitials(emp.name) }}</div>
+                <span class="emp-name">{{ emp.name }}</span>
+                <ion-icon name="checkmark-outline" class="select-check"
+                  *ngIf="tempSelectedEmployee === emp.id"></ion-icon>
+              </button>
+
+              <!-- Empty state inside drawer -->
+              <div class="drawer-empty-state" *ngIf="getFilteredEmployees(searchEmployeeQuery).length === 0">
+                No matching employees
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Period Range Filter -->
+        <div class="filter-field-container">
+          <div class="filter-field-label">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <span>Period Range</span>
+          </div>
+
+          <div class="date-inputs-row">
+            <div class="date-input-wrapper">
+              <span class="date-input-label">Start Date</span>
+              <input type="date" [(ngModel)]="tempStartDate" class="premium-date-input" />
+            </div>
+            <div class="date-input-wrapper">
+              <span class="date-input-label">End Date</span>
+              <input type="date" [(ngModel)]="tempEndDate" class="premium-date-input" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons Footer -->
+        <div class="filter-actions-container">
+          <button class="modal-action-btn reset-btn" (click)="resetFilters()">
+            <ion-icon name="sync-outline"></ion-icon>
+            <span>Reset</span>
+          </button>
+          <button class="modal-action-btn apply-btn" (click)="applyFilters()">
+            <ion-icon name="checkmark-outline"></ion-icon>
+            <span>Apply Filters</span>
+          </button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

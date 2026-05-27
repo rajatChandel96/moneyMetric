@@ -1,0 +1,35 @@
+<ion-tabs>
+  <ion-tab-bar slot="bottom">
+
+    <ion-tab-button tab="dashboard" (click)="tabChange('Money Metric')"
+      *ngIf="userRole === 'Admin' || userRole === 'Employee' || userRole === 'Connector'">
+      <div class="icon-wrapper"><ion-icon name="grid-outline"></ion-icon></div>
+      <ion-label>Dashboard</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="lead" (click)="tabChange('Leads')"
+      *ngIf="userRole === 'Admin' || userRole === 'Employee' || userRole === 'Connector'">
+      <div class="icon-wrapper"><ion-icon name="people-outline"></ion-icon></div>
+      <ion-label>Leads</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="income" (click)="tabChange('Income')"
+      *ngIf="userRole === 'Admin' || userRole === 'Employee' || userRole === 'Connector'">
+      <div class="icon-wrapper"><ion-icon name="trending-up-outline"></ion-icon></div>
+      <ion-label>Income</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="expense" (click)="tabChange('Expense')"
+      *ngIf="userRole === 'Admin' || userRole === 'Employee'">
+      <div class="icon-wrapper"><ion-icon name="receipt-outline"></ion-icon></div>
+      <ion-label>Expenses</ion-label>
+    </ion-tab-button>
+
+    <ion-tab-button tab="connectors" (click)="tabChange('connectors')"
+      *ngIf="userRole === 'Admin' || userRole === 'Employee' || userRole === 'Connector'">
+      <div class="icon-wrapper"><ion-icon name="people-circle-outline"></ion-icon></div>
+      <ion-label>Connectors</ion-label>
+    </ion-tab-button>
+
+  </ion-tab-bar>
+</ion-tabs>

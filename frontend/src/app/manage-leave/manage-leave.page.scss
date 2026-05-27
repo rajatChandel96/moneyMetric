@@ -1,0 +1,707 @@
+/* 
+ * Redesigned Leave Management Style Sheet
+ * Super-Compact, Sleek Collapsible Cards, Mini Font Sizes & Icon-Driven Actions
+ */
+
+$slate-50: #f8fafc;
+$slate-100: #f1f5f9;
+$slate-200: #e2e8f0;
+$slate-300: #cbd5e1;
+$slate-400: #94a3b8;
+$slate-500: #64748b;
+$slate-600: #475569;
+$slate-700: #334155;
+$slate-800: #1e293b;
+$slate-900: #0f172a;
+
+$emerald-50: #ecfdf5;
+$emerald-100: #d1fae5;
+$emerald-500: #10b981;
+$emerald-600: #059669;
+$emerald-700: #047857;
+
+$warning-bg: #fffbeb;
+$warning-border: #fde68a;
+$warning-text: #b45309;
+
+$danger-bg: #fef2f2;
+$danger-border: #fecaca;
+$danger-text: #b91c1c;
+
+:host {
+    --ion-background-color: #{$slate-50};
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.premium-header {
+    background: #ffffff;
+    box-shadow: none;
+}
+
+.white-toolbar {
+    --background: #ffffff;
+    --border-width: 0 0 1px;
+    --border-color: #{$slate-100};
+    --min-height: 56px;
+    padding: 0 4px;
+
+    .custom-back-btn {
+        --color: #{$emerald-600};
+        font-weight: 700;
+        font-size: 0.9rem;
+    }
+
+    .main-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: #{$slate-900};
+        letter-spacing: -0.02em;
+    }
+}
+
+.segment-container-v3 {
+    background: #ffffff;
+    padding: 6px 14px 10px;
+
+    .compact-segment {
+        --background: #{$slate-100};
+        border-radius: 10px;
+        padding: 2px;
+        height: 40px;
+
+        .segment-btn {
+            --color: #{$slate-500};
+            --color-checked: #{$slate-900};
+            --indicator-color: #ffffff;
+            font-weight: 700;
+            font-size: 0.8rem;
+            border-radius: 8px;
+            margin: 1px;
+            min-height: 32px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+
+            .segment-btn-content {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                gap: 6px;
+                width: 100%;
+                height: 100%;
+
+                .label {
+                    font-weight: 700;
+                }
+
+                .count-dot {
+                    background: #{$danger-text};
+                    color: #ffffff;
+                    font-size: 0.65rem;
+                    font-weight: 800;
+                    height: 16px;
+                    min-width: 16px;
+                    padding: 0 4px;
+                    border-radius: 8px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    box-shadow: 0 2px 4px rgba($danger-text, 0.35);
+                }
+            }
+        }
+    }
+}
+
+/* Month Selection Bar (Similar to Expense Month Picker) */
+.month-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 16px 12px;
+    background: #ffffff;
+    border-bottom: 1px solid #{$slate-100};
+    gap: 12px;
+
+    .date-center {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+    }
+
+    .date-pill {
+        background: #{$emerald-50};
+        color: #{$emerald-700};
+        border: 1px solid #{$emerald-100};
+        font-weight: 700;
+        font-size: 0.85rem;
+        border-radius: 20px;
+        padding: 6px 20px;
+        cursor: pointer;
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.1);
+        transition: all 0.2s;
+
+        &:active {
+            transform: scale(0.95);
+            opacity: 0.8;
+        }
+    }
+
+    .nav-btn {
+        width: 34px;
+        height: 34px;
+        border: 1px solid #{$slate-200};
+        background: #ffffff;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #{$emerald-600};
+        cursor: pointer;
+        transition: all 0.2s;
+
+        &:active:not(:disabled) {
+            background: #{$slate-100};
+            transform: scale(0.9);
+        }
+
+        &:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        ion-icon {
+            font-size: 16px;
+        }
+    }
+}
+
+.premium-content {
+    --background: #{$slate-50};
+}
+
+.page-container-v3 {
+    padding: 8px 10px 32px;
+}
+
+/* Super-Compact Collapsible Card Style */
+.compact-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.compact-card {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #{$slate-200};
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.015);
+    overflow: hidden;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+
+    &.is-expanded {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        border-color: #{$slate-300};
+    }
+
+    &.pending-card {
+        border-left: 3px solid #{$warning-text};
+    }
+
+    &.approved-border {
+        border-left: 3px solid #{$emerald-500};
+    }
+
+    &.rejected-border {
+        border-left: 3px solid #{$danger-text};
+    }
+}
+
+/* Main row visible in compressed mode */
+.card-main-row {
+    display: flex;
+    align-items: center;
+    padding: 20px 12px;
+    gap: 10px;
+    cursor: pointer;
+    min-height: 52px;
+    user-select: none;
+
+    .employee-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        background: #{$emerald-50};
+        color: #{$emerald-700};
+        border: 1px solid #{$emerald-100};
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 0.85rem;
+        flex-shrink: 0;
+
+        &.secondary-avatar {
+            background: #{$slate-100};
+            color: #{$slate-600};
+            border: 1px solid #{$slate-200};
+        }
+    }
+
+    .employee-meta {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-width: 0; // Truncation safe
+
+        .emp-name {
+            margin: 0;
+            font-size: 0.9rem;
+            font-weight: 800;
+            color: #{$slate-900};
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+
+            &.font-medium {
+                font-weight: 700;
+            }
+        }
+
+        .emp-code {
+            margin: 0;
+            font-size: 0.7rem;
+            color: #{$slate-500};
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .emp-sub-row {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 1px;
+
+            .dot-separator {
+                color: #{$slate-300};
+                font-size: 0.7rem;
+            }
+
+            .date-badge {
+                font-size: 0.68rem;
+                font-weight: 700;
+                color: #{$slate-600};
+                background: #{$slate-100};
+                padding: 1px 4px;
+                border-radius: 4px;
+            }
+        }
+    }
+
+    .status-indicator {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            display: inline-block;
+
+            &.pending-dot {
+                background: #{$warning-text};
+            }
+        }
+
+        .date-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: #{$slate-600};
+            background: #{$slate-100};
+            padding: 2px 6px;
+            border-radius: 5px;
+        }
+    }
+
+    .card-chevron {
+        font-size: 0.9rem;
+        color: #{$slate-400};
+        flex-shrink: 0;
+        transition: transform 0.2s ease;
+    }
+}
+
+/* Actions Group with compact circular icon-buttons */
+.action-icons-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-left: 4px;
+    flex-shrink: 0;
+
+    .icon-action-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+
+        ion-icon {
+            stroke-width: 2.5px;
+        }
+
+        &.reject-icon-btn {
+            background: #{$danger-bg};
+            color: #{$danger-text};
+            border: 1px solid #{$danger-border};
+
+            &:active {
+                transform: scale(0.88);
+                background: #{$danger-border};
+            }
+        }
+
+        &.approve-icon-btn {
+            background: #{$emerald-50};
+            color: #{$emerald-700};
+            border: 1px solid #{$emerald-100};
+
+            &:active {
+                transform: scale(0.88);
+                background: #{$emerald-100};
+            }
+        }
+
+        &.reject-appointment-icon-btn {
+            background: #{$danger-bg};
+            color: #{$danger-text};
+            border: 1px solid #{$danger-border};
+            border-radius: 8px;
+
+            &:active {
+                transform: scale(0.88);
+                background: #{$danger-border};
+            }
+        }
+    }
+}
+
+/* Collapsible Detailed Body with Small Font Sizes */
+.card-expanded-body {
+    border-top: 1px solid #{$slate-100};
+    background: #{$slate-50};
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    animation: slideDown 0.2s ease-out;
+
+    .compact-detail-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 2px 0;
+
+        tr {
+            border-bottom: 1px solid rgba($slate-200, 0.25);
+
+            &:last-child {
+                border-bottom: none;
+            }
+        }
+
+        td {
+            padding: 8px 6px;
+            vertical-align: middle;
+            font-size: 0.76rem;
+        }
+
+        .table-label {
+            width: 25%;
+            font-weight: 800;
+            color: #{$slate-400};
+            text-transform: uppercase;
+            font-size: 0.65rem;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+
+            ion-icon {
+                font-size: 0.95rem;
+                color: #{$slate-400};
+            }
+        }
+
+        .table-value {
+            color: #{$slate-800};
+            font-weight: 600;
+            line-height: 1.4;
+            text-align: right;
+
+            &.text-bold {
+                font-weight: 800;
+                color: #{$slate-900};
+            }
+
+            &.reason-cell {
+                font-style: italic;
+                color: #{$slate-600};
+                white-space: pre-wrap;
+                word-break: break-word;
+                font-weight: 500;
+                line-height: 1.45;
+                text-align: right;
+            }
+
+            .type-badge-mini {
+                background: #{$slate-200};
+                color: #{$slate-700};
+                padding: 2px 8px;
+                border-radius: 5px;
+                font-size: 0.68rem;
+                font-weight: 800;
+                display: inline-block;
+            }
+        }
+    }
+}
+
+/* Small Reason Bubble */
+.reason-bubble-mini {
+    background: #ffffff;
+    border-radius: 8px;
+    padding: 8px 10px;
+    border: 1px solid #{$slate-200};
+    border-left: 3px solid #{$slate-300};
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    .bubble-title {
+        font-size: 0.62rem;
+        font-weight: 800;
+        color: #{$slate-400};
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+    }
+
+    .bubble-text {
+        margin: 0;
+        font-size: 0.74rem;
+        color: #{$slate-700};
+        line-height: 1.4;
+        font-weight: 600;
+        word-break: break-word;
+
+        &.italic {
+            font-style: italic;
+            color: #{$slate-600};
+            font-weight: 500;
+        }
+    }
+}
+
+/* History tab specific status section */
+.history-status-section {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+
+    .status-tag {
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        padding: 2px 6px;
+        border-radius: 5px;
+        letter-spacing: 0.03em;
+
+        &.status-approved {
+            background: #{$emerald-50};
+            color: #{$emerald-700};
+            border: 1px solid #{$emerald-100};
+        }
+
+        &.status-rejected {
+            background: #{$danger-bg};
+            color: #{$danger-text};
+            border: 1px solid #{$danger-border};
+        }
+
+        &.status-pending {
+            background: #{$warning-bg};
+            color: #{$warning-text};
+            border: 1px solid #{$warning-border};
+        }
+    }
+}
+
+/* Compact Empty State */
+.compact-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 44px 16px;
+    text-align: center;
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #{$slate-200};
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.01);
+    margin: 8px 4px;
+
+    .empty-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 12px;
+
+        ion-icon {
+            font-size: 1.6rem;
+        }
+
+        &.success-tint {
+            background: #{$emerald-50};
+            color: #{$emerald-600};
+            border: 1px solid #{$emerald-100};
+        }
+
+        &.neutral-tint {
+            background: #{$slate-100};
+            color: #{$slate-400};
+            border: 1px solid #{$slate-200};
+        }
+    }
+
+    h3 {
+        font-weight: 800;
+        font-size: 0.95rem;
+        color: #{$slate-900};
+        margin: 0 0 4px;
+    }
+
+    p {
+        color: #{$slate-500};
+        font-size: 0.78rem;
+        line-height: 1.4;
+        margin: 0;
+        max-width: 220px;
+    }
+}
+
+/* Skeletons mini version */
+.skeleton-card-mini {
+    background: #ffffff;
+    border-radius: 12px;
+    border: 1px solid #{$slate-200};
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+    opacity: 0.65;
+    pointer-events: none;
+
+    .sk-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        margin: 0;
+    }
+
+    .sk-meta {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        .sk-title {
+            width: 40%;
+            height: 12px;
+            margin: 0;
+        }
+
+        .sk-subtitle {
+            width: 20%;
+            height: 8px;
+            margin: 0;
+        }
+    }
+}
+
+/* Keyframes */
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Responsive adjustments for narrow screens */
+@media (max-width: 360px) {
+    .white-toolbar .main-title {
+        font-size: 0.95rem;
+    }
+
+    .segment-container-v3 .compact-segment .segment-btn {
+        font-size: 0.75rem;
+    }
+
+    .date-navigator-container .date-navigator-mini .mini-date-pill span {
+        font-size: 0.74rem;
+    }
+
+    .card-main-row {
+        padding: 8px;
+        gap: 6px;
+        min-height: 48px;
+
+        .employee-avatar {
+            width: 28px;
+            height: 28px;
+            font-size: 0.75rem;
+        }
+
+        .employee-meta {
+            .emp-name {
+                font-size: 0.76rem;
+            }
+
+            .emp-sub-row {
+                .emp-code {
+                    font-size: 0.65rem;
+                }
+
+                .date-badge {
+                    font-size: 0.65rem;
+                }
+            }
+        }
+    }
+
+    .action-icons-group {
+        gap: 10px;
+
+        .icon-action-btn {
+            width: 24px;
+            height: 24px;
+            font-size: 0.8rem;
+        }
+    }
+}

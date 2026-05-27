@@ -1,0 +1,146 @@
+<ion-content class="login-page" *ngIf="display">
+  <div class="login-wrapper">
+    <div class="login-card">
+
+      <div class="header-section">
+        <div class="logo-container">
+          <img src="assets/icon/brand_logo.png" alt="Money Metric" class="brand-logo" />
+        </div>
+        <div class="text-content">
+          <h1>{{ isOtpStep ? 'Verify OTP' : 'Welcome Back' }}</h1>
+          <p class="subtitle">
+            {{ isOtpStep ? 'We send a 6-digit code to your mobile No. ' + userId : 'Securely sign in to your dashboard'
+            }}
+          </p>
+        </div>
+      </div>
+
+      <div class="form-section" *ngIf="!isOtpStep">
+        <div class="input-container">
+          <label class="input-label">Mobile Number</label>
+          <div class="custom-input-wrapper">
+            <ion-icon name="call-outline" class="input-icon"></ion-icon>
+            <input type="tel" [(ngModel)]="userId" placeholder="Enter Mobile Number" (keyup.enter)="singInUser()"
+              class="native-input" maxlength="10" />
+          </div>
+        </div>
+
+        <ion-button expand="block" shape="round" class="signin-btn" (click)="singInUser()">
+          <span class="btn-text">Send OTP</span>
+          <ion-icon name="arrow-forward" slot="end"></ion-icon>
+        </ion-button>
+      </div>
+
+      <div class="otp-section" *ngIf="isOtpStep">
+        <p class="expiry-timer" [class.expired]="isOtpExpired">
+          OTP {{ isOtpExpired ? 'Expired' : 'expires in ' + formatTime(expiryCountdown) }}
+        </p>
+
+        <ion-input-otp length="6" [disabled]="isOtpExpired" [(ngModel)]="otpValue"
+          (keyup.enter)="verifyOtp()"></ion-input-otp>
+
+        <div class="resend-container">
+          Didn't receive the code?
+          <span class="resend-link" [class.disabled]="!canResend" (click)="resendOtp()">
+            {{ canResend ? 'Resend' : 'Resend in ' + formatTime(resendCountdown) }}
+          </span>
+        </div>
+
+        <ion-button expand="block" shape="round" class="signin-btn" (click)="verifyOtp()" [disabled]="isOtpExpired">
+          <span class="btn-text">Verify & Log In</span>
+          <ion-icon name="checkmark-circle-outline" slot="end"></ion-icon>
+        </ion-button>
+
+        <ion-button fill="clear" expand="block" class="back-to-mobile" (click)="goBackToMobile()">
+          <ion-icon name="arrow-back" slot="start"></ion-icon>
+          Change Number
+        </ion-button>
+      </div>
+
+      <div class="footer-section">
+        <p class="terms-text">
+          By continuing, you agree to our <a (click)="openTermsModal()" style="cursor: pointer; text-decoration: underline; color: #10b981; font-weight: 600;">Terms</a> & <a (click)="openPrivacyModal()" style="cursor: pointer; text-decoration: underline; color: #10b981; font-weight: 600;">Privacy Policy</a>
+        </p>
+      </div>
+
+    </div>
+  </div>
+</ion-content>
+
+<ion-modal class="custom-filter-modal" [isOpen]="isTermsModalOpen" (didDismiss)="closeTermsModal()">
+  <ng-template>
+    <ion-header class="ion-no-border premium-modal-header">
+      <ion-toolbar class="modal-toolbar">
+        <div class="modal-title-container">
+          <ion-title class="modal-main-title">Terms of Service</ion-title>
+        </div>
+        <ion-buttons slot="end">
+          <button class="close-circle-btn" (click)="closeTermsModal()">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding modal-premium-content" style="--background: #ffffff; color: #334155; font-size: 0.9rem; line-height: 1.6;">
+      <div style="display: flex; flex-direction: column; gap: 16px; padding: 10px 5px;">
+        <h2 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin: 0;">1. Acceptance of Terms</h2>
+        <p style="margin: 0; color: #475569;">By accessing or using the Money Metric mobile application, you agree to be bound by these Terms of Service. If you do not agree, please do not use the application.</p>
+
+        <h2 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin: 0;">2. Service Description</h2>
+        <p style="margin: 0; color: #475569;">Money Metric provides financial ledger management, client lead monitoring, and professional business connector referral tracking services. The platform serves as a tool to facilitate financial networking and record organization.</p>
+
+        <h2 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin: 0;">3. User Account Security</h2>
+        <p style="margin: 0; color: #475569;">Access to the application is secured via One-Time Password (OTP) verification sent to your registered mobile number. You are solely responsible for maintaining the confidentiality of your credentials and access code.</p>
+
+        <h2 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin: 0;">4. Acceptable Use Policy</h2>
+        <p style="margin: 0; color: #475569;">You agree not to use the application for any unlawful purposes, transmit inaccurate client lead data, or disrupt the referral tracking network of other business connectors.</p>
+
+        <h2 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin: 0;">5. Limitation of Liability</h2>
+        <p style="margin: 0; color: #475569;">Money Metric is provided "as is" without warranties of any kind. We are not liable for any indirect financial losses, transaction discrepancies, or lost business opportunities resulting from your use of the application.</p>
+
+        <h2 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin: 0;">6. Modifications to Service</h2>
+        <p style="margin: 0; color: #475569;">We reserve the right to modify, suspend, or discontinue any aspect of the platform or these terms at any time to comply with financial regulations and product upgrades.</p>
+
+        <h2 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin: 0;">7. Data Non-Disclosure & Legal Action</h2>
+        <p style="margin: 0; color: #475569;">You are strictly prohibited from sharing, exporting, or disclosing any application data, client leads details, financial reports, or connector information with any other third-party organization, system, or person. Any unauthorized sharing, distribution, or data leakage is a direct breach of this agreement and will result in immediate termination of access and severe legal action.</p>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<ion-modal class="custom-filter-modal" [isOpen]="isPrivacyModalOpen" (didDismiss)="closePrivacyModal()">
+  <ng-template>
+    <ion-header class="ion-no-border premium-modal-header">
+      <ion-toolbar class="modal-toolbar">
+        <div class="modal-title-container">
+          <ion-title class="modal-main-title">Privacy Policy</ion-title>
+        </div>
+        <ion-buttons slot="end">
+          <button class="close-circle-btn" (click)="closePrivacyModal()">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding modal-premium-content" style="--background: #ffffff; color: #334155; font-size: 0.9rem; line-height: 1.6;">
+      <div style="display: flex; flex-direction: column; gap: 16px; padding: 10px 5px;">
+        <h2 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin: 0;">1. Information We Collect</h2>
+        <p style="margin: 0; color: #475569;">To provide our financial partner services, we collect user-provided details including: Name, Mobile Number, Email Address, Designation, Office Location, and shared Lead details.</p>
+
+        <h2 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin: 0;">2. How We Use Data</h2>
+        <p style="margin: 0; color: #475569;">Your information is processed to authenticate OTP login requests, structure and link business referral connector trees (e.g., mapping referrals to employees), log financial transactions, and maintain ledger histories.</p>
+
+        <h2 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin: 0;">3. Data Access & Referral Tree Sharing</h2>
+        <p style="margin: 0; color: #475569;">To facilitate business networking, selected information (like name, designation, and referred lead counts) is visible to administrators and parent connectors within your authorized referral hierarchy. Sharing or exposing application data with outside organizations, third parties, or unauthorized persons is strictly forbidden and subject to civil and criminal legal action under data protection laws.</p>
+
+        <h2 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin: 0;">4. Security and Encryption</h2>
+        <p style="margin: 0; color: #475569;">We implement secure data transmission protocols (HTTPS/SSL), robust API backend authentication tokens, and safe local preferences encryption to prevent unauthorized data access or leakages.</p>
+
+        <h2 style="font-size: 1.1rem; font-weight: 700; color: #1e293b; margin: 0;">5. Your Rights and Preferences</h2>
+        <p style="margin: 0; color: #475569;">You can review, modify, or request deletion of your profile details directly by contacting the support team or accessing your secure Profile settings page in the application dashboard.</p>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>

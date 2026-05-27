@@ -1,0 +1,134 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button [defaultHref]="defaultBackHref"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Attendance History</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding custom-bg">
+  <div class="profile-summary-banner">
+    <div class="avatar-wrapper">
+      <div class="avatar-inner">
+        {{ common.getInitials(employeeName) }}
+      </div>
+      <div class="active-dot"></div>
+    </div>
+    <div class="profile-info">
+      <h2>{{ employeeName }}</h2>
+      <p>Emp Code: {{ employeeId }}</p>
+    </div>
+  </div>
+
+  <div class="month-selection-card">
+    <div class="selector-content" id="open-date-picker">
+      <div class="icon-box">
+        <ion-icon name="calendar-outline"></ion-icon>
+      </div>
+      <div class="text-box">
+        <label>Viewing Log For</label>
+        <h3>{{ selectedMonthName }}</h3>
+      </div>
+      <ion-icon name="chevron-down-outline" class="dropdown-arrow"></ion-icon>
+    </div>
+
+    <ion-popover #monthPopover trigger="open-date-picker" show-backdrop="false" class="premium-popover">
+      <ng-template>
+        <ion-datetime presentation="month-year" [value]="currentDate"
+          (ionChange)="onMonthChange($event); monthPopover.dismiss()" color="primary" size="cover"></ion-datetime>
+      </ng-template>
+    </ion-popover>
+  </div>
+
+  <div class="monthly-stats-summary" *ngIf="attendanceRecords.length > 0">
+    <div class="summary-header">
+      <h3>Monthly Overview</h3>
+      <span>{{ selectedMonthName }}</span>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-item presents">
+        <span class="val">{{ getPresentCount() }}</span>
+        <span class="lbl">Days Present</span>
+      </div>
+      <div class="stat-item absents">
+        <span class="val">{{ getAbsentCount() }}</span>
+        <span class="lbl">Days Absent</span>
+      </div>
+      <div class="stat-item leaves">
+        <span class="val">{{ getLeaveCount() }}</span>
+        <span class="lbl">On Leaves</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="history-container-modern">
+    <div class="section-title-row">
+      <h3>Monthly Status</h3>
+      <div class="legend">
+        <span><i class="dot present"></i> Present</span>
+        <span><i class="dot leave"></i> Leave</span>
+      </div>
+    </div>
+
+
+
+    <div class="history-list-modern">
+      <ng-container *ngFor="let record of attendanceRecords">
+        <div class="record-card-modern" *ngIf="!record.isFuture || record.status === 'Leave'"
+          [class.is-future]="record.isFuture">
+          <div class="date-column">
+            <span class="day">{{ record.dateObj | date:'dd' }}</span>
+            <span class="weekday">{{ record.dateObj | date:'EE' }}</span>
+          </div>
+
+          <div class="content-column">
+            <div class="top-line">
+              <div class="status-wrap">
+                <span class="status-indicator" [attr.data-status]="record.status.toLowerCase()">
+                  {{ record.leaveType ? record.leaveType : record.status }}
+                </span>
+                <span class="type-text" *ngIf="record.attendanceType">
+                  {{ record.attendanceType }}
+                </span>
+                <span class="leave-status-badge" *ngIf="record.leaveStatus"
+                  [attr.data-lstatus]="record.leaveStatus.toLowerCase()">
+                  {{ record.leaveStatus }}
+                </span>
+              </div>
+
+              <div class="work-time" *ngIf="record.status === 'Present'">
+                <ion-icon name="timer-outline"></ion-icon>
+                <span>{{ record.workingHours }}</span>
+              </div>
+            </div>
+
+            <div class="punch-details-grid" *ngIf="record.status === 'Present'">
+              <div class="punch-node in">
+                <div class="label">PUNCH IN</div>
+                <div class="time-wrap">
+                  <ion-icon name="enter-outline"></ion-icon>
+                  <strong>{{ record.checkIn }}</strong>
+                </div>
+              </div>
+              <div class="punch-node out">
+                <div class="label">PUNCH OUT</div>
+                <div class="time-wrap">
+                  <ion-icon name="log-out-outline"></ion-icon>
+                  <strong>{{ record.checkOut }}</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="fallback-content" *ngIf="record.status !== 'Present'">
+              <p *ngIf="record.status === 'Weekend'" class="holiday">Weekly Holiday</p>
+              <p *ngIf="record.status === 'Absent' && !record.isFuture" class="absent">No attendance record found</p>
+            </div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+
+
+</ion-content>

@@ -1,0 +1,694 @@
+/*
+ * App Global CSS
+ * ----------------------------------------------------------------------------
+ * Put style rules here that you want to apply globally. These styles are for
+ * the entire app and not just one component. Additionally, this file can be
+ * used as an entry point to import other CSS/Sass files to be included in the
+ * output CSS.
+ * For more information on global stylesheets, visit the documentation:
+ * https://ionicframework.com/docs/layout/global-stylesheets
+ */
+
+/* Core CSS required for Ionic components to work properly */
+@import "@ionic/angular/css/core.css";
+
+/* Basic CSS for apps built with Ionic */
+@import "@ionic/angular/css/normalize.css";
+@import "@ionic/angular/css/structure.css";
+@import "@ionic/angular/css/typography.css";
+@import "@ionic/angular/css/display.css";
+
+/* Optional CSS utils that can be commented out */
+@import "@ionic/angular/css/padding.css";
+@import "@ionic/angular/css/float-elements.css";
+@import "@ionic/angular/css/text-alignment.css";
+@import "@ionic/angular/css/text-transformation.css";
+@import "@ionic/angular/css/flex-utils.css";
+
+/**
+ * Ionic Dark Mode
+ * -----------------------------------------------------
+ * For more info, please see:
+ * https://ionicframework.com/docs/theming/dark-mode
+ */
+
+/* @import "@ionic/angular/css/palettes/dark.always.css"; */
+/* @import "@ionic/angular/css/palettes/dark.class.css"; */
+/* @import '@ionic/angular/css/palettes/dark.system.css'; */
+
+:root {
+  --ion-font-family: 'Inter', sans-serif;
+
+  ion-content {
+    // --background: #f9fbf9
+    --background: linear-gradient(135deg, #f0fdf4 0%, #ffffff 100%);
+  }
+}
+
+.white-toolbar {
+  --background: #ffffff;
+  --border-width: 0; // Removes the thin line at the bottom
+  --padding-bottom: 0px;
+  --padding-top: 0px;
+  --padding-end: 0px;
+  --padding-start: 0px;
+}
+
+.header-container {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 16px 5px 16px; // Adjusted padding for a cleaner look
+  background: #ffffff;
+
+  .brand-section {
+    display: flex;
+    align-items: center;
+
+    .logo-circle {
+      width: 52px;
+      height: 52px;
+      padding: 2px;
+      overflow: hidden;
+      margin-right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: contain;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    .text-section {
+      .main-title {
+        margin: 0;
+        font-size: 22px;
+        font-family: 'Halis GR', sans-serif;
+        font-weight: 700;
+        color: #1a1a1a;
+
+        span {
+          font-size: 22px;
+          font-family: 'Halis GR', sans-serif;
+          font-weight: 700;
+          color: #79a34f !important;
+        }
+      }
+
+      .subtitle {
+        margin: 0;
+        font-size: 14px;
+        color: #7d7d7d; // Greyish color for the subtitle
+        font-weight: 400;
+      }
+    }
+  }
+
+  .user-avatar {
+    width: 35px;
+    height: 35px;
+    background: #e8f5e9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 10px;
+
+    .avatar-text {
+      color: #2e7d32;
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+  }
+}
+
+// Status Badge Colors
+.status-in-progress {
+  --background: #ecf5ed;
+  color: #8bc38d;
+  border-radius: 24px;
+  padding: 5px 10px;
+}
+
+.status-new {
+  --background: #f5f5f5;
+  color: #757575;
+  border-radius: 24px;
+  padding: 5px 10px;
+}
+
+.status-converted {
+  --background: #e8f5e9;
+  color: #2e7d32;
+  border-radius: 24px;
+  padding: 5px 10px;
+}
+
+.status-contacted {
+  --background: #fff5e9;
+  color: #f1b44c;
+  border-radius: 24px;
+  padding: 5px 10px;
+}
+
+.status-lost {
+  --background: #fdf2f2;
+  color: #f46a6a;
+  border-radius: 24px;
+  padding: 5px 10px;
+}
+
+.status-completed {
+  --background: #e0f7fa;
+  color: #00838f;
+  border-radius: 24px;
+  padding: 5px 10px;
+}
+
+/* Premium Redesigned Filter Modal Styles */
+.custom-filter-modal {
+  --background: #ffffff;
+  --border-radius: 24px 24px 0 0;
+  --box-shadow: 0 -8px 32px rgba(15, 23, 42, 0.08);
+
+  &::part(content) {
+    border-radius: 24px 24px 0 0;
+  }
+}
+
+.premium-modal-header {
+  border-bottom: 1px solid #f1f5f9;
+  background: #ffffff;
+
+  .modal-toolbar {
+    --background: #ffffff;
+    --padding-start: 1.25rem;
+    --padding-end: 1.25rem;
+    --min-height: 64px;
+    display: flex;
+    align-items: center;
+  }
+}
+
+.modal-title-container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .modal-main-title {
+    font-size: 1.12rem;
+    font-weight: 800;
+    color: #0f172a;
+    padding: 0;
+    --padding: 0;
+    // text-align: left;
+  }
+
+  .modal-active-badge {
+    background: #ecfdf5;
+    color: #047857;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid #d1fae5;
+    white-space: nowrap;
+  }
+}
+
+.close-circle-btn {
+  background: #f1f5f9;
+  border: none;
+  color: #64748b;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  &:active {
+    background: #e2e8f0;
+    transform: scale(0.92);
+  }
+
+  ion-icon {
+    font-size: 1.2rem;
+  }
+}
+
+.modal-premium-content {
+  --background: #ffffff;
+  padding: 1.5rem 1.25rem !important;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.filter-field-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 0.5rem;
+}
+
+.filter-field-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #64748b;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+
+  ion-icon {
+    font-size: 0.95rem;
+    color: #10b981;
+    /* Brand green */
+  }
+}
+
+.search-select-trigger {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0 16px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  outline: none;
+
+  &:hover {
+    border-color: #cbd5e1;
+    background: #f1f5f9;
+  }
+
+  &.is-expanded {
+    border-color: #10b981;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+
+    .trigger-chevron {
+      color: #10b981;
+    }
+  }
+
+  .selected-value {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #1e293b;
+  }
+
+  .trigger-chevron {
+    font-size: 1.15rem;
+    color: #94a3b8;
+    transition: transform 0.2s ease;
+  }
+}
+
+.search-drawer {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px;
+  margin-top: 6px;
+  box-shadow: 0 4px 18px rgba(15, 23, 42, 0.05);
+  animation: slideDownDrawer 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  width: 100%;
+  box-sizing: border-box;
+}
+
+@keyframes slideDownDrawer {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.drawer-search-box {
+  display: flex;
+  align-items: center;
+  background: #f1f5f9;
+  border-radius: 8px;
+  padding: 0 10px;
+  height: 38px;
+  gap: 8px;
+  margin-bottom: 8px;
+  width: 100%;
+  box-sizing: border-box;
+
+  .search-icon {
+    font-size: 1rem;
+    color: #64748b;
+  }
+
+  .drawer-search-input {
+    border: none;
+    background: transparent;
+    width: 100%;
+    height: 100%;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #1e293b;
+    outline: none;
+
+    &::placeholder {
+      color: #94a3b8;
+    }
+  }
+
+  .clear-search-btn {
+    background: transparent;
+    border: none;
+    color: #94a3b8;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+
+    &:active {
+      color: #64748b;
+    }
+
+    ion-icon {
+      font-size: 1rem;
+    }
+  }
+}
+
+.drawer-employee-list {
+  max-height: 160px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  padding-right: 4px;
+  width: 100%;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+  }
+}
+
+.drawer-list-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+  margin-bottom: 2px;
+  text-align: left;
+  outline: none;
+
+  &:hover {
+    background: #f8fafc;
+  }
+
+  &.is-selected {
+    background: #ecfdf5;
+
+    .emp-name {
+      color: #065f46;
+      font-weight: 700;
+    }
+
+    .emp-avatar {
+      background: #10b981;
+      color: #ffffff;
+    }
+  }
+
+  .emp-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #334155;
+    flex: 1;
+  }
+
+  .emp-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #e2e8f0;
+    color: #475569;
+    font-size: 0.72rem;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+
+    &.all-avatar {
+      background: #64748b;
+      color: #ffffff;
+      font-size: 0.65rem;
+    }
+  }
+
+  .select-check {
+    font-size: 1rem;
+    color: #10b981;
+  }
+}
+
+.drawer-empty-state {
+  text-align: center;
+  padding: 20px 0;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+.status-chips-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.status-select-chip {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  outline: none;
+
+  &:hover {
+    background: #f1f5f9;
+    border-color: #cbd5e1;
+  }
+
+  &:active {
+    transform: scale(0.96);
+  }
+
+  &.is-active {
+    background: #ecfdf5;
+    border-color: #34d399;
+    color: #065f46;
+    font-weight: 700;
+    box-shadow: 0 2px 8px rgba(16, 185, 129, 0.12);
+  }
+}
+
+.filter-actions-container {
+  display: flex;
+  gap: 12px;
+  margin-top: 1.5rem;
+  padding-bottom: 1.5rem;
+
+  .modal-action-btn {
+    flex: 1;
+    height: 48px;
+    border: none;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    outline: none;
+
+    ion-icon {
+      font-size: 1.1rem;
+    }
+
+    &.reset-btn {
+      background: #f1f5f9;
+      color: #475569;
+
+      &:hover {
+        background: #e2e8f0;
+      }
+
+      &.reset-btn:active {
+        transform: scale(0.96);
+      }
+    }
+
+    &.apply-btn {
+      background: #10b981;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25);
+
+      &:hover {
+        background: #059669;
+        box-shadow: 0 6px 16px rgba(16, 185, 129, 0.35);
+      }
+
+      &.apply-btn:active {
+        transform: scale(0.96);
+      }
+    }
+  }
+}
+
+/* Side-by-side premium date range inputs */
+.date-inputs-row {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  flex-direction: column;
+}
+
+.date-input-wrapper {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.date-input-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.premium-date-input {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 0 12px;
+  height: 48px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1e293b;
+  width: 100%;
+  box-sizing: border-box;
+  outline: none;
+  transition: all 0.2s ease;
+  font-family: inherit;
+
+  &:focus {
+    border-color: #10b981;
+    background: #ffffff;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+  }
+}
+
+.filter-btn {
+  height: 44px;
+  width: 44px;
+  margin: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: visible;
+  --overflow: visible;
+}
+
+.filter-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  background: #10b981;
+  color: white;
+  font-size: 0.65rem;
+  font-weight: 800;
+  min-width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid white;
+  box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* Premium ion-select styling matching other filter modal triggers */
+.premium-select {
+  --background: #f8fafc;
+  --placeholder-color: #94a3b8;
+  --placeholder-opacity: 1;
+  --padding-start: 16px;
+  --padding-end: 16px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  height: 48px;
+  width: 100%;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin-top: 4px;
+  outline: none;
+  box-sizing: border-box;
+
+  &::part(container) {
+    width: 100%;
+  }
+
+  &::part(text) {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #1e293b;
+  }
+
+  &::part(placeholder) {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #94a3b8;
+  }
+
+  &::part(icon) {
+    color: #94a3b8;
+    opacity: 1;
+    font-size: 1.15rem;
+  }
+}

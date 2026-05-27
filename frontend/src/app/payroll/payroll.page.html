@@ -1,0 +1,149 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="white-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/profile"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Payroll Hub</ion-title>
+  </ion-toolbar>
+
+  <div class="search-container">
+    <ion-searchbar [(ngModel)]="searchQuery" placeholder="Find by employee name or code..." mode="ios"
+      class="header-search"></ion-searchbar>
+  </div>
+</ion-header>
+
+<ion-content>
+  <!-- Minimalist Navigator -->
+  <div class="month-bar">
+    <button class="nav-btn" (click)="changeMonth(-1)">
+      <ion-icon name="chevron-back-outline"></ion-icon>
+    </button>
+
+    <div class="date-center">
+      <div class="date-pill" id="open-month-picker">
+        {{ selectedMonth }} {{ selectedYear }}
+      </div>
+      <ion-popover trigger="open-month-picker" show-backdrop="false" class="date-popover">
+        <ng-template>
+          <ion-datetime presentation="month-year" [value]="pickerDateString" [max]="maxDate"
+            (ionChange)="onMonthPickerChange($event)"></ion-datetime>
+        </ng-template>
+      </ion-popover>
+    </div>
+
+    <button class="nav-btn" (click)="changeMonth(1)" [disabled]="!canGoForward">
+      <ion-icon name="chevron-forward-outline"></ion-icon>
+    </button>
+  </div>
+
+  <div *ngIf="hasHistory">
+    <!-- Streamlined Metrics -->
+    <div class="metrics-summary-row">
+      <div class="metric-item">
+        <span class="m-label">Total Disbursement</span>
+        <div class="m-value">₹{{ totalPayout | number }}</div>
+      </div>
+      <div class="metric-item">
+        <span class="m-label">Payroll Count</span>
+        <div class="m-value">{{ payrollData.length }} <small>RECORDS</small></div>
+      </div>
+    </div>
+
+    <!-- Payroll Registry -->
+    <div class="payroll-list">
+      <div class="list-section-title">Payroll Registry • {{ selectedMonth }}</div>
+
+      <div class="salary-card" *ngFor="let entry of filteredData" (click)="editEntry(entry)">
+        <!-- Row 1: Profile & Pay -->
+        <div class="row-main">
+          <div class="user-info">
+            <div class="initial-avatar">{{ entry.avatar }}</div>
+            <div class="text-stack">
+              <span class="name">{{ entry.employeeName }}</span>
+              <span class="id-tag">#{{ entry.employeeCode || 'MEM' + entry.id }}</span>
+            </div>
+          </div>
+          <div class="net-salary-block">
+            <span class="price">₹{{ entry.netSalary | number }}</span>
+            <div class="status-badge" [class.draft]="entry.status === 'DRAFT'"
+              [class.processed]="entry.status === 'PROCESSED'" [class.paid]="entry.status === 'PAID'">
+              {{ entry.status }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2: Stats Strip -->
+        <div class="row-details">
+          <div class="data-point">
+            <span class="dp-label">Attendance</span>
+            <span class="dp-value">{{ entry.presentDays }} / {{ entry.workingDays }} Days</span>
+          </div>
+          <div class="data-point">
+            <span class="dp-label">Basic Salary</span>
+            <span class="dp-value">₹{{ entry.baseSalary | number }}</span>
+          </div>
+          <div class="data-point">
+            <span class="dp-label">Deductions</span>
+            <span class="dp-value" [style.color]="entry.deductions > 0 ? '#ef4444' : 'inherit'">
+              ₹{{ entry.deductions | number }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Row 3: Interaction -->
+        <div class="row-actions">
+          <div class="secondary-info" *ngIf="entry.status === 'PAID'">
+            <ion-icon name="eye-outline"></ion-icon>
+            View details
+          </div>
+          <div class="secondary-info" *ngIf="entry.status !== 'PAID'">
+            <ion-icon name="create-outline"></ion-icon>
+            Tap to edit
+          </div>
+          <div class="btn-group">
+            <ion-button fill="solid" class="btn-main" size="small" *ngIf="entry.status === 'PROCESSED'"
+              (click)="markAsPaid($event, entry); $event.stopPropagation()">
+              Release Payment
+            </ion-button>
+
+            <ion-button fill="clear" class="btn-outline" size="small"
+              *ngIf="entry.status === 'PROCESSED' || entry.status === 'PAID'"
+              (click)="downloadPayslip($event, entry); $event.stopPropagation()">
+              <ion-icon name="cloud-download-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+
+            <ion-button fill="clear" class="btn-outline" size="small"
+              (click)="reinitiatePayslip($event, entry); $event.stopPropagation()"
+              *ngIf="entry.status === 'DRAFT' || entry.status === 'PROCESSED'">
+              <ion-icon name="refresh-outline" slot="icon-only"></ion-icon>
+            </ion-button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Minimal Empty State -->
+  <div *ngIf="!hasHistory && !isLoading" class="clean-empty">
+    <div class="icon-wrap">
+      <ion-icon name="receipt-outline"></ion-icon>
+    </div>
+    <h2>No payroll data</h2>
+    <p>We couldn't find any payroll records for {{ selectedMonth }} {{ selectedYear }}. Start by generating them.</p>
+    <ion-button fill="solid" (click)="generatePayroll()">
+      Generate Payroll Slip
+    </ion-button>
+  </div>
+</ion-content>
+
+<ion-footer class="ion-no-border" *ngIf="hasHistory && (hasDrafts || hasProcessed)">
+  <div class="action-footer">
+    <ion-button expand="block" (click)="approveAll()" *ngIf="hasDrafts">
+      Process {{ selectedMonth }} Payroll
+    </ion-button>
+
+    <ion-button expand="block" (click)="markAllAsPaid()" *ngIf="!hasDrafts && hasProcessed">
+      Mark All as Paid
+    </ion-button>
+  </div>
+</ion-footer>

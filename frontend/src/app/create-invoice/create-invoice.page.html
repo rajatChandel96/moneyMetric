@@ -1,0 +1,390 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="modern-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/invoice-list"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <strong>{{ isEditMode ? 'Edit' : 'Invoice' }}</strong>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Decorative Background -->
+  <div class="decorative-blob blob-1"></div>
+  <div class="decorative-blob blob-2"></div>
+
+  <div class="form-container ion-padding">
+    <form [formGroup]="invoiceForm">
+
+      <!-- Customer Info Card -->
+      <ion-card class="premium-card">
+        <ion-card-header>
+          <ion-card-subtitle class="section-title">
+            <ion-icon name="person-outline"></ion-icon> Customer Details
+          </ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="p-input-group full-width">
+            <label>Customer Name</label>
+            <div class="p-input-well"
+              [class.well-invalid]="invoiceForm.get('customerName')?.invalid && invoiceForm.get('customerName')?.touched">
+              <ion-icon name="business-outline"></ion-icon>
+              <ion-input formControlName="customerName" type="text" placeholder="Full name as per KYC"></ion-input>
+            </div>
+            <div class="error-msg"
+              *ngIf="invoiceForm.get('customerName')?.invalid && invoiceForm.get('customerName')?.touched">
+              <span *ngIf="invoiceForm.get('customerName')?.errors?.['required']">Customer Name is required</span>
+              <span *ngIf="invoiceForm.get('customerName')?.errors?.['minlength']">Name must be at least 3
+                characters</span>
+              <span *ngIf="invoiceForm.get('customerName')?.errors?.['pattern']">Only letters and spaces are
+                allowed</span>
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Product Type</label>
+            <div class="p-input-well"
+              [class.well-invalid]="invoiceForm.get('productType')?.invalid && invoiceForm.get('productType')?.touched">
+              <ion-icon name="receipt-outline"></ion-icon>
+              <ion-input formControlName="productType" type="text" placeholder="Product Type"></ion-input>
+            </div>
+            <div class="error-msg"
+              *ngIf="invoiceForm.get('productType')?.invalid && invoiceForm.get('productType')?.touched">
+              <span *ngIf="invoiceForm.get('productType')?.errors?.['required']">Product Type is required</span>
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Loan Amount</label>
+            <div class="p-input-well"
+              [class.well-invalid]="invoiceForm.get('loanAmount')?.invalid && invoiceForm.get('loanAmount')?.touched">
+              <ion-icon name="wallet-outline"></ion-icon>
+              <ion-input formControlName="loanAmount" type="number" placeholder="₹ 0.00"></ion-input>
+            </div>
+            <div class="error-msg"
+              *ngIf="invoiceForm.get('loanAmount')?.invalid && invoiceForm.get('loanAmount')?.touched">
+              <span *ngIf="invoiceForm.get('loanAmount')?.errors?.['required']">Loan Amount is required</span>
+              <span *ngIf="invoiceForm.get('loanAmount')?.errors?.['min']">Minimum loan amount is ₹1,000</span>
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Mobile Number</label>
+            <div class="p-input-well"
+              [class.well-invalid]="invoiceForm.get('customerMobile')?.invalid && invoiceForm.get('customerMobile')?.touched">
+              <ion-icon name="call-outline"></ion-icon>
+              <ion-input formControlName="customerMobile" type="tel" placeholder="1234567890"
+                maxlength="10"></ion-input>
+            </div>
+            <div class="error-msg"
+              *ngIf="invoiceForm.get('customerMobile')?.invalid && invoiceForm.get('customerMobile')?.touched">
+              <span *ngIf="invoiceForm.get('customerMobile')?.errors?.['required']">Mobile number is required</span>
+              <span *ngIf="invoiceForm.get('customerMobile')?.errors?.['pattern']">Enter a valid 10-digit mobile
+                number</span>
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Bank Name</label>
+            <div class="p-input-well"
+              [class.well-invalid]="invoiceForm.get('bankName')?.invalid && invoiceForm.get('bankName')?.touched">
+              <ion-icon name="stats-chart-outline"></ion-icon>
+              <ion-input formControlName="bankName" type="text" placeholder="Designated Bank"></ion-input>
+            </div>
+            <div class="error-msg" *ngIf="invoiceForm.get('bankName')?.invalid && invoiceForm.get('bankName')?.touched">
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Fee Matrix Card -->
+      <ion-card class="premium-card">
+        <ion-card-header>
+          <ion-card-subtitle class="section-title">
+            <ion-icon name="cash-outline"></ion-icon> Disbursement Matrix
+          </ion-card-subtitle>
+        </ion-card-header>
+        <ion-card-content>
+          <div class="p-input-group full-width">
+            <label>Login Fees (Non-Refundable)</label>
+            <div class="p-input-well"
+              [class.well-invalid]="invoiceForm.get('loginFees')?.invalid && invoiceForm.get('loginFees')?.touched">
+              <ion-icon name="calculator-outline"></ion-icon>
+              <ion-input formControlName="loginFees" type="number" placeholder="₹ Amount"></ion-input>
+            </div>
+            <div class="error-msg"
+              *ngIf="invoiceForm.get('loginFees')?.invalid && invoiceForm.get('loginFees')?.touched">
+              <span *ngIf="invoiceForm.get('loginFees')?.errors?.['min']">Login Fees cannot be negative</span>
+            </div>
+          </div>
+
+          <div class="input-grid">
+            <div class="p-input-group">
+              <label>Legal Fee</label>
+              <div class="p-input-well"
+                [class.well-invalid]="invoiceForm.get('legalFee')?.invalid && invoiceForm.get('legalFee')?.touched">
+                <ion-input formControlName="legalFee" type="number" placeholder="₹"></ion-input>
+              </div>
+              <div class="error-msg"
+                *ngIf="invoiceForm.get('legalFee')?.invalid && invoiceForm.get('legalFee')?.touched">
+                <span *ngIf="invoiceForm.get('legalFee')?.errors?.['min']">Cannot be negative</span>
+              </div>
+            </div>
+            <div class="p-input-group">
+              <label>Technical Fee</label>
+              <div class="p-input-well"
+                [class.well-invalid]="invoiceForm.get('technicalFee')?.invalid && invoiceForm.get('technicalFee')?.touched">
+                <ion-input formControlName="technicalFee" type="number" placeholder="₹"></ion-input>
+              </div>
+              <div class="error-msg"
+                *ngIf="invoiceForm.get('technicalFee')?.invalid && invoiceForm.get('technicalFee')?.touched">
+                <span *ngIf="invoiceForm.get('technicalFee')?.errors?.['min']">Cannot be negative</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Loan Docket Expense</label>
+            <div class="p-input-well"
+              [class.well-invalid]="invoiceForm.get('loanDocketExpense')?.invalid && invoiceForm.get('loanDocketExpense')?.touched">
+              <ion-input formControlName="loanDocketExpense" type="number"
+                placeholder="₹ Loan Docket Charges"></ion-input>
+            </div>
+            <div class="error-msg"
+              *ngIf="invoiceForm.get('loanDocketExpense')?.invalid && invoiceForm.get('loanDocketExpense')?.touched">
+              <span *ngIf="invoiceForm.get('loanDocketExpense')?.errors?.['min']">Cannot be negative</span>
+            </div>
+          </div>
+
+          <!-- Two EM Toggle -->
+          <div class="p-input-group full-width">
+            <ion-item lines="none" class="toggle-item">
+              <ion-icon name="layers-outline" slot="start"
+                style="color: #6366f1; margin-right: 12px; font-size: 1.4rem;"></ion-icon>
+              <ion-label>Multiple EM Rates?</ion-label>
+              <ion-toggle formControlName="twoEm" slot="end"></ion-toggle>
+            </ion-item>
+          </div>
+
+          <!-- Conditional fields for Two EM -->
+          <div *ngIf="invoiceForm.get('twoEm')?.value">
+            <div class="p-input-group full-width">
+              <label>1st EM Calculation Amount</label>
+              <div class="p-input-well"
+                [class.well-invalid]="invoiceForm.get('firstEmCalAmount')?.invalid && invoiceForm.get('firstEmCalAmount')?.touched">
+                <ion-icon name="wallet-outline"></ion-icon>
+                <ion-input formControlName="firstEmCalAmount" type="number" placeholder="Amount for 1st EM"></ion-input>
+              </div>
+              <div class="error-msg"
+                *ngIf="invoiceForm.get('firstEmCalAmount')?.invalid && invoiceForm.get('firstEmCalAmount')?.touched">
+                <span *ngIf="invoiceForm.get('firstEmCalAmount')?.errors?.['min']">Must be greater than 0</span>
+                <span *ngIf="invoiceForm.get('firstEmCalAmount')?.errors?.['firstEmExceedsLoan']">Cannot exceed total
+                  Loan Amount</span>
+              </div>
+            </div>
+
+            <div class="input-grid">
+              <div class="p-input-group">
+                <label>1st EM Rate (%)</label>
+                <div class="p-input-well"
+                  [class.well-invalid]="invoiceForm.get('emPercentage')?.invalid && invoiceForm.get('emPercentage')?.touched">
+                  <ion-input formControlName="emPercentage" type="number"></ion-input>
+                </div>
+                <div class="error-msg"
+                  *ngIf="invoiceForm.get('emPercentage')?.invalid && invoiceForm.get('emPercentage')?.touched">
+                  <span
+                    *ngIf="invoiceForm.get('emPercentage')?.errors?.['min'] || invoiceForm.get('emPercentage')?.errors?.['max']">Must
+                    be between 0 and 100</span>
+                </div>
+              </div>
+              <div class="p-input-group">
+                <label>1st EM Amount</label>
+                <div class="p-input-well readonly-well">
+                  <ion-input formControlName="emAmount" type="number" [readonly]="true"></ion-input>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-input-group full-width">
+              <label>2nd EM Calculation Amount</label>
+              <div class="p-input-well readonly-well">
+                <ion-icon name="wallet-outline"></ion-icon>
+                <ion-input formControlName="secondEmCalAmount" type="number" [readonly]="true"></ion-input>
+              </div>
+            </div>
+
+            <div class="input-grid">
+              <div class="p-input-group">
+                <label>2nd EM Rate (%)</label>
+                <div class="p-input-well"
+                  [class.well-invalid]="invoiceForm.get('secondEmCalPerc')?.invalid && invoiceForm.get('secondEmCalPerc')?.touched">
+                  <ion-input formControlName="secondEmCalPerc" type="number"></ion-input>
+                </div>
+                <div class="error-msg"
+                  *ngIf="invoiceForm.get('secondEmCalPerc')?.invalid && invoiceForm.get('secondEmCalPerc')?.touched">
+                  <span
+                    *ngIf="invoiceForm.get('secondEmCalPerc')?.errors?.['min'] || invoiceForm.get('secondEmCalPerc')?.errors?.['max']">Must
+                    be between 0 and 100</span>
+                </div>
+              </div>
+              <div class="p-input-group">
+                <label>2nd EM Amount</label>
+                <div class="p-input-well readonly-well">
+                  <ion-input formControlName="secondEmAmount" type="number" [readonly]="true"></ion-input>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Single EM (Default) -->
+          <div *ngIf="!invoiceForm.get('twoEm')?.value" class="input-grid">
+            <div class="p-input-group">
+              <label>EM Rate (%)</label>
+              <div class="p-input-well"
+                [class.well-invalid]="invoiceForm.get('emPercentage')?.invalid && invoiceForm.get('emPercentage')?.touched">
+                <ion-input formControlName="emPercentage" type="number"></ion-input>
+              </div>
+              <div class="error-msg"
+                *ngIf="invoiceForm.get('emPercentage')?.invalid && invoiceForm.get('emPercentage')?.touched">
+                <span
+                  *ngIf="invoiceForm.get('emPercentage')?.errors?.['min'] || invoiceForm.get('emPercentage')?.errors?.['max']">Must
+                  be between 0 and 100</span>
+              </div>
+            </div>
+            <div class="p-input-group">
+              <label>EM Amount</label>
+              <div class="p-input-well readonly-well">
+                <ion-input formControlName="emAmount" type="number" [readonly]="true"></ion-input>
+              </div>
+            </div>
+          </div>
+
+          <div class="input-grid">
+            <div class="p-input-group">
+              <label>Bank Proc. (+18% GST)</label>
+              <div class="p-input-well"
+                [class.well-invalid]="invoiceForm.get('bankProcPercentage')?.invalid && invoiceForm.get('bankProcPercentage')?.touched">
+                <ion-input formControlName="bankProcPercentage" type="number"></ion-input>
+              </div>
+              <div class="error-msg"
+                *ngIf="invoiceForm.get('bankProcPercentage')?.invalid && invoiceForm.get('bankProcPercentage')?.touched">
+                <span
+                  *ngIf="invoiceForm.get('bankProcPercentage')?.errors?.['min'] || invoiceForm.get('bankProcPercentage')?.errors?.['max']">Must
+                  be between 0 and 100</span>
+              </div>
+            </div>
+            <div class="p-input-group">
+              <label>Proc. Amount (+18% GST)</label>
+              <div class="p-input-well readonly-well">
+                <ion-input formControlName="bankProcAmount" type="number" [readonly]="true"></ion-input>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Insurance</label>
+            <div class="p-input-well"
+              [class.well-invalid]="invoiceForm.get('insurance')?.invalid && invoiceForm.get('insurance')?.touched">
+              <ion-input formControlName="insurance" type="number" placeholder="₹ Insurance Amount"></ion-input>
+            </div>
+            <div class="error-msg"
+              *ngIf="invoiceForm.get('insurance')?.invalid && invoiceForm.get('insurance')?.touched">
+              <span *ngIf="invoiceForm.get('insurance')?.errors?.['min']">Insurance cannot be negative</span>
+            </div>
+          </div>
+
+          <div class="input-grid">
+            <div class="p-input-group">
+              <label>ROI % (Reducing)</label>
+              <div class="p-input-well"
+                [class.well-invalid]="invoiceForm.get('loanRoi')?.invalid && invoiceForm.get('loanRoi')?.touched">
+                <ion-icon name="trending-up-outline"></ion-icon>
+                <ion-input formControlName="loanRoi" type="number"></ion-input>
+              </div>
+              <div class="error-msg" *ngIf="invoiceForm.get('loanRoi')?.invalid && invoiceForm.get('loanRoi')?.touched">
+                <span
+                  *ngIf="invoiceForm.get('loanRoi')?.errors?.['min'] || invoiceForm.get('loanRoi')?.errors?.['max']">Must
+                  be between 0 and 100</span>
+              </div>
+            </div>
+            <div class="p-input-group">
+              <label>Tenure (Years)</label>
+              <div class="p-input-well"
+                [class.well-invalid]="invoiceForm.get('loanTenure')?.invalid && invoiceForm.get('loanTenure')?.touched">
+                <ion-icon name="time-outline"></ion-icon>
+                <ion-input formControlName="loanTenure" type="number"></ion-input>
+              </div>
+              <div class="error-msg"
+                *ngIf="invoiceForm.get('loanTenure')?.invalid && invoiceForm.get('loanTenure')?.touched">
+                <span
+                  *ngIf="invoiceForm.get('loanTenure')?.errors?.['min'] || invoiceForm.get('loanTenure')?.errors?.['max']">Must
+                  be between 1 and 50</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Computed Monthly Installment</label>
+            <div class="p-input-well readonly-well">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <ion-input formControlName="emiAmount" type="number" [readonly]="true"></ion-input>
+            </div>
+          </div>
+
+          <div class="input-grid">
+            <div class="p-input-group">
+              <label>MV Fees (%)</label>
+              <div class="p-input-well"
+                [class.well-invalid]="invoiceForm.get('mvLoanFeesPercentage')?.invalid && invoiceForm.get('mvLoanFeesPercentage')?.touched">
+                <ion-input formControlName="mvLoanFeesPercentage" type="number"></ion-input>
+              </div>
+              <div class="error-msg"
+                *ngIf="invoiceForm.get('mvLoanFeesPercentage')?.invalid && invoiceForm.get('mvLoanFeesPercentage')?.touched">
+                <span
+                  *ngIf="invoiceForm.get('mvLoanFeesPercentage')?.errors?.['min'] || invoiceForm.get('mvLoanFeesPercentage')?.errors?.['max']">Must
+                  be between 0 and 100</span>
+              </div>
+            </div>
+            <div class="p-input-group">
+              <label>MV Amount</label>
+              <div class="p-input-well readonly-well">
+                <ion-input formControlName="mvAmount" type="number" [readonly]="true"></ion-input>
+              </div>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Dashboard Summary Card -->
+      <div class="summary-card">
+        <div class="summary-row">
+          <div class="summary-label">
+            <ion-icon name="stats-chart-outline"></ion-icon>
+            <span>Total Bank Outflow</span>
+          </div>
+          <strong>₹ {{ totalBankExpenses | number:'1.2-2' }}</strong>
+        </div>
+        <div class="summary-row total-row">
+          <div class="summary-label">
+            <ion-icon name="wallet-outline"></ion-icon>
+            <span>Consolidated Total</span>
+          </div>
+          <strong>₹ {{ overallTotal | number:'1.2-2' }}</strong>
+        </div>
+
+        <div class="word-amount-well" *ngIf="invoiceForm.get('amountInWords')?.value">
+          <label>Amount in Words</label>
+          <p>{{ invoiceForm.get('amountInWords')?.value }}</p>
+        </div>
+      </div>
+
+      <ion-button expand="block" class="generate-btn" (click)="saveInvoice()">
+        <ion-icon [name]="isEditMode ? 'create-outline' : 'document-text-outline'"></ion-icon>
+        {{ isEditMode ? 'Update' : 'Generate' }} Invoice
+      </ion-button>
+
+      <p class="gst-disclaimer">*Inclusive of 18% GST where applicable as per bank norms.</p>
+    </form>
+  </div>
+</ion-content>

@@ -1,0 +1,296 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar class="white-toolbar">
+    <div class="header-container">
+      <div class="brand-section">
+        <div class="logo-circle">
+          <img src="assets/icon/logo.png" alt="Money Metric Logo" />
+        </div>
+        <div class="text-section">
+          <p class="ion-no-padding main-title"><span>Money</span> Metric</p>
+          <p class="subtitle">Your Financial Partner</p>
+        </div>
+      </div>
+
+      <ion-buttons slot="end">
+        <ion-avatar class="user-avatar" (click)="goToProfile()">
+          <div class="avatar-text">{{common.getInitials(userName)}}</div>
+        </ion-avatar>
+      </ion-buttons>
+    </div>
+  </ion-toolbar>
+  <ion-toolbar class="leadsSearchSection">
+    <div class="search-container">
+      <ion-searchbar placeholder="Search leads..." class="custom-search" [(ngModel)]="searchQuery"></ion-searchbar>
+      <ion-button fill="clear" class="filter-btn" (click)="openFilterModal()">
+        <ion-icon name="funnel-outline"></ion-icon>
+        <span class="filter-badge" *ngIf="activeFiltersCount > 0">{{ activeFiltersCount }}</span>
+      </ion-button>
+    </div>
+  </ion-toolbar>
+
+  <ion-toolbar *ngIf="currentUserRole === 'Admin'" class="segment-toolbar">
+    <ion-segment [(ngModel)]="selectedView" mode="ios" class="custom-segment">
+      <ion-segment-button value="mine">
+        <ion-label>My Worklist</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="employee">
+        <ion-label>Employee Worklist</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </ion-toolbar>
+</ion-header>
+<ion-content [fullscreen]="true" class="ion-padding">
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <ion-card *ngFor="let lead of filteredLeads" class="lead-card" [class.is-expanded]="lead.isExpanded"
+    [class.unassigned-highlight]="currentUserRole === 'Admin' && lead.status?.toLowerCase()?.includes('new') && !lead.assignedEmployeeId">
+    <div class="card-content">
+      <!-- Attention Tag in Top Right Corner -->
+      <ion-badge color="warning" class="custom-badge status-attention" *ngIf="currentUserRole === 'Admin' && lead.status?.toLowerCase()?.includes('new') && !lead.assignedEmployeeId">
+        <ion-icon name="alert-circle-outline" style="margin-right: 2px; font-size: 0.8rem;"></ion-icon> Assign Pending
+      </ion-badge>
+
+      <!-- Clickable Header Row -->
+      <div class="card-header-row clickable-header" (click)="toggleExpand(lead); $event.stopPropagation()">
+        <div class="header-left-side">
+          <div class="avatar-circle">
+            {{ common.getInitials(lead.customerName) }}
+          </div>
+          <div class="header-titles">
+            <h2 class="customer-name" [title]="lead.customerName">{{ lead.customerName }}</h2>
+            <span class="header-subtitle" *ngIf="!lead.isExpanded">₹{{ lead.loanAmount }} • {{ lead.loanType }}</span>
+          </div>
+        </div>
+        <div class="header-right-side">
+          <ion-badge class="custom-badge" [class]="lead.statusClass">
+            <span class="badge-dot"></span> {{ lead.status?.split('_')?.join(' ') }}
+          </ion-badge>
+          <ion-icon [name]="lead.isExpanded ? 'chevron-up-outline' : 'chevron-down-outline'"
+            class="expand-chevron"></ion-icon>
+        </div>
+      </div>
+
+      <!-- Collapsible Body Section -->
+      <div class="collapsible-body" *ngIf="lead.isExpanded">
+        <!-- Lead Details Summary List (Allows long texts to wrap beautifully) -->
+        <div class="lead-details-list">
+          <div class="detail-row">
+            <span class="detail-label">Loan Amount</span>
+            <span class="detail-value highlight-amount">₹{{ lead.loanAmount }}</span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">Loan Type</span>
+            <span class="detail-value">{{ lead.loanType }}</span>
+          </div>
+
+          <div class="detail-row">
+            <span class="detail-label">Created By</span>
+            <span class="detail-value">{{ lead.createdByName || 'Admin' }}</span>
+          </div>
+
+          <div class="detail-row" [class.unassigned-row]="!lead.assignedEmployeeName">
+            <span class="detail-label">Assigned To</span>
+            <span class="detail-value">{{ lead.assignedEmployeeName || 'Unassigned' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible Action Footer -->
+    <div class="custom-card-footer" *ngIf="lead.isExpanded">
+      <a [href]="'tel:' + lead.customerMobile" class="footer-action call-action" (click)="$event.stopPropagation()">
+        <ion-icon name="call-outline"></ion-icon>
+        <span>Call</span>
+      </a>
+
+      <button class="footer-action assign-action"
+        *ngIf="currentUserRole === 'Admin' && (selectedView === 'employee' || !lead.assignedEmployeeId || lead.status === 'LOSS' || lead.status === 'LOST' || lead.status === 'REJECTED')"
+        (click)="reassignLead(lead); $event.stopPropagation()">
+        <ion-icon name="person-add-outline"></ion-icon>
+        <span>{{ lead.assignedEmployeeName ? 'Re-assign' : 'Assign' }}</span>
+      </button>
+
+      <button class="footer-action details-action" (click)="viewDetailedLead(lead.id); $event.stopPropagation()">
+        <span>Details</span>
+        <ion-icon name="chevron-forward-outline"></ion-icon>
+      </button>
+    </div>
+  </ion-card>
+
+  <!-- Empty State -->
+  <div class="empty-state-container" *ngIf="filteredLeads.length === 0">
+    <div class="empty-state-content">
+      <div class="empty-icon-box">
+        <ion-icon name="briefcase-outline"></ion-icon>
+      </div>
+      <h3 class="empty-title">No Leads Present</h3>
+      <p class="empty-subtitle">There are no leads matching the active filters or view at the moment.</p>
+      <ion-button fill="outline" color="success" size="small" class="empty-action-btn" (click)="goToAddLead()">
+        <ion-icon name="add" slot="start"></ion-icon>
+        Add Your First Lead
+      </ion-button>
+    </div>
+  </div>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button color="success" (click)="goToAddLead()">
+      <ion-icon name="add" color="light"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+  <!-- Filter Modal -->
+  <ion-modal class="custom-filter-modal" [isOpen]="isFilterModalOpen" (didDismiss)="closeFilterModal()"
+    [initialBreakpoint]="1" [breakpoints]="[0, 1]" [canDismiss]="canDismiss">
+    <ng-template>
+      <ion-header class="ion-no-border premium-modal-header">
+        <ion-toolbar class="modal-toolbar">
+          <div class="modal-title-container">
+            <ion-title class="modal-main-title">Filter Leads</ion-title>
+            <span class="modal-active-badge" *ngIf="activeFiltersCount > 0">{{ activeFiltersCount }} active</span>
+          </div>
+          <ion-buttons slot="end">
+            <button class="close-circle-btn" (click)="closeFilterModal()">
+              <ion-icon name="close-outline"></ion-icon>
+            </button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding modal-premium-content">
+        <!-- Created By Filter -->
+        <div class="filter-field-container" *ngIf="currentUserRole === 'Admin'">
+          <div class="filter-field-label">
+            <ion-icon name="person-outline"></ion-icon>
+            <span>Created By</span>
+          </div>
+
+          <!-- Trigger Card -->
+          <button class="search-select-trigger" [class.is-expanded]="activeSearchField === 'createdBy'"
+            (click)="toggleSearchField('createdBy')">
+            <span class="selected-value">{{ getEmployeeName(tempCreatedBy) }}</span>
+            <ion-icon [name]="activeSearchField === 'createdBy' ? 'chevron-up-outline' : 'chevron-down-outline'"
+              class="trigger-chevron"></ion-icon>
+          </button>
+
+          <!-- Collapsible Drawer Panel -->
+          <div class="search-drawer" *ngIf="activeSearchField === 'createdBy'">
+            <div class="drawer-search-box">
+              <ion-icon name="search-outline" class="search-icon"></ion-icon>
+              <input type="text" [(ngModel)]="searchCreatedByQuery" placeholder="Search employees..."
+                class="drawer-search-input" />
+              <button class="clear-search-btn" *ngIf="searchCreatedByQuery" (click)="searchCreatedByQuery = ''">
+                <ion-icon name="close-circle"></ion-icon>
+              </button>
+            </div>
+
+            <div class="drawer-employee-list">
+              <!-- All Employees Option -->
+              <button class="drawer-list-item" [class.is-selected]="tempCreatedBy === 'all'"
+                (click)="selectCreator('all')">
+                <div class="emp-avatar all-avatar">All</div>
+                <span class="emp-name">All Employees</span>
+                <ion-icon name="checkmark-outline" class="select-check" *ngIf="tempCreatedBy === 'all'"></ion-icon>
+              </button>
+
+              <!-- Matched List -->
+              <button class="drawer-list-item" *ngFor="let emp of getFilteredEmployees(searchCreatedByQuery)"
+                [class.is-selected]="tempCreatedBy === emp.id" (click)="selectCreator(emp.id)">
+                <div class="emp-avatar">{{ common.getInitials(emp.name) }}</div>
+                <span class="emp-name">{{ emp.name }}</span>
+                <ion-icon name="checkmark-outline" class="select-check" *ngIf="tempCreatedBy === emp.id"></ion-icon>
+              </button>
+
+              <!-- Empty state inside drawer -->
+              <div class="drawer-empty-state" *ngIf="getFilteredEmployees(searchCreatedByQuery).length === 0">
+                No matching employees
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assigned To Filter -->
+        <div class="filter-field-container" *ngIf="currentUserRole === 'Admin'">
+          <div class="filter-field-label">
+            <ion-icon name="person-add-outline"></ion-icon>
+            <span>Assigned To</span>
+          </div>
+
+          <!-- Trigger Card -->
+          <button class="search-select-trigger" [class.is-expanded]="activeSearchField === 'assignedTo'"
+            (click)="toggleSearchField('assignedTo')">
+            <span class="selected-value">{{ getEmployeeName(tempAssignedTo) }}</span>
+            <ion-icon [name]="activeSearchField === 'assignedTo' ? 'chevron-up-outline' : 'chevron-down-outline'"
+              class="trigger-chevron"></ion-icon>
+          </button>
+
+          <!-- Collapsible Drawer Panel -->
+          <div class="search-drawer" *ngIf="activeSearchField === 'assignedTo'">
+            <div class="drawer-search-box">
+              <ion-icon name="search-outline" class="search-icon"></ion-icon>
+              <input type="text" [(ngModel)]="searchAssignedToQuery" placeholder="Search employees..."
+                class="drawer-search-input" />
+              <button class="clear-search-btn" *ngIf="searchAssignedToQuery" (click)="searchAssignedToQuery = ''">
+                <ion-icon name="close-circle"></ion-icon>
+              </button>
+            </div>
+
+            <div class="drawer-employee-list">
+              <!-- All Employees Option -->
+              <button class="drawer-list-item" [class.is-selected]="tempAssignedTo === 'all'"
+                (click)="selectAssignee('all')">
+                <div class="emp-avatar all-avatar">All</div>
+                <span class="emp-name">All Employees</span>
+                <ion-icon name="checkmark-outline" class="select-check" *ngIf="tempAssignedTo === 'all'"></ion-icon>
+              </button>
+
+              <!-- Matched List -->
+              <button class="drawer-list-item" *ngFor="let emp of getFilteredEmployees(searchAssignedToQuery)"
+                [class.is-selected]="tempAssignedTo === emp.id" (click)="selectAssignee(emp.id)">
+                <div class="emp-avatar">{{ common.getInitials(emp.name) }}</div>
+                <span class="emp-name">{{ emp.name }}</span>
+                <ion-icon name="checkmark-outline" class="select-check" *ngIf="tempAssignedTo === emp.id"></ion-icon>
+              </button>
+
+              <!-- Empty state inside drawer -->
+              <div class="drawer-empty-state" *ngIf="getFilteredEmployees(searchAssignedToQuery).length === 0">
+                No matching employees
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status Filter Grid Chips -->
+        <div class="filter-field-container">
+          <div class="filter-field-label">
+            <ion-icon name="sync-outline"></ion-icon>
+            <span>Status</span>
+          </div>
+          <div class="status-chips-container">
+            <button class="status-select-chip" [class.is-active]="tempStatus === 'all'" (click)="tempStatus = 'all'">
+              All Statuses
+            </button>
+            <button class="status-select-chip" *ngFor="let s of status" [class.is-active]="tempStatus === s.value"
+              (click)="tempStatus = s.value">
+              {{ s.name }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Action Buttons Footer -->
+        <div class="filter-actions-container">
+          <button class="modal-action-btn reset-btn" (click)="resetFilters()">
+            <ion-icon name="sync-outline"></ion-icon>
+            <span>Reset</span>
+          </button>
+          <button class="modal-action-btn apply-btn" (click)="applyFilters()">
+            <ion-icon name="checkmark-outline"></ion-icon>
+            <span>Apply Filters</span>
+          </button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+</ion-content>

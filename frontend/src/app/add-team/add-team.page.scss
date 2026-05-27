@@ -1,0 +1,329 @@
+// ── Design Tokens ──────────────────────────────────────────
+$p-emerald: #10b981;
+$p-emerald-dark: #059669;
+$brand: #0f172a;
+$brand-mid: #1e293b;
+$brand-light: #f1f5f9;
+$text-dark: #0f172a;
+$text-mid: #475569;
+$text-light: #94a3b8;
+$surface: #ffffff;
+$bg: #f1f5f9;
+$danger: #ef4444;
+$radius-card: 20px;
+$radius-input: 14px;
+
+// ── Page background ─────────────────────────────────────────
+:host {
+  --ion-background-color: #{$bg};
+}
+
+// ── Hero Toolbar ─────────────────────────────────────────────
+ion-toolbar {
+  --background: #ffffff;
+  height: 50px;
+  padding: 5px;
+
+  ion-back-button {
+    --color: #{$p-emerald};
+  }
+}
+
+ion-title {
+  h1 {
+    font-size: 1rem;
+  }
+
+  .subtitle {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: normal;
+    color: #666;
+  }
+}
+
+// ── Content ──────────────────────────────────────────────────
+.page-content {
+  --background: #{$bg};
+}
+
+.form-body {
+  padding: 20px 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bottom-spacer {
+  height: 16px;
+}
+
+// ── Form Card ────────────────────────────────────────────────
+.form-card {
+  background: $surface;
+  border-radius: $radius-card;
+  padding: 20px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(0, 0, 0, 0.03);
+  animation: fadeSlideUp 0.35s ease-out both;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #f1f5f9;
+
+  span {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: $text-dark;
+    letter-spacing: -0.1px;
+  }
+}
+
+.card-icon-wrap {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: $brand-light;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  ion-icon {
+    font-size: 17px;
+    color: #{$p-emerald-dark};
+  }
+}
+
+// ── Field Group ──────────────────────────────────────────────
+.field-group {
+  margin-bottom: 16px;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.field-label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: $text-mid;
+  margin-bottom: 6px;
+  letter-spacing: 0.1px;
+
+  .req {
+    color: $danger;
+    margin-left: 2px;
+  }
+}
+
+// ── Input Wrapper ────────────────────────────────────────────
+.field-input-wrap {
+  display: flex;
+  align-items: center;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: $radius-input;
+  padding: 0 14px;
+  min-height: 52px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &:focus-within {
+    border-color: #{$p-emerald};
+    background: #fff;
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.1);
+  }
+
+  &.has-error {
+    border-color: $danger;
+    background: #fff5f5;
+  }
+
+  &.readonly {
+    background: #f1f5f9;
+    border-style: dashed;
+    pointer-events: none;
+    opacity: 0.8;
+  }
+
+  .input-icon {
+    font-size: 18px;
+    color: $text-light;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+}
+
+.styled-input {
+  flex: 1;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  font-size: 0.92rem;
+  font-weight: 500;
+  color: $text-dark;
+  --placeholder-color: #{$text-light};
+  --placeholder-opacity: 1;
+  --background: transparent;
+}
+
+ion-select.styled-input {
+  width: 100%;
+  --padding-start: 0;
+  color: $text-dark;
+}
+
+// ── Error Row ─────────────────────────────────────────────────
+.error-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: $danger;
+  margin-top: 5px;
+  padding-left: 2px;
+  animation: errorFade 0.25s ease-out;
+
+  ion-icon {
+    font-size: 13px;
+    flex-shrink: 0;
+  }
+}
+
+// ── Toggle Row ────────────────────────────────────────────────
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: $radius-input;
+  padding: 14px 16px;
+  margin-bottom: 0;
+  gap: 12px;
+}
+
+.toggle-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.toggle-icon {
+  font-size: 22px;
+  color: #{$p-emerald};
+  flex-shrink: 0;
+}
+
+.toggle-label {
+  margin: 0 0 2px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: $text-dark;
+}
+
+.toggle-sub {
+  margin: 0;
+  font-size: 0.72rem;
+  color: $text-light;
+}
+
+// ── Readonly field ────────────────────────────────────────────
+.readonly-field {
+  margin-bottom: 16px;
+}
+
+// ── Increment Card ────────────────────────────────────────────
+.increment-card {
+  margin-top: 16px;
+  background: #f0fdf4;
+  border: 1.5px solid #bbf7d0;
+  border-radius: $radius-input;
+  padding: 16px;
+}
+
+.increment-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #15803d;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 16px;
+
+  ion-icon {
+    font-size: 16px;
+  }
+}
+
+// ── Footer ────────────────────────────────────────────────────
+ion-footer {
+  --background: transparent;
+
+  .footer-inner {
+    padding: 12px 16px 20px;
+    background: $surface;
+    border-top: 1px solid #f1f5f9;
+  }
+}
+
+.submit-btn {
+  --background: linear-gradient(135deg, #{$p-emerald}, #{$p-emerald-dark});
+  --border-radius: 16px;
+  --box-shadow: 0 10px 25px rgba(16, 185, 129, 0.3);
+  height: 56px;
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-transform: none;
+  letter-spacing: 0.3px;
+
+  &[disabled] {
+    --background: #cbd5e1;
+    --box-shadow: none;
+    opacity: 1;
+  }
+}
+
+// ── Misc ──────────────────────────────────────────────────────
+.uppercase-input {
+  text-transform: uppercase;
+}
+
+// ── Animations ────────────────────────────────────────────────
+.animate-in {
+  animation: fadeSlideUp 0.3s ease-out both;
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes errorFade {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

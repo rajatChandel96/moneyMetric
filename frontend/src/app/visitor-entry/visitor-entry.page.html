@@ -1,0 +1,266 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar class="white-toolbar">
+    <div class="header-container">
+      <div class="brand-section">
+        <div class="logo-circle">
+          <img src="assets/icon/logo.png" alt="Logo" />
+        </div>
+        <div class="text-section">
+          <p class="ion-no-padding main-title"><span>Money</span> Metric</p>
+          <p class="subtitle">Your Financial Partner</p>
+        </div>
+      </div>
+
+      <ion-buttons slot="end">
+        <ion-avatar class="user-avatar" (click)="goToProfile()">
+          <div class="avatar-text">{{common.getInitials(userName)}}</div>
+        </ion-avatar>
+      </ion-buttons>
+    </div>
+  </ion-toolbar>
+
+  <!-- Segment tabs -->
+  <div class="segment-bar">
+    <ion-segment [value]="viewMode" (ionChange)="segmentChanged($event)" mode="ios">
+      <ion-segment-button value="entry">
+        <ion-label>Entry</ion-label>
+      </ion-segment-button>
+      <ion-segment-button value="log">
+        <ion-label>Daily Log</ion-label>
+      </ion-segment-button>
+    </ion-segment>
+  </div>
+
+  <!-- Log header controls (date nav + search) -->
+  <div *ngIf="viewMode === 'log'" class="log-controls fade-in">
+    <div class="date-nav">
+      <button class="nav-btn" (click)="changeDate(-1)">
+        <ion-icon name="chevron-back-outline"></ion-icon>
+      </button>
+      <span class="date-label">{{ formattedDate }}</span>
+      <button class="nav-btn" (click)="changeDate(1)" [disabled]="isToday">
+        <ion-icon name="chevron-forward-outline"></ion-icon>
+      </button>
+    </div>
+    <div class="search-box">
+      <ion-searchbar [(ngModel)]="searchTerm" (ionInput)="filterVisitors()" placeholder="Search by name or phone…"
+        class="inline-search" mode="ios" [showCancelButton]="'never'">
+      </ion-searchbar>
+    </div>
+  </div>
+
+</ion-header>
+
+<!-- ──────────────────────────────────────────────────────── CONTENT -->
+<ion-content [fullscreen]="true" class="page-bg">
+  <ion-refresher slot="fixed" (ionRefresh)="refreshData($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- ═══════════════ ENTRY TAB ═══════════════ -->
+  <div *ngIf="viewMode === 'entry'" class="entry-section fade-in">
+
+    <!-- Welcome hero card -->
+    <div class="hero-card">
+      <div class="hero-left">
+        <p class="hero-greeting">Welcome back,</p>
+        <h2 class="hero-name">{{ userName }}</h2>
+        <div class="hero-meta">
+          <span class="meta-chip">
+            <ion-icon name="calendar-outline"></ion-icon>
+            {{ currentTime | date:'EEE, d MMM y' }}
+          </span>
+          <span class="meta-chip" *ngIf="officeLocation?.name">
+            <ion-icon name="location-outline"></ion-icon>
+            {{ officeLocation.name }}
+          </span>
+        </div>
+      </div>
+      <div class="hero-icon-wrap">
+        <ion-icon name="people-outline"></ion-icon>
+      </div>
+    </div>
+
+    <!-- Entry form card -->
+    <div class="form-card">
+      <div class="form-card-header">
+        <div class="form-card-icon">
+          <ion-icon name="person-add-outline"></ion-icon>
+        </div>
+        <span>Visitor Check-In</span>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Full Name <span class="req">*</span></label>
+        <div class="field-wrap">
+          <ion-icon name="person-outline" class="fi"></ion-icon>
+          <ion-input [(ngModel)]="newVisitor.visitorName" #vName="ngModel" required minlength="3" maxlength="20"
+            placeholder="E.g. John Doe" class="fi-input">
+          </ion-input>
+        </div>
+        <div class="err-row" *ngIf="vName.invalid && vName.touched">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span *ngIf="vName.errors?.['required']">Full name is required.</span>
+          <span *ngIf="vName.errors?.['minlength']">Minimum 3 characters.</span>
+          <span *ngIf="vName.errors?.['maxlength']">Maximum 20 characters.</span>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Phone Number <span class="req">*</span></label>
+        <div class="field-wrap">
+          <ion-icon name="call-outline" class="fi"></ion-icon>
+          <ion-input type="tel" [(ngModel)]="newVisitor.phoneNumber" #vPhone="ngModel" required pattern="[0-9]{10}"
+            placeholder="10-digit mobile" maxlength="10" class="fi-input">
+          </ion-input>
+        </div>
+        <div class="err-row" *ngIf="vPhone.invalid && vPhone.touched">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span *ngIf="vPhone.errors?.['required']">Phone number is required.</span>
+          <span *ngIf="vPhone.errors?.['pattern']">Enter a valid 10-digit number.</span>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Purpose of Visit <span class="req">*</span></label>
+        <div class="field-wrap">
+          <ion-icon name="business-outline" class="fi"></ion-icon>
+          <ion-select [(ngModel)]="newVisitor.purpose" #vPurpose="ngModel" required interface="action-sheet"
+            placeholder="Select purpose" class="fi-input">
+            <ion-select-option value="Loan">Loan Regarding</ion-select-option>
+            <ion-select-option value="Payment">Payment Regarding</ion-select-option>
+            <ion-select-option value="Banker">Banker Visit</ion-select-option>
+            <ion-select-option value="File">File Regarding</ion-select-option>
+            <ion-select-option value="Documents">Documents Regarding</ion-select-option>
+            <ion-select-option value="Office">Office Verification</ion-select-option>
+            <ion-select-option value="Other">Other</ion-select-option>
+          </ion-select>
+        </div>
+        <div class="err-row" *ngIf="vPurpose.invalid && vPurpose.touched">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>Visit purpose is required.</span>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Meeting With <span class="req">*</span></label>
+        <div class="field-wrap">
+          <ion-icon name="person-circle-outline" class="fi"></ion-icon>
+          <ion-input [(ngModel)]="newVisitor.meetingWith" #vMeeting="ngModel" required minlength="3" maxlength="20"
+            placeholder="Staff member name" class="fi-input">
+          </ion-input>
+        </div>
+        <div class="err-row" *ngIf="vMeeting.invalid && vMeeting.touched">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span *ngIf="vMeeting.errors?.['required']">Meeting person is required.</span>
+          <span *ngIf="vMeeting.errors?.['minlength']">Minimum 3 characters.</span>
+          <span *ngIf="vMeeting.errors?.['maxlength']">Maximum 20 characters.</span>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Notes <span class="optional">(optional)</span></label>
+        <div class="field-wrap textarea-wrap">
+          <ion-icon name="document-text-outline" class="fi fi-top"></ion-icon>
+          <ion-textarea [(ngModel)]="newVisitor.notes" rows="3" placeholder="Any additional remarks…" class="fi-input">
+          </ion-textarea>
+        </div>
+      </div>
+
+      <ion-button expand="block" class="checkin-btn" (click)="checkIn()" [disabled]="!isFormValid() || isLoading">
+        <ion-icon slot="start" name="log-in-outline"></ion-icon>
+        Check In Visitor
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- ═══════════════ LOG TAB ═══════════════ -->
+  <div *ngIf="viewMode === 'log'" class="log-section fade-in">
+
+    <!-- Skeleton loading -->
+    <div *ngIf="isLoading" class="visitors-list">
+      <div *ngFor="let i of [1,2,3,4,5]" class="visitor-card skeleton-card">
+        <ion-skeleton-text animated class="skel-avatar"></ion-skeleton-text>
+        <div class="skel-body">
+          <ion-skeleton-text animated class="skel-line skel-lg"></ion-skeleton-text>
+          <ion-skeleton-text animated class="skel-line skel-sm"></ion-skeleton-text>
+        </div>
+        <ion-skeleton-text animated class="skel-badge"></ion-skeleton-text>
+      </div>
+    </div>
+
+    <!-- Actual content -->
+    <ng-container *ngIf="!isLoading">
+
+      <!-- Empty state -->
+      <div class="empty-state" *ngIf="filteredVisitors.length === 0">
+        <div class="empty-icon-wrap">
+          <ion-icon name="people-outline"></ion-icon>
+        </div>
+        <p class="empty-title">No Visitors Found</p>
+        <p class="empty-sub">No entries recorded for this date.</p>
+      </div>
+
+      <!-- Summary pill -->
+      <div class="summary-bar" *ngIf="filteredVisitors.length > 0">
+        <span class="summary-chip">
+          <ion-icon name="people-outline"></ion-icon>
+          {{ filteredVisitors.length }} visitor{{ filteredVisitors.length !== 1 ? 's' : '' }}
+        </span>
+        <span class="summary-chip checked-in">
+          <ion-icon name="checkmark-circle-outline"></ion-icon>
+          {{ checkedInCount }} in
+        </span>
+      </div>
+
+      <!-- Visitor cards -->
+      <div class="visitors-list">
+        <div *ngFor="let visitor of filteredVisitors" class="visitor-card">
+
+          <div class="vc-left">
+            <div class="vc-avatar" [style.background]="visitor.avatarColor">
+              {{ common.getInitials(visitor.visitorName) }}
+            </div>
+          </div>
+
+          <div class="vc-body">
+            <div class="vc-top-row">
+              <h3 class="vc-name">{{ visitor.visitorName }}</h3>
+              <div class="status-chip" [class.out]="visitor.status === 'CHECKED_OUT'">
+                <ion-icon [name]="visitor.status === 'CHECKED_IN' ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+                {{ visitor.status === 'CHECKED_IN' ? 'In' : 'Out' }}
+              </div>
+            </div>
+            <p class="vc-purpose">{{ visitor.purpose }}</p>
+            <div class="vc-meta-row">
+              <span class="vc-meta">
+                <ion-icon name="time-outline"></ion-icon>
+                {{ visitor.checkInTime | date:'h:mm a' }}
+                <span *ngIf="visitor.checkOutTime">→ {{ visitor.checkOutTime | date:'h:mm a' }}</span>
+              </span>
+            </div>
+            <p class="vc-notes" *ngIf="visitor.notes">
+              <ion-icon name="document-text-outline"></ion-icon>
+              {{ visitor.notes }}
+            </p>
+          </div>
+
+          <div class="vc-actions">
+            <button class="action-btn call-btn" [attr.href]="'tel:' + visitor.phoneNumber"
+              onclick="window.location.href=this.getAttribute('href')">
+              <ion-icon name="call-outline"></ion-icon>
+            </button>
+            <button class="action-btn whatsapp-btn" (click)="openWhatsApp(visitor.phoneNumber)">
+              <ion-icon name="logo-whatsapp"></ion-icon>
+            </button>
+            <button *ngIf="visitor.status === 'CHECKED_IN'" class="action-btn checkout-btn" (click)="checkOut(visitor)">
+              <ion-icon name="log-out-outline"></ion-icon>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </ng-container>
+  </div>
+
+</ion-content>

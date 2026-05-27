@@ -1,0 +1,458 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="white-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/" (click)="back()"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Team Management</ion-title>
+    <ion-buttons slot="end">
+      <button class="add-member-btn" (click)="addNewUser()">
+        <ion-icon name="person-add-outline"></ion-icon>
+        Add
+      </button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="page-bg">
+
+  <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <!-- ── Search & Filters ── -->
+  <div class="filter-section" style="padding-bottom: 10px;">
+    <div class="search-row" style="display: flex; align-items: center; gap: 8px; margin-bottom: 0;">
+      <ion-searchbar class="s-bar" mode="ios" placeholder="Search team members…" (ionInput)="onSearchChange($event)"
+        [showCancelButton]="'never'" style="flex: 1; padding: 0; margin: 0;">
+      </ion-searchbar>
+      <ion-button fill="clear" class="filter-btn" (click)="openFilterModal()"
+        style="margin: 0; height: 42px; width: 44px; --background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 12px; --color: #475569; display: flex; align-items: center; justify-content: center; position: relative;">
+        <ion-icon name="funnel-outline" slot="icon-only" style="font-size: 1.2rem;"></ion-icon>
+        <span class="filter-badge" *ngIf="activeFiltersCount > 0"
+          style="position: absolute; background: #2563eb; color: white; border-radius: 50%; padding: 2px 4px; font-size: 0.65rem; font-weight: 700; border: 2px solid white; line-height: 1; box-shadow: 0 2px 6px rgba(37, 99, 235, 0.3);">{{
+          activeFiltersCount }}</span>
+      </ion-button>
+    </div>
+  </div>
+
+  <!-- ── List header ── -->
+  <div class="list-header-row">
+    <span class="list-title">Team Members</span>
+    <span class="count-chip">{{ filteredTeam.length }}</span>
+  </div>
+
+  <!-- ── Member Cards ── -->
+  <div class="member-list">
+    <div class="member-card" *ngFor="let member of filteredTeam" [class.inactive]="member.active === false">
+
+      <!-- Accent strip + toggle -->
+      <div class="mc-accent-bar"></div>
+
+      <!-- Avatar + name row -->
+      <div class="mc-header">
+        <div class="mc-avatar">{{ member.initials }}</div>
+        <div class="mc-meta">
+          <h4 class="mc-name">{{ member.name }}</h4>
+          <p class="mc-desig">{{ member.designation }}</p>
+          <div class="mc-pills">
+            <span class="role-pill">{{ member.role }}</span>
+            <span class="status-pill" [class.active]="member.active === true">
+              {{ member.active ? '● Active' : '● Inactive' }}
+            </span>
+          </div>
+        </div>
+        <ion-toggle *ngIf="member.role?.toUpperCase() !== 'ADMIN'" mode="ios" color="success"
+          [checked]="member.active === true" (ionChange)="toggleStatus($event, member)" class="mc-toggle">
+        </ion-toggle>
+      </div>
+
+      <!-- Stats 2×2 grid -->
+      <div class="mc-stats-grid" *ngIf="member.role?.toUpperCase() !== 'ADMIN'">
+        <div class="sg-item">
+          <div class="sg-icon leads"><ion-icon name="people-outline"></ion-icon></div>
+          <div class="sg-text">
+            <span class="sg-val">{{ member.totalLeads }}</span>
+            <span class="sg-lbl">Total Leads</span>
+          </div>
+        </div>
+        <div class="sg-item">
+          <div class="sg-icon converted"><ion-icon name="checkmark-circle-outline"></ion-icon></div>
+          <div class="sg-text">
+            <span class="sg-val success">{{ member.leadsConverted }}</span>
+            <span class="sg-lbl">Converted</span>
+          </div>
+        </div>
+        <div class="sg-item">
+          <div class="sg-icon income"><ion-icon name="cash-outline"></ion-icon></div>
+          <div class="sg-text">
+            <span class="sg-val">₹{{ member.incomeGenerated }}</span>
+            <span class="sg-lbl">Income</span>
+          </div>
+        </div>
+        <div class="sg-item">
+          <div class="sg-icon connectors"><ion-icon name="git-network-outline"></ion-icon></div>
+          <div class="sg-text">
+            <span class="sg-val">{{ member.totalConnectors }}</span>
+            <span class="sg-lbl">Connectors</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conversion rate bar -->
+      <div class="mc-rate-bar" *ngIf="member.role?.toUpperCase() !== 'ADMIN'">
+        <div class="rate-track">
+          <div class="rate-fill" [style.width]="member.rate + '%'" [class.inactive-fill]="member.active === false">
+          </div>
+        </div>
+        <span class="rate-label">{{ member.rate }}% conversion</span>
+      </div>
+
+      <!-- View Details button -->
+      <button class="mc-view-btn" (click)="previewMember(member)">
+        <ion-icon name="eye-outline"></ion-icon>
+        View Details
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       MEMBER DETAILS MODAL
+  ══════════════════════════════════════ -->
+  <ion-modal [isOpen]="isViewModalOpen" (didDismiss)="closePreview()" class="preview-modal">
+    <ng-template>
+
+      <ion-header class="ion-no-border">
+        <ion-toolbar class="modal-toolbar">
+          <ion-buttons slot="start">
+            <ion-button (click)="closePreview()" class="modal-close-btn">
+              <ion-icon slot="icon-only" name="close-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+          <div class="modal-title-center">Member Details</div>
+          <ion-buttons slot="end">
+            <ion-button (click)="editFromPreview()" class="modal-edit-btn-top">
+              <ion-icon slot="icon-only" name="create-outline"></ion-icon>
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="modal-body-bg">
+
+        <!-- Profile hero -->
+        <div class="profile-hero">
+          <div class="hero-avatar">{{ selectedMember?.initials }}</div>
+          <h2 class="hero-name">{{ selectedMember?.name }}</h2>
+          <p class="hero-desig">{{ selectedMember?.designation }}</p>
+          <div class="hero-badges">
+            <span class="h-badge role">{{ selectedMember?.role }}</span>
+            <span class="h-badge status" [class.active]="selectedMember?.active">
+              <ion-icon [name]="selectedMember?.active ? 'checkmark-circle' : 'close-circle'"></ion-icon>
+              {{ selectedMember?.active ? 'Active' : 'Inactive' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="detail-sections">
+
+          <!-- General Info -->
+          <div class="d-section">
+            <div class="ds-header">
+              <div class="ds-icon-wrap"><ion-icon name="person-outline"></ion-icon></div>
+              General Information
+            </div>
+            <div class="info-row" *ngIf="selectedMember?.employeeCode">
+              <ion-icon name="id-card-outline"></ion-icon>
+              <div class="ir-text">
+                <label>Employee Code</label>
+                <span class="mono">{{ selectedMember?.employeeCode }}</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <ion-icon name="briefcase-outline"></ion-icon>
+              <div class="ir-text">
+                <label>Designation</label>
+                <span>{{ selectedMember?.designation }}</span>
+              </div>
+            </div>
+            <div class="info-row" *ngIf="selectedMember?.role !== 'STAFF'">
+              <ion-icon name="person-outline"></ion-icon>
+              <div class="ir-text">
+                <label>Role</label>
+                <span>{{ selectedMember?.role }}</span>
+              </div>
+            </div>
+            <div class="info-row" *ngIf="selectedMember?.role !== 'STAFF'">
+              <ion-icon name="mail-outline"></ion-icon>
+              <div class="ir-text">
+                <label>Email</label>
+                <span>{{ selectedMember?.email || 'N/A' }}</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <ion-icon name="call-outline"></ion-icon>
+              <div class="ir-text">
+                <label>Mobile</label>
+                <span>{{ selectedMember?.mobile }}</span>
+              </div>
+            </div>
+            <div class="info-row" *ngIf="selectedMember?.role !== 'STAFF'">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <div class="ir-text">
+                <label>Joining Date</label>
+                <span>{{ selectedMember?.dateOfJoining || 'N/A' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Address & Office -->
+          <div class="d-section">
+            <div class="ds-header">
+              <div class="ds-icon-wrap"><ion-icon name="location-outline"></ion-icon></div>
+              Address & Office
+            </div>
+            <div class="info-row" *ngIf="selectedMember?.role !== 'STAFF'">
+              <ion-icon name="business-outline"></ion-icon>
+              <div class="ir-text">
+                <label>Residential Address</label>
+                <span>{{ selectedMember?.address || 'N/A' }}</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <ion-icon name="location-outline"></ion-icon>
+              <div class="ir-text">
+                <label>Office Location</label>
+                <span>{{ commonService.getOfficeLocationById(selectedMember?.branchId) || 'N/A' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Financial & Compliance -->
+          <div class="d-section" *ngIf="selectedMember?.role !== 'STAFF'">
+            <div class="ds-header">
+              <div class="ds-icon-wrap"><ion-icon name="cash-outline"></ion-icon></div>
+              Financial & Compliance
+            </div>
+            <div class="info-row">
+              <ion-icon name="card-outline"></ion-icon>
+              <div class="ir-text">
+                <label>PAN Number</label>
+                <span class="mono">{{ selectedMember?.panNumber || 'N/A' }}</span>
+              </div>
+            </div>
+            <div class="info-row" *ngIf="selectedMember?.bankName">
+              <ion-icon name="business-outline"></ion-icon>
+              <div class="ir-text">
+                <label>Bank Name</label>
+                <span>{{ selectedMember?.bankName || 'N/A' }}</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <ion-icon name="wallet-outline"></ion-icon>
+              <div class="ir-text">
+                <label>Bank Account</label>
+                <span class="mono">{{ selectedMember?.bankAccount || 'N/A' }}</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <ion-icon name="navigate-outline"></ion-icon>
+              <div class="ir-text">
+                <label>IFSC Code</label>
+                <span class="mono">{{ selectedMember?.ifscCode || 'N/A' }}</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <ion-icon name="cash-outline"></ion-icon>
+              <div class="ir-text">
+                <label>Annual CTC</label>
+                <span *ngIf="selectedMember?.newCtc">₹{{ selectedMember?.newCtc }}</span>
+                <span *ngIf="!selectedMember?.newCtc">₹{{ selectedMember?.ctc || '0' }}</span>
+              </div>
+            </div>
+            <div class="info-row">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <div class="ir-text">
+                <label>Salary Start Date</label>
+                <span *ngIf="!selectedMember?.newCtc">{{ selectedMember?.salaryStartDate || 'N/A' }}</span>
+                <span *ngIf="selectedMember?.newCtc">{{ selectedMember?.newEffectiveDate || 'N/A' }}</span>
+              </div>
+            </div>
+            <div class="info-row" *ngIf="selectedMember?.hasPfEsic">
+              <ion-icon name="shield-checkmark-outline"></ion-icon>
+              <div class="ir-text">
+                <label>UAN Number</label>
+                <span class="mono">{{ selectedMember?.uan }}</span>
+              </div>
+            </div>
+            <div class="info-row" *ngIf="selectedMember?.hasPfEsic">
+              <ion-icon name="shield-checkmark-outline"></ion-icon>
+              <div class="ir-text">
+                <label>ESIC Number</label>
+                <span class="mono">{{ selectedMember?.esicNumber }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Salary Increment -->
+          <div class="d-section increment-section" *ngIf="selectedMember?.newCtc">
+            <div class="ds-header">
+              <div class="ds-icon-wrap success"><ion-icon name="trending-up-outline"></ion-icon></div>
+              Latest Salary Increment
+            </div>
+            <div class="increment-card">
+              <div class="inc-row">
+                <span class="inc-label">Effective Date</span>
+                <span class="inc-val">{{ selectedMember?.newEffectiveDate | date:'mediumDate' }}</span>
+              </div>
+              <div class="inc-arrow">
+                <span class="old-ctc">₹{{ selectedMember?.ctc?.toLocaleString() }}</span>
+                <ion-icon name="arrow-forward-outline" class="arr-icon"></ion-icon>
+                <span class="new-ctc">₹{{ selectedMember?.newCtc?.toLocaleString() }}</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </ion-content>
+
+      <ion-footer class="ion-no-border">
+        <div class="modal-footer">
+          <ion-button expand="block" (click)="editFromPreview()" class="edit-footer-btn">
+            <ion-icon slot="start" name="create-outline"></ion-icon>
+            Edit Member Info
+          </ion-button>
+        </div>
+      </ion-footer>
+
+    </ng-template>
+  </ion-modal>
+
+  <!-- Filter Modal Redesigned -->
+  <ion-modal class="custom-filter-modal" [isOpen]="isFilterModalOpen" (didDismiss)="closeFilterModal()"
+    [initialBreakpoint]="1" [breakpoints]="[0, 1]" [canDismiss]="canDismiss">
+    <ng-template>
+      <ion-header class="ion-no-border premium-modal-header">
+        <ion-toolbar class="modal-toolbar">
+          <div class="modal-title-container">
+            <ion-title class="modal-main-title">Filter Team</ion-title>
+            <span class="modal-active-badge" *ngIf="activeFiltersCount > 0">{{ activeFiltersCount }} active</span>
+          </div>
+          <ion-buttons slot="end">
+            <button class="close-circle-btn" (click)="closeFilterModal()">
+              <ion-icon name="close-outline"></ion-icon>
+            </button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding modal-premium-content">
+        <!-- Status Filter -->
+        <div class="filter-field-container">
+          <div class="filter-field-label">
+            <ion-icon name="sync-outline" style="color: #2563eb;"></ion-icon>
+            <span>Status</span>
+          </div>
+          <div class="status-chips-container">
+            <button class="status-select-chip" [class.is-active]="tempStatus === null" (click)="tempStatus = null">
+              All Members
+            </button>
+            <button class="status-select-chip" [class.is-active]="tempStatus === true" (click)="tempStatus = true">
+              Active
+            </button>
+            <button class="status-select-chip" [class.is-active]="tempStatus === false" (click)="tempStatus = false">
+              Inactive
+            </button>
+          </div>
+        </div>
+
+        <!-- Role Filter -->
+        <div class="filter-field-container">
+          <div class="filter-field-label">
+            <ion-icon name="shield-outline" style="color: #2563eb;"></ion-icon>
+            <span>Role</span>
+          </div>
+          <div class="status-chips-container">
+            <button class="status-select-chip" [class.is-active]="tempRole === null" (click)="tempRole = null">
+              All Roles
+            </button>
+            <button class="status-select-chip" [class.is-active]="tempRole === 'ADMIN'" (click)="tempRole = 'ADMIN'">
+              Admin
+            </button>
+            <button class="status-select-chip" [class.is-active]="tempRole === 'EMPLOYEE'"
+              (click)="tempRole = 'EMPLOYEE'">
+              Employee
+            </button>
+            <button class="status-select-chip" [class.is-active]="tempRole === 'STAFF'" (click)="tempRole = 'STAFF'">
+              Staff
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-field-container" *ngIf="officeLocations.length > 1">
+          <div class="filter-field-label">
+            <ion-icon name="location-outline" style="color: #2563eb;"></ion-icon>
+            <span>Office Location</span>
+          </div>
+
+          <!-- Trigger Card -->
+          <button class="search-select-trigger" [class.is-expanded]="activeSearchField === 'location'"
+            (click)="toggleSearchField('location')">
+            <span class="selected-value">{{ getLocationName(tempLocationId) }}</span>
+            <ion-icon [name]="activeSearchField === 'location' ? 'chevron-up-outline' : 'chevron-down-outline'"
+              class="trigger-chevron"></ion-icon>
+          </button>
+
+          <!-- Collapsible Drawer Panel -->
+          <div class="search-drawer" *ngIf="activeSearchField === 'location'">
+            <div class="drawer-search-box">
+              <ion-icon name="search-outline" class="search-icon"></ion-icon>
+              <input type="text" [(ngModel)]="searchLocationQuery" placeholder="Search locations..."
+                class="drawer-search-input" />
+              <button class="clear-search-btn" *ngIf="searchLocationQuery" (click)="searchLocationQuery = ''">
+                <ion-icon name="close-circle"></ion-icon>
+              </button>
+            </div>
+
+            <div class="drawer-employee-list">
+              <!-- All Locations Option -->
+              <button class="drawer-list-item" [class.is-selected]="tempLocationId === null"
+                (click)="selectLocation(null)">
+                <div class="emp-avatar all-avatar">All</div>
+                <span class="emp-name">All Locations</span>
+                <ion-icon name="checkmark-outline" class="select-check" *ngIf="tempLocationId === null"></ion-icon>
+              </button>
+
+              <!-- Matched List -->
+              <button class="drawer-list-item" *ngFor="let loc of getFilteredLocations(searchLocationQuery)"
+                [class.is-selected]="tempLocationId === loc.id" (click)="selectLocation(loc.id)">
+                <div class="emp-avatar">{{ commonService.getInitials(loc.name) }}</div>
+                <span class="emp-name">{{ loc.name }}</span>
+                <ion-icon name="checkmark-outline" class="select-check" *ngIf="tempLocationId === loc.id"></ion-icon>
+              </button>
+
+              <!-- Empty state inside drawer -->
+              <div class="drawer-empty-state" *ngIf="getFilteredLocations(searchLocationQuery).length === 0">
+                No matching locations
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons Footer -->
+        <div class="filter-actions-container">
+          <button class="modal-action-btn reset-btn" (click)="resetFilters()">
+            <ion-icon name="sync-outline"></ion-icon>
+            <span>Reset</span>
+          </button>
+          <button class="modal-action-btn apply-btn" (click)="applyFilters()"
+            style="background: #2563eb; box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);">
+            <ion-icon name="checkmark-outline"></ion-icon>
+            <span>Apply Filters</span>
+          </button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+
+</ion-content>

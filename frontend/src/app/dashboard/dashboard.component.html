@@ -1,0 +1,332 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar class="white-toolbar">
+    <div class="header-container">
+      <div class="brand-section">
+        <div class="logo-circle">
+          <img src="assets/icon/logo.png" alt="Money Metric Logo" />
+        </div>
+        <div class="text-section">
+          <p class="ion-no-padding main-title"><span>Money</span> Metric</p>
+          <p class="subtitle">Your Financial Partner</p>
+        </div>
+      </div>
+
+      <ion-buttons slot="end">
+        <ion-avatar class="user-avatar" (click)="goToProfile()">
+          <div class="avatar-text">{{common.getInitials(userName)}}</div>
+        </ion-avatar>
+      </ion-buttons>
+    </div>
+  </ion-toolbar>
+</ion-header>
+<ion-content [fullscreen]="true">
+
+  <ion-refresher slot="fixed" (ionRefresh)="doRefresh($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div class="welcome-card">
+    <div class="welcome-text">
+      <p class="greet-label">Welcome Back,</p>
+      <h2>{{ userName }}</h2>
+      <p class="date-label">{{ today | date:'EEEE, d MMMM y' }}</p>
+    </div>
+    <div class="icon-stat">
+      <ion-icon name="happy-outline"></ion-icon>
+    </div>
+  </div>
+
+  <!-- Pending Actions Section -->
+  <div class="pending-actions-section" *ngIf="totalPendingActions > 0">
+    <h2 class="section-title">Pending Actions</h2>
+    <div class="pending-grid">
+      <div class="pending-row" *ngIf="notifications?.pendingLeaves > 0" (click)="goToManageLeave()">
+        <div class="p-icon pink"><ion-icon name="calendar-outline"></ion-icon></div>
+        <div class="p-info">
+          <h3>{{ notifications.pendingLeaves }}</h3>
+          <p>Leaves</p>
+        </div>
+      </div>
+      <div class="pending-row" *ngIf="notifications?.pendingExpenses > 0" (click)="goToExpense()">
+        <div class="p-icon orange"><ion-icon name="receipt-outline"></ion-icon></div>
+        <div class="p-info">
+          <h3>{{ notifications.pendingExpenses }}</h3>
+          <p>Expenses</p>
+        </div>
+      </div>
+      <div class="pending-row" *ngIf="notifications?.pendingLeads > 0" (click)="goToLead()">
+        <div class="p-icon blue"><ion-icon name="people-outline"></ion-icon></div>
+        <div class="p-info">
+          <h3>{{ notifications.pendingLeads }}</h3>
+          <p>Leads</p>
+        </div>
+      </div>
+      <div class="pending-row" *ngIf="notifications?.pendingPayrolls > 0" (click)="goToPayroll()">
+        <div class="p-icon purple"><ion-icon name="wallet-outline"></ion-icon></div>
+        <div class="p-info">
+          <h3>{{ notifications.pendingPayrolls }}</h3>
+          <p>Payrolls</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytics Bento Board -->
+  <div class="analytics-bento-board">
+
+    <div class="bento-grid">
+      <!-- Total Leads -->
+      <div class="bento-item theme-leads">
+        <div class="bento-glow"></div>
+        <div class="bento-content">
+          <div class="bento-meta">
+            <span class="bento-label">Total Leads</span>
+            <div class="bento-icon-badge">
+              <ion-icon name="people-outline"></ion-icon>
+            </div>
+          </div>
+          <div class="bento-value-container">
+            <h1 class="bento-value">{{ stats?.totalLeads || 0 }}</h1>
+            <span class="bento-subtext">Active leads registered</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Conversions -->
+      <div class="bento-item theme-conversions">
+        <div class="bento-glow"></div>
+        <div class="bento-content">
+          <div class="bento-meta">
+            <span class="bento-label">Conversions</span>
+            <div class="bento-icon-badge">
+              <ion-icon name="trending-up-outline"></ion-icon>
+            </div>
+          </div>
+          <div class="bento-value-container">
+            <h1 class="bento-value">{{ stats?.convertedLeads || 0 }}</h1>
+
+            <!-- Sleek Horizontal Conversion Progress Bar -->
+            <div class="premium-progress-container">
+              <div class="progress-track">
+                <div class="progress-fill"
+                  [style.width]="(stats?.totalLeads ? (stats.convertedLeads / stats.totalLeads * 100) : 0) + '%'"></div>
+              </div>
+              <span class="progress-percentage">
+                {{ (stats?.totalLeads ? (stats.convertedLeads / stats.totalLeads * 100) : 0) | number:'1.1-1' }}% Rate
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Total Income (Admin only) -->
+      <div class="bento-item theme-income" *ngIf="userRole === 'Admin'">
+        <div class="bento-glow"></div>
+        <div class="bento-content">
+          <div class="bento-meta">
+            <span class="bento-label">Total Income</span>
+            <div class="bento-icon-badge">
+              <ion-icon name="wallet-outline"></ion-icon>
+            </div>
+          </div>
+          <div class="bento-value-container">
+            <h1 class="bento-value">{{ formatCurrency(stats?.totalNetIncome) }}</h1>
+            <span class="bento-subtext positive-sub">Net revenue flow</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-item theme-income full-row" *ngIf="userRole === 'Employee' || userRole === 'Connector'">
+        <div class="bento-glow"></div>
+        <div class="bento-content">
+          <div class="bento-meta">
+            <span class="bento-label">Referral Income</span>
+            <div class="bento-icon-badge">
+              <ion-icon name="wallet-outline"></ion-icon>
+            </div>
+          </div>
+          <div class="bento-value-container">
+            <h1 class="bento-value">{{ formatCurrency(stats?.totalReferralIncome) }}</h1>
+            <span class="bento-subtext positive-sub">Total earning from referral</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expenses (Admin only) -->
+      <div class="bento-item theme-expenses" *ngIf="userRole === 'Admin'">
+        <div class="bento-glow"></div>
+        <div class="bento-content">
+          <div class="bento-meta">
+            <span class="bento-label">Expenses</span>
+            <div class="bento-icon-badge">
+              <ion-icon name="receipt-outline"></ion-icon>
+            </div>
+          </div>
+          <div class="bento-value-container">
+            <h1 class="bento-value">{{ formatCurrency(stats?.totalExpenses) }}</h1>
+            <span class="bento-subtext negative-sub">Operating costs</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h2 class="section-title">Quick Actions</h2>
+
+  <ion-grid>
+    <ion-row>
+      <ion-col size="3" class="action-item">
+        <div class="icon-wrapper green-gradient" (click)="goToAddLead()">
+          <ion-icon name="person-add-outline"></ion-icon>
+        </div>
+        <p>New Lead</p>
+      </ion-col>
+
+      <ion-col size="3" class="action-item" *ngIf="userRole === 'Employee' || userRole === 'Admin'">
+        <div class="icon-wrapper light-green-gradient" (click)="goToCreateInvoice()">
+          <ion-icon name="document-text-outline"></ion-icon>
+        </div>
+        <p>Invoice</p>
+      </ion-col>
+
+      <ion-col size="3" class="action-item" *ngIf="userRole === 'Employee' || userRole === 'Admin'">
+        <div class="icon-wrapper orange-gradient" (click)="goToAddExpense()">
+          <ion-icon name="receipt-outline"></ion-icon>
+        </div>
+        <p>Expense</p>
+      </ion-col>
+
+      <ion-col size="3" class="action-item">
+        <div class="icon-wrapper dark-blue-gradient" (click)="goToEMICalculator()">
+          <ion-icon name="calculator-outline"></ion-icon>
+        </div>
+        <p>EMI Calcu.</p>
+      </ion-col>
+    </ion-row>
+  </ion-grid>
+
+  <!-- Daily News Section -->
+  <div class="news-section" *ngIf="todaysNews && todaysNews.length > 0">
+    <div class="section-header">
+      <h2 class="section-title">Latest Updates</h2>
+      <ion-badge color="success" mode="ios">Live News</ion-badge>
+    </div>
+    <div class="news-grid">
+      <div class="news-card" [class]="'news-card ' + news.themeClass" *ngFor="let news of todaysNews"
+        (click)="openNewsLink(news.link)">
+        <div class="news-banner" [style.background-image]="'url(' + news.image + ')'">
+          <div class="news-overlay"></div>
+          <div class="category-chip">{{ news.category }}</div>
+        </div>
+        <div class="news-body">
+          <div class="news-meta">
+            <span class="news-source">
+              <ion-icon [name]="news.icon"></ion-icon>
+              {{ news.source }}
+            </span>
+            <div class="news-dot"></div>
+            <span class="news-time">{{ getRelativeTime(news.pubDate) }}</span>
+          </div>
+          <h3 class="news-title">{{ news.title }}</h3>
+          <p class="news-description">{{ news.description }}</p>
+          <div class="news-footer">
+            <span class="read-more">Read Full Story</span>
+            <div class="action-circle">
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trusted Partnerships -->
+  <ion-card class="dashboard-card partnerships-card">
+    <ion-card-header>
+      <ion-card-title>Trusted Partnerships</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <div class="partners-grid">
+        <div class="partner-logo" *ngFor="let partner of partners">
+          <img [src]="partner.logo" [alt]="partner.name" />
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- Words from Our Clients -->
+  <ion-card class="dashboard-card testimonials-card">
+    <ion-card-header>
+      <ion-card-title>Words from Our Clients</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content class="ion-no-padding">
+      <div class="testimonials-swipe" (scroll)="onTestimonialScroll($event)">
+        <div class="testimonial-card" *ngFor="let testimonial of testimonials">
+          <div class="testimonial-header">
+            <div class="client-photo-wrapper">
+              <img [src]="testimonial.photo" [alt]="testimonial.name">
+            </div>
+            <div class="testimonial-info">
+              <h3>{{ testimonial.name }}</h3>
+              <p class="testimonial-role">{{ testimonial.role }}</p>
+            </div>
+          </div>
+          <div class="testimonial-rating">
+            <ion-icon name="star" *ngFor="let star of [1,2,3,4,5]"></ion-icon>
+          </div>
+          <p class="testimonial-text">"{{ testimonial.message }}"</p>
+        </div>
+      </div>
+      <!-- Dots indicator for swipe -->
+      <div class="swipe-indicator">
+        <div class="dot" *ngFor="let t of testimonials; let i = index" [class.active]="i === currentTestimonialIndex">
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+
+  <!-- The Story Of Money Metric In Numbers -->
+  <ion-card class="dashboard-card stats-card">
+    <ion-card-header>
+      <ion-card-title>MV Journey In Numbers</ion-card-title>
+    </ion-card-header>
+
+    <ion-card-content>
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="stat-icon blue-gradient">
+            <ion-icon name="people-outline"></ion-icon>
+          </div>
+          <h2>{{ companyStats.totalClients }}+</h2>
+          <p>Total Clients</p>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-icon green-gradient">
+            <ion-icon name="business-outline"></ion-icon>
+          </div>
+          <h2>{{ companyStats.leadingPartners }}+</h2>
+          <p>Leading Partners</p>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-icon purple-gradient">
+            <ion-icon name="location-outline"></ion-icon>
+          </div>
+          <h2>{{ companyStats.cities }}+</h2>
+          <p>Cities</p>
+        </div>
+
+        <div class="stat-item">
+          <div class="stat-icon orange-gradient">
+            <ion-icon name="briefcase-outline"></ion-icon>
+          </div>
+          <h2>{{ companyStats.financialAdvisors }}+</h2>
+          <p>Financial Advisors</p>
+        </div>
+      </div>
+    </ion-card-content>
+  </ion-card>
+</ion-content>

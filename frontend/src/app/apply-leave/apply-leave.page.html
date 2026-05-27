@@ -1,0 +1,124 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/markAttendence"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Apply Leave</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding custom-bg">
+  <!-- <div class="header-banner">
+    <div class="banner-icon">
+      <ion-icon name="calendar-outline"></ion-icon>
+    </div>
+    <div class="banner-text">
+      <h2>Request Time Off</h2>
+      <p>Fill out the details below to apply for a leave.</p>
+    </div>
+  </div> -->
+
+  <div class="premium-form-card">
+    <div class="date-row">
+      <div class="date-picker-container">
+        <label>Start Date</label>
+        <div class="date-trigger">
+          <ion-icon name="calendar-outline" style="color: #64748b;"></ion-icon>
+          <ion-datetime-button datetime="startDate"></ion-datetime-button>
+        </div>
+        <ion-modal [keepContentsMounted]="true" #startModal>
+          <ng-template>
+            <ion-datetime id="startDate" presentation="date" [(ngModel)]="leaveData.startDate" [min]="minDate"
+              color="primary" (ionChange)="onStartDateChange(); startModal.dismiss()"></ion-datetime>
+          </ng-template>
+        </ion-modal>
+      </div>
+
+      <div class="date-picker-container">
+        <label>End Date</label>
+        <div class="date-trigger">
+          <ion-icon name="calendar-outline" style="color: #64748b;"></ion-icon>
+          <ion-datetime-button datetime="endDate"></ion-datetime-button>
+        </div>
+        <ion-modal [keepContentsMounted]="true" #endModal>
+          <ng-template>
+            <ion-datetime id="endDate" presentation="date" [(ngModel)]="leaveData.endDate" [min]="leaveData.startDate"
+              color="primary" (ionChange)="endModal.dismiss()"></ion-datetime>
+          </ng-template>
+        </ion-modal>
+      </div>
+    </div>
+
+    <div class="input-group" [class.has-error]="hasAttemptedSubmit && !leaveData.leaveType">
+      <label>Leave Type</label>
+      <div class="select-wrapper">
+        <ion-icon name="bandage-outline" class="group-icon"></ion-icon>
+        <ion-select [(ngModel)]="leaveData.leaveType" placeholder="Select Leave Type" interface="action-sheet">
+          <ion-select-option value="Sick Leave">Sick Leave</ion-select-option>
+          <ion-select-option value="Casual Leave">Casual Leave</ion-select-option>
+          <ion-select-option value="Unpaid Leave">Unpaid Leave</ion-select-option>
+        </ion-select>
+      </div>
+      @if (hasAttemptedSubmit && !leaveData.leaveType) {
+      <span class="error-msg">Leave type is required</span>
+      }
+    </div>
+
+    <div class="input-group"
+      [class.has-error]="hasAttemptedSubmit && (!leaveData.reason || leaveData.reason.trim() === '')">
+      <label>Reason for Leave</label>
+      <div class="textarea-wrapper">
+        <ion-icon name="chatbox-ellipses-outline" class="group-icon top-align"></ion-icon>
+        <ion-textarea [(ngModel)]="leaveData.reason" placeholder="Briefly explain your reason..."
+          rows="3"></ion-textarea>
+      </div>
+      @if (hasAttemptedSubmit && (!leaveData.reason || leaveData.reason.trim() === '')) {
+      <span class="error-msg">A reason must be provided</span>
+      }
+    </div>
+
+    <ion-button expand="block" class="submit-btn" (click)="submitLeave()">
+      <ion-icon name="paper-plane-outline" slot="start"></ion-icon> Submit Application
+    </ion-button>
+  </div>
+
+  <div class="history-container-premium">
+    <div class="history-top">
+      <h3>Recent History</h3>
+      <div class="history-count">{{appliedLeaves.length}} Records</div>
+    </div>
+
+    <div class="empty-state-lux" *ngIf="appliedLeaves.length === 0">
+      <div class="empty-icon-ring">
+        <ion-icon name="document-text-outline"></ion-icon>
+      </div>
+      <h4>No History Found</h4>
+      <p>Your previous leave requests will appear here once submitted.</p>
+    </div>
+
+    <div class="premium-timeline">
+      <div class="timeline-card" *ngFor="let leaf of appliedLeaves">
+        <div class="status-side-pill" [ngClass]="leaf.leaveStatus.toLowerCase()"></div>
+        <div class="card-content-wrap">
+          <div class="content-header-row">
+            <div class="type-date">
+              <h4>{{ leaf.leaveType }}</h4>
+              <p class="date-text" *ngIf="leaf.startDate === leaf.endDate">
+                {{ leaf.startDate | date:'mediumDate' }}
+              </p>
+              <p class="date-text" *ngIf="leaf.startDate !== leaf.endDate">
+                {{ leaf.startDate | date:'MMM dd' }} — {{ leaf.endDate | date:'MMM dd, y' }}
+              </p>
+            </div>
+            <div class="status-indicator-badge" [ngClass]="leaf.leaveStatus.toLowerCase()">
+              {{ leaf.leaveStatus }}
+            </div>
+          </div>
+          <div class="reason-block-mini" *ngIf="leaf.reason">
+            <p>{{ leaf.reason }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</ion-content>

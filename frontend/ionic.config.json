@@ -1,0 +1,7 @@
+{
+  "name": "moveyMetric",
+  "integrations": {
+    "capacitor": {}
+  },
+  "type": "angular-standalone"
+}

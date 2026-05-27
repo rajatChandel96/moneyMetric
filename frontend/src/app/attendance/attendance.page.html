@@ -1,0 +1,129 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="white-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/profile"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Team Attendance</ion-title>
+    <!-- Optional: Filter or Calendar Icon -->
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="attendance-page">
+
+  <div class="month-header">
+    <ion-button fill="clear" color="medium" (click)="changeMonth(-1)">
+      <ion-icon name="chevron-back-outline" slot="icon-only"></ion-icon>
+    </ion-button>
+
+    <h2 id="open-month-picker">{{ formattedMonth }}</h2>
+    <ion-popover trigger="open-month-picker" show-backdrop="false">
+      <ng-template>
+        <ion-datetime presentation="month-year" [value]="ionDate" (ionChange)="onMonthChange($event)"
+          color="primary"></ion-datetime>
+      </ng-template>
+    </ion-popover>
+
+    <ion-button fill="clear" color="medium" (click)="changeMonth(1)">
+      <ion-icon name="chevron-forward-outline" slot="icon-only"></ion-icon>
+    </ion-button>
+  </div>
+
+  <div class="calendar-container">
+    <div class="week-days-row">
+      <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+    </div>
+
+    <div class="days-grid">
+      <!-- Empty slots for days before start of month -->
+      <div class="day-cell empty" *ngFor="let empty of emptyDays"></div>
+
+      <!-- Actual Days -->
+      <div class="day-cell" *ngFor="let day of monthDays" [class.today]="isToday(day)"
+        [class.selected]="isSelectedDay(day)" (click)="selectDay(day)">
+        <span class="date-number">{{ day.date }}</span>
+
+        <!-- Status Dots for the day -->
+        <div class="status-dots">
+          <div class="dot present" *ngIf="day.stats.present > 0"></div>
+          <div class="dot absent" *ngIf="day.stats.absent > 0"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="day-summary" *ngIf="selectedDayStats">
+    <div class="section-header">
+      <h3>{{ selectedDayStats.fullDate }}</h3>
+    </div>
+    <!-- Reusing existing summary cards styling but for selected day -->
+    <div class="summary-container">
+      <div class="sum-card success">
+        <span class="value">{{ selectedDayStats.stats.present }}</span>
+        <span class="label">Present</span>
+      </div>
+      <div class="sum-card warning">
+        <span class="value">{{ selectedDayStats.stats.leaves }}</span>
+        <span class="label">Leaves</span>
+      </div>
+      <div class="sum-card danger">
+        <span class="value">{{ selectedDayStats.stats.absent }}</span>
+        <span class="label">Absent</span>
+      </div>
+    </div>
+  </div>
+
+
+
+  <div class="list-header sticky-header">
+    <div class="list-row">
+      <div class="list-title">Team Status</div>
+      <div class="location-filter">
+        <ion-item lines="none" class="filter-item">
+          <ion-icon name="location-outline" slot="start"></ion-icon>
+          <ion-select [value]="filterLocationId" (ionChange)="setLocationFilter($event.detail.value)"
+            placeholder="All Locations" interface="popover" mode="md">
+            <ion-select-option [value]="null">All Locations</ion-select-option>
+            <ion-select-option *ngFor="let loc of officeLocations" [value]="loc.id">{{ loc.name}}</ion-select-option>
+          </ion-select>
+        </ion-item>
+      </div>
+    </div>
+    <div class="search-box">
+      <ion-icon name="search-outline"></ion-icon>
+      <input type="text" placeholder="Search employee..." [(ngModel)]="searchQuery">
+    </div>
+  </div>
+
+  <div class="history-list">
+    <!-- Using same container class but simpler cards -->
+    <div class="logs-card" *ngFor="let member of filteredTeamMembers" (click)="viewHistory(member)">
+
+      <div class="member-avatar-col">
+        <ion-avatar>
+          <div class="initials">{{ member.avatar }}</div>
+        </ion-avatar>
+      </div>
+
+      <div class="log-details">
+        <div class="name-row">
+          <span class="name">{{ member.name }}</span>
+          <span class="role">{{ member.role }}</span>
+        </div>
+
+        <div class="status-row">
+          <ion-badge [color]="member.color" class="status-badge">{{ member.status }}</ion-badge>
+          <span class="rejected-text" *ngIf="member.isLeaveRejected">Leave Rejected</span>
+          <span class="approved-text" *ngIf="member.isLeaveApproved">Leave Approved</span>
+          <span class="pending-text" *ngIf="member.isLeavePending">Leave Pending</span>
+          <div class="time-info" *ngIf="member.checkIn !== '--'">
+            <ion-icon name="time-outline"></ion-icon> {{ member.checkIn }}
+          </div>
+        </div>
+      </div>
+
+      <div class="action-arrow">
+        <ion-icon name="create-outline" (click)="editStatus(member); $event.stopPropagation()"></ion-icon>
+      </div>
+    </div>
+  </div>
+</ion-content>

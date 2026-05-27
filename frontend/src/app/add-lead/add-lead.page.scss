@@ -1,0 +1,227 @@
+$p-indigo: #6366f1;
+$p-indigo-bright: #818cf8;
+$p-cyan: #06b6d4;
+$p-emerald: #10b981;
+$p-emerald-dark: #059669;
+$p-slate: #1e293b;
+$p-glass: rgba(255, 255, 255, 0.7);
+$p-shadow: 0 20px 40px -15px rgba(99, 102, 241, 0.15);
+
+.modern-toolbar {
+  --background: #ffffff;
+  --color: #{$p-slate};
+  --border-style: none;
+  --padding-top: 10px;
+  --padding-bottom: 10px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+
+  ion-buttons {
+    margin-left: 8px;
+
+    ion-back-button {
+      --color: #{$p-emerald};
+    }
+  }
+
+  ion-title {
+    font-size: 1.1rem;
+    padding-inline: 4px;
+
+    strong {
+      display: block;
+      font-size: 1.25rem;
+      margin-bottom: 2px;
+    }
+  }
+}
+
+ion-content {
+  position: relative;
+}
+
+// Decorative Elements
+.decorative-blob {
+  position: absolute;
+  width: 320px;
+  height: 320px;
+  filter: blur(100px);
+  z-index: 0;
+  opacity: 0.12;
+  pointer-events: none;
+
+  &.blob-1 {
+    top: -60px;
+    right: -60px;
+    background: $p-indigo;
+  }
+
+  &.blob-2 {
+    bottom: 40px;
+    left: -120px;
+    background: $p-cyan;
+  }
+}
+
+.form-container {
+  position: relative;
+  z-index: 1;
+  padding: 20px 16px 40px 16px;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.premium-card {
+  background: white;
+  border-radius: 32px;
+  box-shadow: $p-shadow;
+  margin: 12px 0 24px 0;
+  border: 1px solid rgba(0, 0, 0, 0.02);
+  overflow: hidden;
+
+  ion-card-header {
+    padding: 28px 24px 12px 24px;
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: $p-slate;
+      font-size: 1.05rem;
+      font-weight: 800;
+      text-transform: none;
+      letter-spacing: -0.3px;
+
+      ion-icon {
+        font-size: 1.5rem;
+        color: $p-indigo;
+        background: rgba(99, 102, 241, 0.08);
+        padding: 10px;
+        border-radius: 14px;
+      }
+    }
+  }
+
+  ion-card-content {
+    padding: 12px 24px 28px 24px;
+  }
+}
+
+.p-input-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 24px;
+
+  &.full-width {
+    width: 100%;
+  }
+
+  label {
+    font-size: 0.75rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: #94a3b8;
+    padding-left: 6px;
+  }
+
+  .p-input-well {
+    background: #f8faff;
+    border: 2px solid transparent;
+    border-radius: 20px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    padding: 0 20px;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &:focus-within {
+      background: white;
+      border-color: $p-indigo;
+      box-shadow: 0 10px 20px -10px rgba(99, 102, 241, 0.15);
+      transform: translateY(-1px);
+    }
+
+    &.invalid {
+      border-color: #ff4d4d;
+      background: #fffafa;
+    }
+
+    ion-icon {
+      font-size: 1.3rem;
+      color: #cbd5e1;
+      margin-right: 14px;
+    }
+
+    ion-input,
+    ion-select,
+    ion-textarea {
+      --padding-start: 0;
+      font-weight: 700;
+      color: $p-slate;
+      font-size: 1rem;
+      width: 100%;
+    }
+
+    ion-select {
+      --padding-top: 0;
+      --padding-bottom: 0;
+
+      &::part(placeholder),
+      &::part(text) {
+        color: $p-slate;
+      }
+    }
+
+    .currency-symbol {
+      font-weight: 800;
+      color: #cbd5e1;
+      margin-right: 14px;
+      font-size: 1.2rem;
+    }
+  }
+  
+  .error-msg {
+    color: #ff4d4d;
+    font-size: 0.7rem;
+    margin-top: 4px;
+    margin-left: 6px;
+    font-weight: 600;
+  }
+}
+
+.input-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+.submit-btn {
+  --background: linear-gradient(135deg, #{$p-emerald}, #{$p-emerald-dark});
+  --color: #ffffff;
+  --border-radius: 24px;
+  --box-shadow: 0 15px 35px rgba(16, 185, 129, 0.35);
+  font-weight: 800;
+  height: 68px;
+  margin: 0;
+  font-size: 1.15rem;
+  text-transform: none;
+  letter-spacing: 0.5px;
+  transition: all 0.3s ease;
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &[disabled] {
+    --background: #cbd5e1;
+    --box-shadow: none;
+    opacity: 0.7;
+  }
+
+  ion-icon {
+    font-size: 1.5rem;
+    margin-right: 12px;
+  }
+}

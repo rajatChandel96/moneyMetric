@@ -1,0 +1,486 @@
+  ion-toolbar {
+    --background: white;
+  }
+
+  .search-container {
+    display: flex;
+    align-items: center;
+    padding: 0 16px 8px 16px;
+    gap: 8px;
+
+    .custom-search {
+      --border-radius: 14px;
+      flex: 1;
+      padding: 0 !important;
+      margin: 0;
+      min-height: 40px;
+      --box-shadow: 0 2px 10px rgba(15, 23, 42, 0.02);
+      --background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+    }
+
+    .filter-btn {
+      height: 40px;
+      width: 40px;
+      margin: 0;
+      --padding-start: 0;
+      --padding-end: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      --color: #475569;
+      transition: all 0.2s ease;
+    }
+  }
+
+  .month-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px 10px;
+    gap: 12px;
+
+    .date-center {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+    }
+
+    .date-pill {
+      background: #e8f5e9;
+      color: #2e7d32;
+      font-weight: 700;
+      font-size: 0.85rem;
+      border-radius: 20px;
+      padding: 6px 20px;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(46, 125, 50, 0.1);
+      transition: all 0.2s;
+
+      &:active {
+        transform: scale(0.95);
+        opacity: 0.8;
+      }
+    }
+
+    .nav-btn {
+      width: 34px;
+      height: 34px;
+      border: 1.5px solid #eee;
+      background: #ffffff;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #2e7d32;
+      cursor: pointer;
+      transition: all 0.2s;
+
+      &:active:not(:disabled) {
+        background: #f7f7f7;
+        transform: scale(0.9);
+      }
+
+      &:disabled {
+        opacity: 0.3;
+        cursor: not-allowed;
+      }
+
+      ion-icon {
+        font-size: 16px;
+      }
+    }
+  }
+
+  .income-page {
+    // --background: #f8f9fa;
+
+    .header-container {
+      padding: 16px;
+      background-color: transparent;
+      margin-top: 0.6rem;
+    }
+
+    ion-list {
+      background: transparent !important;
+    }
+
+    ion-toolbar {
+      --background: white;
+      --opacity: 1;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+
+      h2 {
+        font-weight: 700;
+        margin-bottom: 2px;
+      }
+
+      p {
+        color: #666;
+        margin: 0;
+        font-size: 0.9rem;
+      }
+
+      ion-icon {
+        size: 24px;
+      }
+    }
+
+    .income-summary-card {
+      background: linear-gradient(135deg, #62be80 0%, #48a768 100%);
+      color: white;
+      border-radius: 20px;
+      margin: 0;
+      width: 100%;
+      overflow: hidden; // For footer background clipping
+
+      .card-main {
+        padding: 16px 20px 8px 20px;
+      }
+
+      .header-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 5px;
+
+        .label-group {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+          font-size: 0.9rem;
+          opacity: 0.95;
+          font-weight: 500;
+        }
+
+        .mini-filters {
+          display: flex;
+          gap: 6px;
+
+          span {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            background: rgba(255, 255, 255, 0.2);
+            cursor: pointer;
+            transition: 0.2s;
+
+            &.active {
+              background: white;
+              color: #48a768;
+              font-weight: 600;
+            }
+          }
+        }
+      }
+
+      .total-amount {
+        font-size: 2.2rem;
+        font-weight: 700;
+        margin: 5px 0 10px 0;
+      }
+
+      .card-footer-stats {
+        background: rgba(0, 0, 0, 0.08); // Slightly darker for contrast
+        padding: 12px 20px;
+        display: flex;
+        align-items: center;
+
+        .stat-item {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+
+          .stat-label {
+            font-size: 0.75rem;
+            opacity: 0.9;
+            margin-bottom: 2px;
+          }
+
+          .stat-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+
+            &.due {
+              color: #ffebee; // Light red
+            }
+          }
+        }
+
+        .stat-separator {
+          width: 1px;
+          height: 30px;
+          background: rgba(255, 255, 255, 0.3);
+          margin: 0 15px;
+        }
+      }
+    }
+
+    .transaction-header {
+      display: flex;
+      justify-content: space-between;
+      padding: 10px 20px;
+
+      h3 {
+        font-size: 1.1rem;
+        margin: 2px 0;
+        font-weight: 600;
+        color: #333;
+      }
+    }
+
+    .lead-income-list {
+      padding-bottom: 80px;
+      /* space for fab */
+    }
+
+    .lead-income-card {
+      margin: 12px 16px;
+      border-radius: 16px;
+      background: white;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      padding: 16px;
+
+      .card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 16px;
+
+        .user-block {
+          h2 {
+            font-size: 1rem;
+            font-weight: 700;
+            margin: 0 0 6px 0;
+            color: #111;
+          }
+
+          .loan-details-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            color: #555;
+            background: #f4f5f8;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-weight: 500;
+          }
+        }
+
+        .status-block {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 3px;
+          flex-shrink: 0;
+
+          .amt-val {
+            font-size: 0.88rem;
+            font-weight: 800;
+            color: #0f172a;
+            margin-bottom: 2px;
+            line-height: 1.1;
+            letter-spacing: -0.2px;
+          }
+
+          .status-badge {
+            font-size: 0.55rem;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+
+            /* LED indicator glow dot inside status */
+            &::before {
+              content: '';
+              width: 4px;
+              height: 4px;
+              border-radius: 50%;
+              display: inline-block;
+            }
+
+            &.paid {
+              background: #ecfdf5;
+              color: #059669;
+
+              &::before {
+                background: #10b981;
+                box-shadow: 0 0 4px #10b981;
+              }
+            }
+
+            &.due {
+              background: #fef2f2;
+              color: #dc2626;
+
+              &::before {
+                background: #ef4444;
+                box-shadow: 0 0 4px #ef4444;
+              }
+            }
+          }
+
+          .date-text {
+            font-size: 0.6rem;
+            color: #94a3b8;
+            font-weight: 500;
+          }
+        }
+      }
+
+      .card-collapsed-actions {
+        border-top: 1px dashed #e2e8f0;
+        padding: 6px 0 0 0;
+        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        .expand-trigger {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 0.65rem;
+          font-weight: 700;
+          color: #0d9488;
+          /* Teal theme for expansion link */
+          cursor: pointer;
+          text-transform: uppercase;
+          letter-spacing: 0.5px;
+          transition: opacity 0.2s;
+
+          &:active {
+            opacity: 0.6;
+          }
+
+          ion-icon {
+            font-size: 0.85rem;
+          }
+        }
+
+        .sm-edit-btn {
+          margin: 0;
+          --padding-end: 5px;
+          height: 24px;
+          font-size: 0.62rem;
+          font-weight: 700;
+          --border-radius: 6px;
+          text-transform: none;
+          --color: #0f766e;
+          --background: #f0fdfa;
+          --border-color: #99f6e4;
+          --border-style: solid;
+          --border-width: 1px;
+          transition: all 0.2s ease;
+
+          &:active {
+            --background: #ccfbf1;
+          }
+
+          ion-icon {
+            font-size: 0.85rem;
+            margin-right: 2px;
+          }
+        }
+
+        .sm-reminder-btn {
+          margin: 0;
+          // --padding-start: 8px;
+          --padding-end: 5px;
+          height: 24px;
+          font-size: 0.62rem;
+          font-weight: 700;
+          --border-radius: 6px;
+          text-transform: none;
+          --color: #dc2626;
+          --background: #fef2f2;
+          --border-color: #fca5a5;
+          --border-style: solid;
+          --border-width: 1px;
+          transition: all 0.2s ease;
+
+          &:active {
+            --background: #fee2e2;
+          }
+
+          ion-icon {
+            font-size: 0.85rem;
+            margin-right: 2px;
+          }
+        }
+      }
+
+      .card-details-expandable {
+        margin-top: 8px;
+        animation: slideDown 0.2s ease-out;
+
+        .finance-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          background: #f8fafc;
+          border-radius: 8px;
+          padding: 6px 12px;
+          border: 1px solid #f1f5f9;
+
+          .f-col {
+            display: flex;
+            flex-direction: column;
+
+            &.right-align {
+              align-items: flex-end;
+              text-align: right;
+            }
+
+            .f-label {
+              font-size: 0.58rem;
+              color: #64748b;
+              margin-bottom: 1px;
+              font-weight: 600;
+              text-transform: uppercase;
+              letter-spacing: 0.3px;
+            }
+
+            .f-val {
+              font-size: 0.78rem;
+              font-weight: 800;
+              color: #0f172a;
+
+              &.success {
+                color: #059669;
+              }
+
+              &.danger {
+                color: #dc2626;
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+
+  @keyframes slideDown {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }

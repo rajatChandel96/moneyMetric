@@ -1,0 +1,1057 @@
+// Analytics Bento Board Styles
+.analytics-bento-board {
+  padding: 14px 16px;
+  margin: 12px;
+  background: #ffffff;
+  border-radius: 28px;
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.04);
+  border: 1px solid #f1f3f5;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+
+  .board-header {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-bottom: 4px;
+
+    .board-subtitle {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+
+    .board-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+    }
+  }
+
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+
+    .bento-item {
+      position: relative;
+      border-radius: 22px;
+      overflow: hidden;
+      background: rgba(248, 250, 252, 0.7);
+      border: 1px solid rgba(241, 245, 249, 0.9);
+      padding: 16px;
+      height: 125px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.01);
+      backdrop-filter: blur(16px);
+
+      // Radial Glowing Visual backdrops
+      &.theme-leads {
+        --bento-accent: #3b6ef6;
+        --bento-bg: #eaf1ff;
+        --bento-glow-color: rgba(59, 110, 246, 0.06);
+      }
+      &.theme-conversions {
+        --bento-accent: #10b981;
+        --bento-bg: #e9f8f1;
+        --bento-glow-color: rgba(16, 185, 129, 0.06);
+      }
+      &.theme-income {
+        --bento-accent: #8a3ffc;
+        --bento-bg: #f3eaff;
+        --bento-glow-color: rgba(138, 63, 252, 0.06);
+      }
+      &.theme-expenses {
+        --bento-accent: #ea580c;
+        --bento-bg: #fff1e6;
+        --bento-glow-color: rgba(234, 88, 12, 0.06);
+      }
+
+      &.full-row {
+        grid-column: span 2;
+      }
+
+      .bento-glow {
+        position: absolute;
+        inset: -20px;
+        background: radial-gradient(circle at 80% 20%, var(--bento-glow-color), transparent 60%);
+        opacity: 0.8;
+        z-index: 0;
+        transition: all 0.4s ease;
+      }
+
+      .bento-content {
+        position: relative;
+        z-index: 1;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .bento-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        width: 100%;
+
+        .bento-label {
+          font-size: 12px;
+          font-weight: 600;
+          color: #64748b;
+        }
+
+        .bento-icon-badge {
+          width: 32px;
+          height: 32px;
+          border-radius: 10px;
+          background: var(--bento-bg);
+          color: var(--bento-accent);
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          transition: all 0.3s ease;
+
+          ion-icon {
+            font-size: 16px;
+          }
+        }
+      }
+
+      .bento-value-container {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        .bento-value {
+          margin: 0;
+          font-size: 22px;
+          font-weight: 850;
+          color: #0f172a;
+          letter-spacing: -0.5px;
+          line-height: 1;
+        }
+
+        .bento-subtext {
+          font-size: 10px;
+          font-weight: 500;
+          color: #94a3b8;
+
+          &.positive-sub {
+            color: #10b981;
+          }
+          &.negative-sub {
+            color: #ef4444;
+          }
+        }
+      }
+
+      // Sleek Horizontal Conversion Progress Bar
+      .premium-progress-container {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin-top: 4px;
+
+        .progress-track {
+          height: 5px;
+          background: #e2e8f0;
+          border-radius: 10px;
+          width: 100%;
+          overflow: hidden;
+
+          .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #10b981, #34d399);
+            border-radius: 10px;
+            transition: width 0.8s cubic-bezier(0.165, 0.84, 0.44, 1);
+          }
+        }
+
+        .progress-percentage {
+          font-size: 10px;
+          font-weight: 700;
+          color: #10b981;
+          display: flex;
+          justify-content: flex-end;
+        }
+      }
+
+      // Micro-interactions under hover
+      &:hover {
+        transform: translateY(-4px);
+        background: #ffffff;
+        border-color: rgba(0, 0, 0, 0.05);
+        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.04);
+
+        .bento-glow {
+          opacity: 1;
+          transform: scale(1.1);
+        }
+
+        .bento-icon-badge {
+          background: var(--bento-accent);
+          color: #ffffff;
+          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+      }
+    }
+  }
+}
+
+.pending-actions-section {
+  padding: 12px 0 0;
+  margin-bottom: 4px;
+
+  .section-title {
+    margin: 8px 12px 12px;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .pending-grid {
+    display: flex;
+    overflow-x: auto;
+    gap: 12px;
+    padding: 2px 12px 12px;
+    scrollbar-width: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .pending-row {
+      flex: 0 0 auto;
+      background: #fff;
+      border-radius: 18px;
+      padding: 12px 16px;
+      min-width: 135px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      cursor: pointer;
+
+      &:active {
+        transform: scale(0.96);
+        transition: transform 0.1s ease;
+      }
+
+      .p-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        ion-icon {
+          font-size: 18px;
+        }
+
+        &.pink {
+          background: #ffe4e6;
+          color: #e11d48;
+        }
+
+        &.orange {
+          background: #fff7ed;
+          color: #ea580c;
+        }
+
+        &.blue {
+          background: #eff6ff;
+          color: #2563eb;
+        }
+
+        &.purple {
+          background: #f5f3ff;
+          color: #7c3aed;
+        }
+      }
+
+      .p-info {
+        h3 {
+          margin: 0;
+          font-size: 16px;
+          font-weight: 700;
+          color: #111;
+        }
+
+        p {
+          margin: 0;
+          font-size: 11px;
+          color: #6b7280;
+          font-weight: 500;
+        }
+      }
+    }
+  }
+}
+
+.dashboard-card {
+  border-radius: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  margin-bottom: 20px;
+  background: #fff;
+
+  h2 {
+    font-weight: 700;
+    color: #1a1a1a;
+  }
+
+  .view-all {
+    font-weight: 500;
+    font-size: 0.9rem;
+  }
+
+  .lead-avatar {
+    background: #f1f8f1;
+    color: #558b2f;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+  }
+
+  .status-item {
+    margin-bottom: 20px;
+
+    .status-header {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      color: #8c8c8c;
+
+      .status-count {
+        color: #1a1a1a;
+        font-weight: 600;
+      }
+    }
+
+    ion-progress-bar {
+      height: 8px;
+      border-radius: 4px;
+      --buffer-background: #f0f0f0;
+    }
+  }
+}
+
+.section-title {
+  font-weight: 600;
+  font-size: 1.2rem;
+  margin-left: 10px;
+  color: #333;
+}
+
+.action-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  p {
+    margin-top: 8px;
+    font-size: 0.85rem;
+    color: #666;
+    white-space: nowrap;
+  }
+}
+
+.icon-wrapper {
+  width: 65px;
+  height: 65px;
+  border-radius: 20px;
+  /* Adjust for that specific rounded square look */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+
+  ion-icon {
+    font-size: 28px;
+    color: white;
+  }
+
+  .currency-symbol {
+    font-size: 24px;
+    color: white;
+    font-weight: bold;
+  }
+}
+
+/* Gradients based on your image */
+.green-gradient {
+  background: linear-gradient(135deg, #74ab44, #509131);
+}
+
+.light-green-gradient {
+  background: linear-gradient(135deg, #78c582, #4ca868);
+}
+
+.orange-gradient {
+  background: linear-gradient(135deg, #f07d5b, #e65c3b);
+}
+
+.dark-blue-gradient {
+  background: linear-gradient(135deg, #3a4b8a, #212e5e);
+}
+
+
+// Welcome Card Styles
+.welcome-card {
+  margin: 16px 12px 0;
+  background: linear-gradient(135deg, #00897b, #26a69a);
+  border-radius: 20px;
+  padding: 24px;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 8px 24px rgba(0, 137, 123, 0.2);
+
+  .welcome-text {
+    flex: 1;
+    min-width: 0;
+
+    .greet-label {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      opacity: 0.9;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    h2 {
+      margin: 4px 0;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .date-label {
+      margin: 0;
+      opacity: 0.8;
+      font-size: 12px;
+      font-weight: 500;
+    }
+  }
+
+  .icon-stat {
+    width: 48px;
+    height: 48px;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(5px);
+
+    ion-icon {
+      font-size: 24px;
+    }
+  }
+}
+
+// Trusted Partnerships Section
+.partnerships-card {
+  .section-subtitle {
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    color: #666;
+    font-weight: 400;
+  }
+
+  .partners-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    padding: 8px 0;
+
+    .partner-logo {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      border: 1px solid #e9ecef;
+
+      img {
+        width: 100%;
+        height: auto;
+        max-height: 40px;
+        object-fit: contain;
+        filter: grayscale(30%);
+        transition: filter 0.3s ease;
+      }
+
+      &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.1);
+        border-color: #d1d5db;
+
+        img {
+          filter: grayscale(0%);
+        }
+      }
+    }
+  }
+}
+
+// Redesigned Testimonials Section - Swipeable
+.testimonials-card {
+  .section-subtitle {
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    color: #666;
+    font-weight: 400;
+  }
+
+  .testimonials-swipe {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    gap: 16px;
+    padding: 16px 20px 24px;
+    -ms-overflow-style: none;
+    /* Hide scrollbar for IE/Edge */
+    scrollbar-width: none;
+    /* Hide scrollbar for Firefox */
+
+    &::-webkit-scrollbar {
+      display: none;
+      /* Hide scrollbar for Chrome/Safari */
+    }
+
+    .testimonial-card {
+      flex: 0 0 85%;
+      /* Shows 85% of one card to hint at next one */
+      scroll-snap-align: center;
+      background: white;
+      border-radius: 20px;
+      padding: 24px;
+      border: 1px solid #f1f3f5;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: 200px;
+
+      .testimonial-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+
+        .client-photo-wrapper {
+          width: 56px;
+          height: 56px;
+          border-radius: 18px;
+          overflow: hidden;
+          background: #f1f3f5;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+
+          img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+          }
+        }
+
+        .testimonial-info {
+          flex: 1;
+
+          h3 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+            color: #1a1a1a;
+            letter-spacing: -0.3px;
+          }
+
+          .testimonial-role {
+            margin: 4px 0 0;
+            font-size: 13px;
+            color: #8c8c8c;
+            font-weight: 500;
+          }
+        }
+      }
+
+      .testimonial-rating {
+        display: flex;
+        gap: 4px;
+
+        ion-icon {
+          font-size: 16px;
+          color: #fbbf24;
+        }
+      }
+
+      .testimonial-text {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #4b5563;
+        font-weight: 500;
+        font-style: italic;
+        opacity: 0.95;
+      }
+    }
+  }
+
+  // Dots indicator
+  .swipe-indicator {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding-bottom: 20px;
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #e2e8f0;
+      transition: all 0.3s ease;
+
+      &.active {
+        width: 24px;
+        border-radius: 10px;
+        background: #00897b;
+      }
+    }
+  }
+}
+
+// Company Statistics Section
+.stats-card {
+  .section-subtitle {
+    margin: 0;
+    padding: 0;
+    font-size: 13px;
+    color: #666;
+    font-weight: 400;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    padding: 8px 0;
+
+    .stat-item {
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+      border: 1px solid #e9ecef;
+      transition: all 0.3s ease;
+
+      &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        border-color: #d1d5db;
+      }
+
+      .stat-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+        ion-icon {
+          font-size: 28px;
+          color: white;
+        }
+
+        &.blue-gradient {
+          background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+        }
+
+        &.green-gradient {
+          background: linear-gradient(135deg, #10b981, #059669);
+        }
+
+        &.purple-gradient {
+          background: linear-gradient(135deg, #8b5cf6, #6d28d9);
+        }
+
+        &.orange-gradient {
+          background: linear-gradient(135deg, #f59e0b, #d97706);
+        }
+      }
+
+      h2 {
+        margin: 0 0 8px;
+        font-size: 32px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #1a1a1a, #4b5563);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      p {
+        margin: 0;
+        font-size: 13px;
+        color: #666;
+        font-weight: 500;
+      }
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 576px) {
+  .welcome-card {
+    padding: 16px;
+
+    .welcome-text h2 {
+      font-size: 20px;
+    }
+  }
+
+  .partnerships-card .partners-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+
+    .partner-logo {
+      padding: 10px;
+
+      img {
+        max-height: 32px;
+      }
+    }
+  }
+
+  .stats-card .stats-grid {
+    .stat-item {
+      padding: 16px;
+
+      .stat-icon {
+        width: 48px;
+        height: 48px;
+
+        ion-icon {
+          font-size: 24px;
+        }
+      }
+
+      h2 {
+        font-size: 28px;
+      }
+    }
+  }
+}
+
+// News Section Redesign
+.news-section {
+  padding-top: 24px;
+  margin-bottom: 24px;
+
+  .section-header {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    padding: 0 12px;
+    margin-bottom: 16px;
+
+    .section-title {
+      margin: 0;
+      color: #1a1a1a;
+      font-size: 1.3rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    ion-badge {
+      --padding-start: 10px;
+      --padding-end: 10px;
+      --padding-top: 5px;
+      --padding-bottom: 5px;
+      font-size: 10px;
+      font-weight: 700;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      background: rgba(16, 185, 129, 0.1);
+      color: #10b981;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+
+      &::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        background: #10b981;
+        border-radius: 50%;
+        box-shadow: 0 0 0 rgba(16, 185, 129, 0.4);
+        animation: pulse-green 2s infinite;
+      }
+    }
+  }
+
+  @keyframes pulse-green {
+    0% {
+      transform: scale(0.95);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    }
+
+    70% {
+      transform: scale(1);
+      box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+    }
+
+    100% {
+      transform: scale(0.95);
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
+  }
+
+  .news-grid {
+    display: flex;
+    overflow-x: auto;
+    padding: 4px 12px 24px;
+    gap: 20px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    .news-card {
+      flex: 0 0 300px;
+      scroll-snap-align: center;
+      background: #ffffff;
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      border: 1px solid #f1f3f5;
+      display: flex;
+      flex-direction: column;
+      height: 400px;
+      position: relative;
+      transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+
+      &:active {
+        transform: scale(0.97);
+      }
+
+      // Dynamic Category Theme Variable Definitions
+      &.theme-rbi {
+        --category-accent: #047857;
+        --category-chip-bg: linear-gradient(135deg, #065f46, #047857);
+        --category-btn-bg: rgba(4, 120, 87, 0.08);
+      }
+      &.theme-loans {
+        --category-accent: #2563eb;
+        --category-chip-bg: linear-gradient(135deg, #1e3a8a, #2563eb);
+        --category-btn-bg: rgba(37, 99, 235, 0.08);
+      }
+      &.theme-realestate {
+        --category-accent: #ea580c;
+        --category-chip-bg: linear-gradient(135deg, #7c2d12, #ea580c);
+        --category-btn-bg: rgba(234, 88, 12, 0.08);
+      }
+      &.theme-stocks {
+        --category-accent: #7c3aed;
+        --category-chip-bg: linear-gradient(135deg, #4c1d95, #7c3aed);
+        --category-btn-bg: rgba(124, 58, 237, 0.08);
+      }
+      &.theme-tax {
+        --category-accent: #0d9488;
+        --category-chip-bg: linear-gradient(135deg, #0f172a, #0d9488);
+        --category-btn-bg: rgba(13, 148, 136, 0.08);
+      }
+      &.theme-general {
+        --category-accent: #00897b;
+        --category-chip-bg: linear-gradient(135deg, #00695c, #00897b);
+        --category-btn-bg: rgba(0, 137, 123, 0.08);
+      }
+
+      .news-banner {
+        height: 140px;
+        position: relative;
+        overflow: hidden;
+        background-color: #f8fafc;
+        background-size: cover;
+        background-position: center;
+        transition: transform 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+
+        .news-overlay {
+          position: absolute;
+          inset: 0;
+          background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 10%, rgba(0, 0, 0, 0.5) 100%);
+        }
+
+        .category-chip {
+          position: absolute;
+          top: 16px;
+          left: 16px;
+          background: var(--category-chip-bg, linear-gradient(135deg, #00695c, #00897b));
+          color: #ffffff;
+          padding: 5px 14px;
+          border-radius: 20px;
+          font-size: 10px;
+          font-weight: 700;
+          text-transform: uppercase;
+          letter-spacing: 0.8px;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+          z-index: 2;
+        }
+      }
+
+      .news-body {
+        padding: 20px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+
+        .news-meta {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          margin-bottom: 12px;
+          font-size: 11px;
+          font-weight: 600;
+          color: #94a3b8;
+
+          .news-source {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--category-accent, #00897b);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            font-weight: 700;
+
+            ion-icon {
+              font-size: 14px;
+            }
+          }
+
+          .news-dot {
+            width: 4px;
+            height: 4px;
+            background: #cbd5e1;
+            border-radius: 50%;
+          }
+
+          .news-time {
+            color: #64748b;
+          }
+        }
+
+        .news-title {
+          margin: 0 0 10px;
+          font-size: 15px;
+          font-weight: 700;
+          line-height: 1.4;
+          color: #0f172a;
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          line-clamp: 2;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+          min-height: 42px;
+          transition: color 0.3s ease;
+        }
+
+        .news-description {
+          margin: 0;
+          font-size: 13px;
+          color: #64748b;
+          line-height: 1.6;
+          display: -webkit-box;
+          -webkit-line-clamp: 3;
+          line-clamp: 3;
+          -webkit-box-orient: vertical;
+          overflow: hidden;
+          opacity: 0.95;
+        }
+
+        .news-footer {
+          margin-top: auto;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding-top: 16px;
+          border-top: 1px dashed #e2e8f0;
+
+          .read-more {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--category-accent, #00897b);
+            transition: transform 0.3s ease;
+          }
+
+          .action-circle {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--category-btn-bg, rgba(0, 137, 123, 0.08));
+            color: var(--category-accent, #00897b);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+
+            ion-icon {
+              font-size: 16px;
+              transition: transform 0.3s ease;
+            }
+          }
+        }
+      }
+
+      // Elegant Hover Effects
+      &:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 35px rgba(0, 0, 0, 0.08);
+        border-color: var(--category-accent, #00897b);
+
+        .news-banner {
+          transform: scale(1.03);
+        }
+
+        .news-title {
+          color: var(--category-accent, #00897b);
+        }
+
+        .read-more {
+          transform: translateX(2px);
+        }
+
+        .action-circle {
+          background: var(--category-accent, #00897b) !important;
+          color: #ffffff !important;
+          box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+
+          ion-icon {
+            transform: translateX(2px);
+          }
+        }
+      }
+    }
+  }
+}

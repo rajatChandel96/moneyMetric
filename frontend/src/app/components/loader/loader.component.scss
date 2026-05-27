@@ -1,0 +1,111 @@
+.loader-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    // background: rgba(255, 255, 255, 0.1);
+    // backdrop-filter: blur(10px);
+    // -webkit-backdrop-filter: blur(10px);
+    border-radius: 20px;
+    width: 100%;
+    height: 100%;
+
+    .logo-wrapper {
+        position: relative;
+        width: 120px;
+        height: 120px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        .loader-logo {
+            width: 100px;
+            height: 100px;
+            object-fit: contain;
+            z-index: 2;
+            animation: logo-bounce 2s ease-in-out infinite;
+        }
+
+        .pulse-ring {
+            position: absolute;
+            width: 110px;
+            height: 110px;
+            border: 4px solid var(--ion-color-primary, #79a34f);
+            border-radius: 50%;
+            z-index: 1;
+            opacity: 0;
+            animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        &::after {
+            content: '';
+            position: absolute;
+            width: 130px;
+            height: 130px;
+            border: 3px solid transparent;
+            border-top-color: var(--ion-color-primary, #79a34f);
+            border-radius: 50%;
+            animation: rotate-ring 1.5s linear infinite;
+        }
+    }
+
+    .loading-text {
+        margin-top: 15px;
+        font-family: var(--ion-font-family);
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: var(--ion-color-dark, #222428);
+        letter-spacing: 0.5px;
+        animation: text-fade 1.5s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes pulse-ring {
+    0% {
+        transform: scale(0.6);
+        opacity: 0;
+    }
+
+    50% {
+        opacity: 0.5;
+    }
+
+    100% {
+        transform: scale(1.4);
+        opacity: 0;
+    }
+}
+
+@keyframes logo-bounce {
+
+    0%,
+    100% {
+        transform: translateY(0) scale(1);
+    }
+
+    50% {
+        transform: translateY(-5px) scale(1.05);
+    }
+}
+
+@keyframes rotate-ring {
+    0% {
+        transform: rotate(0deg);
+    }
+
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes text-fade {
+    from {
+        opacity: 0.6;
+    }
+
+    to {
+        opacity: 1;
+    }
+}

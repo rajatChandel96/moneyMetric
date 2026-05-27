@@ -1,0 +1,174 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar class="modern-toolbar">
+    <ion-buttons slot="start">
+      <ion-back-button (click)="back()"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <strong>{{ isEditMode ? 'Edit Income' : 'Add Income' }}</strong>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <!-- Decorative Background -->
+  <div class="decorative-blob blob-1"></div>
+  <div class="decorative-blob blob-2"></div>
+
+  <div class="form-container ion-padding">
+    <form [formGroup]="incomeForm">
+
+      <!-- Lead Information Card -->
+      <ion-card class="premium-card">
+        <ion-card-header>
+          <div class="section-title">
+            <ion-icon name="person-outline"></ion-icon> Lead Information
+          </div>
+        </ion-card-header>
+
+        <ion-card-content>
+          <div class="p-input-group full-width">
+            <label>Lead Name *</label>
+            <div class="p-input-well" [class.invalid]="isInvalid('clientName')" [class.disabled-well]="isEditMode">
+              <ion-icon name="person-circle-outline"></ion-icon>
+              <ion-input formControlName="clientName" placeholder="e.g., Rajesh Kumar"></ion-input>
+            </div>
+            <div class="error-msg" *ngIf="isInvalid('clientName')">
+              Lead Name is required
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Loan Type *</label>
+            <div class="p-input-well" [class.invalid]="isInvalid('loanType')" [class.disabled-well]="isEditMode">
+              <ion-icon name="document-text-outline"></ion-icon>
+              <ion-select formControlName="loanType" placeholder="Select loan type" interface="popover" style="width: 100%;">
+                <ion-select-option value="Home Loan">Home Loan</ion-select-option>
+                <ion-select-option value="Personal Loan">Personal Loan</ion-select-option>
+                <ion-select-option value="Business Loan">Business Loan</ion-select-option>
+              </ion-select>
+            </div>
+            <div class="error-msg" *ngIf="isInvalid('loanType')">
+              Loan Type is required
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Disbursed Amount *</label>
+            <div class="p-input-well" [class.invalid]="isInvalid('disbursedAmount')" [class.disabled-well]="isEditMode">
+              <span class="currency-symbol">₹</span>
+              <ion-input type="number" formControlName="disbursedAmount" placeholder="5000000"></ion-input>
+            </div>
+            <div class="error-msg" *ngIf="isInvalid('disbursedAmount')">
+              Valid Disbursed Amount is required
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Disbursed Date *</label>
+            <div class="p-input-well" [class.invalid]="isInvalid('disbursedDate')" [class.disabled-well]="isEditMode">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <ion-input [value]="incomeForm.get('disbursedDate')?.value | date:'dd MMM yyyy'" placeholder="Pick a date"
+                readonly id="disbursed-date-picker"></ion-input>
+              <ion-popover trigger="disbursed-date-picker" show-backdrop="false">
+                <ng-template>
+                  <ion-datetime presentation="date" formControlName="disbursedDate"></ion-datetime>
+                </ng-template>
+              </ion-popover>
+            </div>
+            <div class="error-msg" *ngIf="isInvalid('disbursedDate')">
+              Disbursed Date is required
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <!-- Payment Details Card -->
+      <ion-card class="premium-card">
+        <ion-card-header>
+          <div class="section-title">
+            <ion-icon name="cash-outline"></ion-icon> Payment Details
+          </div>
+        </ion-card-header>
+
+        <ion-card-content>
+          <div class="p-input-group full-width">
+            <label>Total Amount *</label>
+            <div class="p-input-well" [class.invalid]="isInvalid('totalAmount')" [class.disabled-well]="isEditMode">
+              <span class="currency-symbol">₹</span>
+              <ion-input type="number" formControlName="totalAmount" placeholder="0"></ion-input>
+            </div>
+            <div class="error-msg" *ngIf="isInvalid('totalAmount')">
+              Total Amount is required
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Paid Amount *</label>
+            <div class="p-input-well" [class.invalid]="isInvalid('paidAmount')">
+              <span class="currency-symbol" style="color: #10b981;">₹</span>
+              <ion-input type="number" formControlName="paidAmount" placeholder="0"></ion-input>
+            </div>
+            <div class="error-msg" *ngIf="isInvalid('paidAmount')">
+              Paid Amount is required
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Due Amount</label>
+            <div class="p-input-well" style="background: #f1f5f9;">
+              <span class="currency-symbol" style="color: #ef4444;">₹</span>
+              <ion-input type="number" formControlName="dueAmount" readonly placeholder="0" style="color: #64748b; font-weight: 800;"></ion-input>
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Payment Mode *</label>
+            <div class="p-input-well" [class.invalid]="isInvalid('paymentMode')">
+              <ion-icon name="card-outline"></ion-icon>
+              <ion-select formControlName="paymentMode" placeholder="Select payment mode" interface="popover" style="width: 100%;">
+                <ion-select-option value="CASH">Cash</ion-select-option>
+                <ion-select-option value="UPI">UPI / Online</ion-select-option>
+                <ion-select-option value="BANK">Bank Transfer</ion-select-option>
+              </ion-select>
+            </div>
+            <div class="error-msg" *ngIf="isInvalid('paymentMode')">
+              Payment Mode is required
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Payment Date *</label>
+            <div class="p-input-well" [class.invalid]="isInvalid('paymentDate')">
+              <ion-icon name="calendar-outline"></ion-icon>
+              <ion-input [value]="incomeForm.get('paymentDate')?.value | date:'dd MMM yyyy'" placeholder="Pick a date"
+                readonly id="open-date-picker"></ion-input>
+              <ion-popover trigger="open-date-picker" show-backdrop="false">
+                <ng-template>
+                  <ion-datetime presentation="date" formControlName="paymentDate"></ion-datetime>
+                </ng-template>
+              </ion-popover>
+            </div>
+            <div class="error-msg" *ngIf="isInvalid('paymentDate')">
+              Payment Date is required
+            </div>
+          </div>
+
+          <div class="p-input-group full-width">
+            <label>Description</label>
+            <div class="p-input-well" style="align-items: flex-start; padding-top: 12px;">
+              <ion-icon name="clipboard-outline" style="margin-top: 2px;"></ion-icon>
+              <ion-textarea formControlName="description" placeholder="Additional details about the payment..." rows="3"></ion-textarea>
+            </div>
+          </div>
+        </ion-card-content>
+      </ion-card>
+
+      <ion-button expand="block" class="submit-btn" (click)="submitIncome()" [disabled]="incomeForm.invalid">
+        <ion-icon [name]="isEditMode ? 'save-outline' : 'add-circle-outline'"></ion-icon>
+        {{ isEditMode ? 'Update Income Entry' : 'Save Income Entry' }}
+      </ion-button>
+
+      <div style="height: 40px;"></div>
+    </form>
+  </div>
+</ion-content>

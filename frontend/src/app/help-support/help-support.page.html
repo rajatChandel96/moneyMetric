@@ -1,0 +1,114 @@
+<ion-header [translucent]="true" class="ion-no-border">
+    <ion-toolbar class="white-toolbar">
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="/profile"></ion-back-button>
+        </ion-buttons>
+        <ion-title>Help Center</ion-title>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+    <div class="content-container">
+
+        <!-- Floating Premium Search Bar -->
+        <div class="search-section">
+            <ion-searchbar [value]="searchQuery" (ionInput)="onSearchChange($event)" (ionClear)="clearSearch()"
+                placeholder="Search FAQs, features, or guidelines..." class="custom-searchbar">
+            </ion-searchbar>
+        </div>
+
+        <!-- FAQ Section -->
+        <div class="section-title faq-section-title">
+            <h2>Frequently Asked Questions</h2>
+        </div>
+
+        <!-- Accordions List -->
+        <ion-accordion-group class="custom-accordion" [multiple]="true" *ngIf="filteredFaqs.length > 0">
+            <ion-accordion [value]="i" *ngFor="let faq of filteredFaqs; let i = index">
+                <ion-item slot="header" lines="none" class="accordion-item-header">
+                    <ion-label class="faq-question">{{ faq.question }}</ion-label>
+                </ion-item>
+                <div class="ion-padding accordion-content" slot="content">
+                    <p class="faq-answer">{{ faq.answer }}</p>
+                    <ion-badge color="light" class="faq-tag">#{{ faq.category }}</ion-badge>
+                </div>
+            </ion-accordion>
+        </ion-accordion-group>
+
+        <!-- No FAQ Results Found Illustration -->
+        <div class="no-results" *ngIf="filteredFaqs.length === 0">
+            <div class="no-results-icon-box">
+                <ion-icon name="help-circle-outline"></ion-icon>
+            </div>
+            <h3>No results found</h3>
+            <p>We couldn't find any guidelines or FAQs matching "<strong>{{ searchQuery }}</strong>". Try searching for
+                general topics or submit an inquiry to our help desk below.</p>
+            <button class="clear-search-btn" (click)="clearSearch()">
+                Clear Search
+            </button>
+        </div>
+
+        <!-- Direct Contact Channels Section -->
+        <div class="section-title contact-section-title">
+            <h2>Instant Support Channels</h2>
+        </div>
+
+        <div class="contact-card">
+            <ion-list lines="none">
+                <a href="tel:+919876543210" class="contact-anchor">
+                    <ion-item class="contact-item">
+                        <div class="contact-icon-box call-bg">
+                            <ion-icon name="call-outline"></ion-icon>
+                        </div>
+                        <ion-label>
+                            <h3>Voice Support</h3>
+                            <p>+91 9876543210</p>
+                        </ion-label>
+                        <ion-icon name="chevron-forward-outline" slot="end" class="arrow-icon"></ion-icon>
+                    </ion-item>
+                </a>
+
+                <a href="https://wa.me/919876543210" target="_blank" class="contact-anchor">
+                    <ion-item class="contact-item">
+                        <div class="contact-icon-box whatsapp-bg">
+                            <ion-icon name="logo-whatsapp"></ion-icon>
+                        </div>
+                        <ion-label>
+                            <h3>WhatsApp Support</h3>
+                            <p>Chat Live with an Officer</p>
+                        </ion-label>
+                        <ion-icon name="chevron-forward-outline" slot="end" class="arrow-icon"></ion-icon>
+                    </ion-item>
+                </a>
+
+                <a href="mailto:support@moneymetric.com" class="contact-anchor">
+                    <ion-item class="contact-item">
+                        <div class="contact-icon-box mail-bg">
+                            <ion-icon name="mail-outline"></ion-icon>
+                        </div>
+                        <ion-label>
+                            <h3>Email Support</h3>
+                            <p>support@moneymetric.com</p>
+                        </ion-label>
+                        <ion-icon name="chevron-forward-outline" slot="end" class="arrow-icon"></ion-icon>
+                    </ion-item>
+                </a>
+
+                <ion-item class="contact-item no-hover">
+                    <div class="contact-icon-box location-bg">
+                        <ion-icon name="location-outline"></ion-icon>
+                    </div>
+                    <ion-label>
+                        <h3>Corporate Office</h3>
+                        <p>1st Floor, Mangal City, Vijay Nagar, Indore, India</p>
+                    </ion-label>
+                </ion-item>
+            </ion-list>
+        </div>
+
+        <div class="footer-msg">
+            <p>Operational hours: Monday to Saturday, 9:00 AM - 6:00 PM</p>
+        </div>
+
+    </div>
+</ion-content>

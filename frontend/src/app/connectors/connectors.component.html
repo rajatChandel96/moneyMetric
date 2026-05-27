@@ -1,0 +1,523 @@
+<!-- ADMIN VIEW -->
+<ng-container>
+  <ion-header [translucent]="true" class="ion-no-border">
+    <ion-toolbar class="white-toolbar">
+      <div class="header-container">
+        <div class="brand-section">
+          <div class="logo-circle">
+            <img src="assets/icon/logo.png" alt="Money Metric Logo" />
+          </div>
+          <div class="text-section">
+            <p class="ion-no-padding main-title"><span>Money</span> Metric</p>
+            <p class="subtitle">Your Financial Partner</p>
+          </div>
+        </div>
+        <ion-buttons slot="end">
+          <ion-avatar class="user-avatar" (click)="goToProfile()">
+            <div class="avatar-text">{{common.getInitials(userName)}}</div>
+          </ion-avatar>
+        </ion-buttons>
+      </div>
+    </ion-toolbar>
+
+    <ion-toolbar class="white-toolbar" *ngIf="currentUserRole === 'Admin'">
+      <ion-segment [value]="segmentValue" style="width: 95%;" (ionChange)="segmentChanged($event)" mode="ios">
+        <ion-segment-button value="self">
+          <ion-label>My Connectors</ion-label>
+        </ion-segment-button>
+        <ion-segment-button value="team">
+          <ion-label>Team Connectors</ion-label>
+        </ion-segment-button>
+      </ion-segment>
+    </ion-toolbar>
+
+    <ion-toolbar class="white-toolbar">
+      <div class="search-filter-row" style="display: flex; align-items: center;">
+        <ion-searchbar class="custom-search" mode="ios" [(ngModel)]="searchTerm"
+          [placeholder]="segmentValue === 'team' ? 'Search Team Connectors...' : 'Search My Connectors...'"
+          style="padding-bottom: 10px;"></ion-searchbar>
+
+        <!-- <ion-button fill="clear" (click)="openFilter()" class="filter-btn" *ngIf="segmentValue === 'team'">
+          <ion-icon name="funnel-outline" color="dark" size="large"></ion-icon>
+          <span class="filter-badge" *ngIf="activeFiltersCount > 0">{{ activeFiltersCount }}</span>
+        </ion-button> -->
+      </div>
+    </ion-toolbar>
+  </ion-header>
+
+  <ion-content [fullscreen]="true" class="ion-padding connector-page">
+    <ion-refresher slot="fixed" (ionRefresh)="handleRefresh($event)">
+      <ion-refresher-content></ion-refresher-content>
+    </ion-refresher>
+
+    <div class="admin-drilldown-view" *ngIf="currentUserRole === 'Admin'">
+
+      <!-- Breadcrumb Navigation -->
+      <div class="breadcrumb-container">
+        <div class="breadcrumb-scroll">
+          <!-- Root Node (Always Visible) -->
+          <div class="breadcrumb-item" (click)="navigateToPathIndex(-1)" [class.active]="navigationPath.length === 0">
+            <ion-icon name="business-outline"></ion-icon>
+            <span>All</span>
+          </div>
+
+          <!-- Ellipsis for truncated path (Visible only if path > 3 items) -->
+          <ng-container *ngIf="navigationPath.length > 3">
+            <ion-icon name="chevron-forward-outline" class="separator"></ion-icon>
+            <div class="breadcrumb-item"
+              style="cursor: default; background: transparent; padding: 0 4px; pointer-events: none;">
+              <span style="font-weight: 700; color: #94a3b8; letter-spacing: 1px;">...</span>
+            </div>
+          </ng-container>
+
+          <!-- Loop for path items with smart truncation -->
+          <ng-container *ngFor="let crumb of navigationPath; let i = index">
+            <!-- Logic: Show item if path is short (<=3) OR if it's one of the last 2 items -->
+            <ng-container *ngIf="navigationPath.length <= 3 || i >= navigationPath.length - 2">
+              <ion-icon name="chevron-forward-outline" class="separator"></ion-icon>
+              <div class="breadcrumb-item" (click)="navigateToPathIndex(i)"
+                [class.active]="i === navigationPath.length - 1">
+                <span>{{ crumb.name }}</span>
+              </div>
+            </ng-container>
+          </ng-container>
+        </div>
+      </div>
+
+      <div class="connector-list-flat">
+        <div *ngFor="let node of currentNodes" class="connector-tree-card flat-card"
+          [class.clickable]="node.children && node.children.length > 0" (click)="drillDown(node)">
+
+          <!-- Details Row -->
+          <div class="card-details-row">
+            <div class="card-left" (click)="openPreviewModal(node); $event.stopPropagation()" style="cursor: pointer;">
+              <div class="initials-avatar">
+                {{common.getInitials(node.name)}}
+              </div>
+              <div class="info">
+                <h3 class="connector-name" [title]="node.name">{{ node.name }}</h3>
+                <p class="role-location">
+                  <span class="role-badge">{{ node.designation }}</span>
+                  <span *ngIf="node.location" class="location-text">
+                    <ion-icon name="location-outline"></ion-icon>
+                    {{ node.location }}
+                  </span>
+                </p>
+              </div>
+            </div>
+
+            <!-- visual cue for drilling down on the far right -->
+            <div class="card-right" *ngIf="node.children && node.children.length > 0">
+              <ion-icon name="chevron-forward-outline" class="drilldown-chevron"></ion-icon>
+            </div>
+          </div>
+
+          <!-- Actions Row at Bottom -->
+          <div class="card-actions-row">
+            <!-- Left Aligned Indicators -->
+            <div class="card-indicators-row"
+              *ngIf="(node.children && node.children.length > 0) || (node.isEmployee ? node.leads > 0 : node.leadCount > 0)">
+              <!-- Team Count Indicator -->
+              <div class="leads-indicator team-indicator" *ngIf="node.children && node.children.length > 0">
+                <ion-icon name="people-outline"></ion-icon>
+                <span class="count">{{ node.children.length }}</span>
+                <span class="label">Team</span>
+              </div>
+
+              <!-- Leads Indicator -->
+              @if(node.isEmployee){
+              <div class="leads-indicator" [class.active]="node.leads > 0"
+                (click)="node.leads > 0 ? viewAllLeads(node) : null; $event.stopPropagation()">
+                <div class="dot" [class.active]="node.leads > 0"></div>
+                <span class="count">{{ node.leads }}</span>
+                <span class="label">Leads</span>
+              </div>
+              }
+              @else{
+              <div class="leads-indicator" [class.active]="node.leadCount > 0"
+                (click)="node.leadCount > 0 ? viewAllLeads(node) : null; $event.stopPropagation()">
+                <div class="dot" [class.active]="node.leadCount > 0"></div>
+                <span class="count">{{ node.leadCount }}</span>
+                <span class="label">Leads</span>
+              </div>
+              }
+            </div>
+
+            <!-- Right Aligned Action Buttons -->
+            <div class="action-buttons-group">
+              <button class="action-btn reassign-btn"
+                *ngIf="currentUserRole === 'Admin' && segmentValue === 'self' && !node.isEmployee"
+                (click)="openReassignModal(node); $event.stopPropagation()">
+                <ion-icon name="swap-horizontal-outline"></ion-icon>
+                <span>Reassign</span>
+              </button>
+              <button class="action-btn edit-btn" *ngIf="!node.isEmployee"
+                (click)="editConnector(node); $event.stopPropagation()">
+                <ion-icon name="create-outline"></ion-icon>
+                <span>Edit</span>
+              </button>
+              <a [href]="'tel:' + node.mobile" class="action-btn call-btn" *ngIf="node.mobile"
+                (click)="$event.stopPropagation()">
+                <ion-icon name="call-outline"></ion-icon>
+                <span>Call</span>
+              </a>
+            </div>
+          </div>
+
+        </div>
+
+        <div *ngIf="currentNodes.length === 0" class="empty-state">
+          <p>No connectors at this level.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="member-list-container" *ngIf="currentUserRole !== 'Admin'">
+      <div *ngFor="let node of currentNodes" class="member-node-card">
+
+        <!-- Main Connector Card -->
+        <div class="member-card-main"
+          style="display: flex; flex-direction: column; align-items: stretch; padding: 12px 16px;">
+
+          <!-- Details Row -->
+          <div style="display: flex; align-items: center; width: 100%; cursor: pointer;"
+            (click)="openPreviewModal(node); $event.stopPropagation()">
+            <div class="member-avatar">
+              {{common.getInitials(node.name)}}
+            </div>
+            <div class="member-info">
+              <h2>{{ node.name }}</h2>
+              <p>{{ node.designation }} <span *ngIf="node.location">• {{ node.location }}</span></p>
+            </div>
+            <div class="member-leads">
+              <span class="count">{{ node.leadCount }}</span>
+              <span class="lbl">Leads</span>
+            </div>
+          </div>
+
+          <!-- Actions Row at Bottom Right -->
+          <div
+            style="display: flex; justify-content: flex-end; align-items: center; gap: 20px; padding-top: 8px; margin-top: 12px; border-top: 1px dashed #e2e8f0;">
+            <div style="display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 4px;"
+              *ngIf="node.mobile" (click)="callConnector(node); $event.stopPropagation()">
+              <ion-icon name="call-outline" style="color: #10b981; font-size: 16px;"></ion-icon>
+              <span style="font-size: 12px; font-weight: 600; color: #10b981;">Call</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px; cursor: pointer; padding: 4px;"
+              (click)="editConnector(node); $event.stopPropagation()">
+              <ion-icon name="create-outline" style="color: #64748b; font-size: 16px;"></ion-icon>
+              <span style="font-size: 12px; font-weight: 600; color: #64748b;">Edit</span>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Children List (Flat or Nested styled differently) -->
+        <!-- <div class="member-children" *ngIf="node.children && node.children.length > 0">
+          <div class="child-line"></div>
+          <div class="child-list">
+            <div *ngFor="let child of node.children" class="child-item">
+              <ion-icon name="arrow-forward-outline" class="child-arrow"></ion-icon>
+              <div class="child-info">
+                <h4>{{ child.name }}</h4>
+                <p>{{ child.designation }} - {{ child.leads }} Leads</p>
+              </div>
+            </div>
+          </div>
+        </div> -->
+
+      </div>
+      <div *ngIf="currentNodes.length === 0" class="empty-state">
+        <p>No connectors at this level.</p>
+      </div>
+    </div>
+
+    <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+      <ion-fab-button color="tertiary" (click)="goToAddConnector()">
+        <ion-icon name="add" color="light"></ion-icon>
+      </ion-fab-button>
+    </ion-fab>
+  </ion-content>
+</ng-container>
+
+<ion-modal class="custom-filter-modal" [isOpen]="isFilterOpen" (didDismiss)="closeFilter()" [initialBreakpoint]="1"
+  [breakpoints]="[0, 1]" [canDismiss]="canDismiss">
+  <ng-template>
+    <ion-header class="ion-no-border premium-modal-header">
+      <ion-toolbar class="modal-toolbar">
+        <div class="modal-title-container">
+          <ion-title class="modal-main-title">Filter Connectors</ion-title>
+          <span class="modal-active-badge" *ngIf="activeFiltersCount > 0">{{ activeFiltersCount }} active</span>
+        </div>
+        <ion-buttons slot="end">
+          <button class="close-circle-btn" (click)="closeFilter()">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding modal-premium-content">
+      <!-- Team Member Filter -->
+      <div class="filter-field-container">
+        <div class="filter-field-label">
+          <ion-icon name="person-outline"></ion-icon>
+          <span>Connector of</span>
+        </div>
+
+        <!-- Trigger Card -->
+        <button class="search-select-trigger" [class.is-expanded]="activeSearchField === 'teamMember'"
+          (click)="toggleSearchField('teamMember')">
+          <span class="selected-value">{{ getEmployeeName(tempSelectedTeamMember) }}</span>
+          <ion-icon [name]="activeSearchField === 'teamMember' ? 'chevron-up-outline' : 'chevron-down-outline'"
+            class="trigger-chevron"></ion-icon>
+        </button>
+
+        <!-- Collapsible Drawer Panel -->
+        <div class="search-drawer" *ngIf="activeSearchField === 'teamMember'">
+          <div class="drawer-search-box">
+            <ion-icon name="search-outline" class="search-icon"></ion-icon>
+            <input type="text" [(ngModel)]="searchTeamMemberQuery" placeholder="Search employees..."
+              class="drawer-search-input" />
+            <button class="clear-search-btn" *ngIf="searchTeamMemberQuery" (click)="searchTeamMemberQuery = ''">
+              <ion-icon name="close-circle"></ion-icon>
+            </button>
+          </div>
+
+          <div class="drawer-employee-list">
+            <!-- All Team Members Option -->
+            <button class="drawer-list-item" [class.is-selected]="tempSelectedTeamMember === 'all'"
+              (click)="selectTeamMember('all')">
+              <div class="emp-avatar all-avatar">All</div>
+              <span class="emp-name">All Team Members</span>
+              <ion-icon name="checkmark-outline" class="select-check"
+                *ngIf="tempSelectedTeamMember === 'all'"></ion-icon>
+            </button>
+
+            <!-- Matched List -->
+            <button class="drawer-list-item" *ngFor="let emp of getFilteredEmployees(searchTeamMemberQuery)"
+              [class.is-selected]="tempSelectedTeamMember === emp.id" (click)="selectTeamMember(emp.id)">
+              <div class="emp-avatar">{{ common.getInitials(emp.name) }}</div>
+              <span class="emp-name">{{ emp.name }}</span>
+              <ion-icon name="checkmark-outline" class="select-check"
+                *ngIf="tempSelectedTeamMember === emp.id"></ion-icon>
+            </button>
+
+            <!-- Empty state inside drawer -->
+            <div class="drawer-empty-state" *ngIf="getFilteredEmployees(searchTeamMemberQuery).length === 0">
+              No matching employees
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons Footer -->
+      <div class="filter-actions-container">
+        <button class="modal-action-btn reset-btn" (click)="clearFilter()">
+          <ion-icon name="sync-outline"></ion-icon>
+          <span>Reset</span>
+        </button>
+        <button class="modal-action-btn apply-btn" (click)="applyFilter()">
+          <ion-icon name="checkmark-outline"></ion-icon>
+          <span>Apply Filters</span>
+        </button>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<ion-modal class="custom-filter-modal" [isOpen]="isReassignModalOpen" (didDismiss)="closeReassignModal()"
+  [initialBreakpoint]="1" [breakpoints]="[0, 1]" [canDismiss]="canDismiss">
+  <ng-template>
+    <ion-header class="ion-no-border premium-modal-header">
+      <ion-toolbar class="modal-toolbar">
+        <div class="modal-title-container" style="flex-direction: column; align-items: flex-start; gap: 2px;">
+          <!-- <ion-title class="modal-main-title">Reassign Connector</ion-title> -->
+          <span style="font-size: 0.8rem; color: #64748b; font-weight: 500; padding-left: 20px;">
+            Reassigning <strong style="color: #1e293b;">{{ selectedConnectorForReassign?.name }}</strong>
+          </span>
+        </div>
+        <ion-buttons slot="end">
+          <button class="close-circle-btn" (click)="closeReassignModal()">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding modal-premium-content">
+      <!-- Employee List for Selection -->
+      <div class="filter-field-container">
+        <div class="filter-field-label">
+          <ion-icon name="person-outline"></ion-icon>
+          <span>Select New Owner (Employee)</span>
+        </div>
+
+        <!-- Search Panel -->
+        <div class="search-drawer"
+          style="display: block; margin-top: 4px; box-shadow: none; border: 1px solid #e2e8f0; animation: none;">
+          <div class="drawer-search-box">
+            <ion-icon name="search-outline" class="search-icon"></ion-icon>
+            <input type="text" [(ngModel)]="searchReassignEmployeeQuery" placeholder="Search employees..."
+              class="drawer-search-input" />
+            <button class="clear-search-btn" *ngIf="searchReassignEmployeeQuery"
+              (click)="searchReassignEmployeeQuery = ''">
+              <ion-icon name="close-circle"></ion-icon>
+            </button>
+          </div>
+
+          <div class="drawer-employee-list" style="max-height: 220px;">
+            <!-- Active Employees List -->
+            <button class="drawer-list-item" *ngFor="let emp of getFilteredEmployees(searchReassignEmployeeQuery)"
+              [class.is-selected]="selectedEmployeeForReassign === emp.id" (click)="selectEmployeeForReassign(emp.id)"
+              style="margin-bottom: 6px; padding: 10px; border: 1px solid #f1f5f9;">
+              <div class="emp-avatar">{{ common.getInitials(emp.name) }}</div>
+              <div style="flex: 1; display: flex; flex-direction: column;">
+                <span class="emp-name" style="font-size: 0.85rem; font-weight: 600; color: #1e293b;">{{ emp.name
+                  }}</span>
+                <span style="font-size: 0.7rem; color: #64748b;">{{ emp.designation }} • {{ emp.location }}</span>
+              </div>
+              <ion-icon name="checkmark-outline" class="select-check"
+                *ngIf="selectedEmployeeForReassign === emp.id"></ion-icon>
+            </button>
+
+            <!-- Empty state inside list -->
+            <div class="drawer-empty-state" *ngIf="getFilteredEmployees(searchReassignEmployeeQuery).length === 0">
+              No matching employees
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons Footer -->
+      <div class="filter-actions-container" style="margin-top: 1rem; padding-bottom: 0;">
+        <button class="modal-action-btn reset-btn" (click)="closeReassignModal()">
+          <span>Cancel</span>
+        </button>
+        <button class="modal-action-btn apply-btn" (click)="submitReassignment()"
+          [disabled]="!selectedEmployeeForReassign" [style.opacity]="!selectedEmployeeForReassign ? '0.5' : '1'">
+          <ion-icon name="checkmark-outline"></ion-icon>
+          <span>Confirm Reassign</span>
+        </button>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>
+
+<ion-modal class="custom-filter-modal" [isOpen]="isPreviewModalOpen" (didDismiss)="closePreviewModal()"
+  [initialBreakpoint]="1" [breakpoints]="[0, 1]" [canDismiss]="canDismiss">
+  <ng-template>
+    <ion-header class="ion-no-border premium-modal-header">
+      <ion-toolbar class="modal-toolbar">
+        <div class="modal-title-container">
+          <ion-title class="modal-main-title">Connector Profile</ion-title>
+        </div>
+        <ion-buttons slot="end">
+          <button class="close-circle-btn" (click)="closePreviewModal()">
+            <ion-icon name="close-outline"></ion-icon>
+          </button>
+        </ion-buttons>
+      </ion-toolbar>
+    </ion-header>
+
+    <ion-content class="ion-padding modal-premium-content" style="--background: #f8fafc;">
+      <!-- Profile Header Card -->
+      <div
+        style="display: flex; flex-direction: column; align-items: center; background: #ffffff; border-radius: 20px; padding: 24px 16px; border: 1px solid #f1f5f9; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.02); text-align: center; margin-bottom: 8px;">
+        <div
+          style="width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%); color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.8rem; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(99, 102, 241, 0.25);">
+          {{ selectedConnectorForPreview ? common.getInitials(selectedConnectorForPreview.name) : '' }}
+        </div>
+        <h2 style="font-size: 1.25rem; font-weight: 800; color: #0f172a; margin: 0 0 6px 0;">{{
+          selectedConnectorForPreview?.name }}</h2>
+        <span
+          style="background: #f1f5f9; padding: 4px 12px; border-radius: 100px; font-weight: 700; color: #475569; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; border: 1px solid #e2e8f0;">
+          {{ selectedConnectorForPreview?.designation || 'Connector' }}
+        </span>
+      </div>
+
+      <!-- Quick Stats Row -->
+      <div style="display: flex; gap: 12px; margin-bottom: 8px;">
+        <div
+          style="flex: 1; background: #ffffff; border-radius: 16px; padding: 12px; border: 1px solid #f1f5f9; text-align: center;">
+          <ion-icon name="people-outline" style="font-size: 1.5rem; color: #6366f1; margin-bottom: 4px;"></ion-icon>
+          <span
+            style="display: block; font-size: 0.7rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;">Connectors</span>
+          <span style="font-size: 1.15rem; font-weight: 800; color: #1e293b;">{{
+            selectedConnectorForPreview?.children?.length || 0 }}</span>
+        </div>
+        <div
+          style="flex: 1; background: #ffffff; border-radius: 16px; padding: 12px; border: 1px solid #f1f5f9; text-align: center;">
+          <ion-icon name="ribbon-outline" style="font-size: 1.5rem; color: #10b981; margin-bottom: 4px;"></ion-icon>
+          <span
+            style="display: block; font-size: 0.7rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;">Leads</span>
+          <span style="font-size: 1.15rem; font-weight: 800; color: #1e293b;">{{ selectedConnectorForPreview?.leadCount
+            || selectedConnectorForPreview?.leads || 0 }}</span>
+        </div>
+      </div>
+
+      <!-- Detail Items List -->
+      <div
+        style="background: #ffffff; border-radius: 20px; border: 1px solid #f1f5f9; padding: 8px 16px; display: flex; flex-direction: column; gap: 14px;">
+        <!-- Mobile -->
+        <div *ngIf="selectedConnectorForPreview?.mobile"
+          style="display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f8fafc;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div
+              style="width: 32px; height: 32px; border-radius: 8px; background: rgba(16, 185, 129, 0.08); display: flex; align-items: center; justify-content: center; color: #10b981;">
+              <ion-icon name="call-outline" style="font-size: 1.1rem;"></ion-icon>
+            </div>
+            <div>
+              <span
+                style="display: block; font-size: 0.65rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Mobile
+                Number</span>
+              <span style="font-size: 0.88rem; font-weight: 600; color: #1e293b;">{{ selectedConnectorForPreview.mobile
+                }}</span>
+            </div>
+          </div>
+          <a [href]="'tel:' + selectedConnectorForPreview.mobile"
+            style="background: #eefdf3; color: #10b981; border: none; border-radius: 8px; padding: 6px 12px; font-size: 0.75rem; font-weight: 700; text-decoration: none; cursor: pointer;">
+            Call
+          </a>
+        </div>
+
+        <!-- Email -->
+        <div
+          style="display: flex; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #f8fafc;">
+          <div style="display: flex; align-items: center; gap: 12px;">
+            <div
+              style="width: 32px; height: 32px; border-radius: 8px; background: rgba(59, 130, 246, 0.08); display: flex; align-items: center; justify-content: center; color: #3b82f6;">
+              <ion-icon name="mail-outline" style="font-size: 1.1rem;"></ion-icon>
+            </div>
+            <div>
+              <span
+                style="display: block; font-size: 0.65rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Email
+                Address</span>
+              <span style="font-size: 0.88rem; font-weight: 600; color: #1e293b;">{{ selectedConnectorForPreview?.email
+                || 'Not Provided' }}</span>
+            </div>
+          </div>
+          <a *ngIf="selectedConnectorForPreview?.email" [href]="'mailto:' + selectedConnectorForPreview.email"
+            style="background: #eff6ff; color: #3b82f6; border: none; border-radius: 8px; padding: 6px 12px; font-size: 0.75rem; font-weight: 700; text-decoration: none; cursor: pointer;">
+            Email
+          </a>
+        </div>
+
+        <!-- Referred By -->
+        <div style="display: flex; align-items: center; padding: 8px 0;">
+          <div
+            style="width: 32px; height: 32px; border-radius: 8px; background: rgba(100, 116, 139, 0.08); display: flex; align-items: center; justify-content: center; color: #64748b; margin-right: 12px;">
+            <ion-icon name="git-branch-outline" style="font-size: 1.1rem;"></ion-icon>
+          </div>
+          <div>
+            <span
+              style="display: block; font-size: 0.65rem; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em;">Referred
+              By</span>
+            <span style="font-size: 0.88rem; font-weight: 600; color: #1e293b;">{{
+              selectedConnectorForPreview?.referredByName || 'Admin' }}</span>
+          </div>
+        </div>
+      </div>
+    </ion-content>
+  </ng-template>
+</ion-modal>

@@ -1,0 +1,223 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar class="white-toolbar">
+    <div class="header-container">
+      <div class="brand-section">
+        <div class="logo-circle">
+          <img src="assets/icon/logo.png" alt="Money Metric Logo" />
+        </div>
+        <div class="text-section">
+          <p class="ion-no-padding main-title"><span>Money</span> Metric</p>
+          <p class="subtitle">Your Financial Partner</p>
+        </div>
+      </div>
+
+      <ion-buttons slot="end">
+        <ion-avatar class="user-avatar" (click)="goToProfile()">
+          <div class="avatar-text">{{common.getInitials(userName)}}</div>
+        </ion-avatar>
+      </ion-buttons>
+    </div>
+  </ion-toolbar>
+  <ion-toolbar class="search-toolbar">
+    <div class="search-container">
+      <ion-searchbar class="custom-search" placeholder="Search transactions..."
+        (ionInput)="onSearchChange($event)"></ion-searchbar>
+      <ion-button fill="clear" class="filter-btn" (click)="openFilterModal()">
+        <ion-icon name="funnel-outline" slot="icon-only"></ion-icon>
+        <span class="filter-badge" *ngIf="activeFiltersCount > 0">{{ activeFiltersCount }}</span>
+      </ion-button>
+    </div>
+
+    <div class="month-bar" *ngIf="!filterStartDate && !filterEndDate">
+      <button class="nav-btn" (click)="changeMonth(-1)">
+        <ion-icon name="chevron-back-outline"></ion-icon>
+      </button>
+
+      <div class="date-center">
+        <div class="date-pill" id="open-month-picker">
+          {{ formattedMonthYear }}
+        </div>
+        <ion-popover trigger="open-month-picker" show-backdrop="false" class="date-popover">
+          <ng-template>
+            <ion-datetime presentation="month-year" [value]="pickerDateString" [max]="maxDate"
+              (ionChange)="onMonthPickerChange($event)"></ion-datetime>
+          </ng-template>
+        </ion-popover>
+      </div>
+
+      <button class="nav-btn" (click)="changeMonth(1)" [disabled]="!canGoForward">
+        <ion-icon name="chevron-forward-outline"></ion-icon>
+      </button>
+    </div>
+  </ion-toolbar>
+</ion-header>
+<ion-content [fullscreen]="true" class="income-page">
+  <div class="header-container">
+    <ion-card class="income-summary-card compact-card">
+      <div class="card-main">
+        <div class="header-row">
+          <div class="label-group">
+            <ion-icon name="trending-up-outline"></ion-icon>
+            <span>Total Income</span>
+          </div>
+          <!-- <div class="mini-filters">
+            <span [class.active]="activeFilter === 'week'" (click)="setFilter('week')">1W</span>
+            <span [class.active]="activeFilter === 'month'" (click)="setFilter('month')">1M</span>
+            <span [class.active]="activeFilter === 'year'" (click)="setFilter('year')">1Y</span>
+          </div> -->
+        </div>
+
+        <h1 class="total-amount">₹{{ totalIncome | number }}</h1>
+      </div>
+
+      <!-- <div class="card-footer-stats" *ngIf="currentRole === 'Admin'">
+        <div class="stat-item">
+          <span class="stat-label">Collected</span>
+          <span class="stat-value">₹{{ totalCollected | number }}</span>
+        </div>
+        <div class="stat-separator"></div>
+        <div class="stat-item">
+          <span class="stat-label">Due</span>
+          <span class="stat-value due">₹{{ totalDue | number }}</span>
+        </div>
+      </div> -->
+    </ion-card>
+  </div>
+
+  <div class="transaction-header">
+    <h3>Income Details</h3>
+    <ion-badge style="padding: 5px 10px;">{{ displayedTransactions.length }} Records</ion-badge>
+  </div>
+
+  <div class="lead-income-list">
+    <ion-card *ngFor="let item of displayedTransactions" class="lead-income-card" [class.has-due]="hasDue(item)">
+      <div class="card-top">
+        <div class="user-block">
+          <h2>{{item.clientName}}</h2>
+          <div class="loan-details-badge">
+            {{item.loanType}} | ₹{{item.disbursedAmount | number}}
+          </div>
+        </div>
+        <div class="status-block">
+          <span class="amt-val">₹{{item.totalAmount | number}}</span>
+          <div class="status-badge" [class.paid]="!hasDue(item)" [class.due]="hasDue(item)"
+            *ngIf="currentRole === 'Admin'">
+            {{ hasDue(item) ? 'Due' : 'Paid' }}
+          </div>
+          <span class="date-text" *ngIf="item.paymentDate || item.disbursedDate">{{(item.paymentDate ||
+            item.disbursedDate) | date:'MMM d, yyyy'}}</span>
+        </div>
+      </div>
+
+      <!-- Actions Row (Visible when there is a pending amount and user is Admin) -->
+      <div class="card-collapsed-actions" *ngIf="hasDue(item) && currentRole === 'Admin'">
+        <div class="expand-trigger" (click)="item.showDetails = !item.showDetails">
+          <span>{{ item.showDetails ? 'Hide Details' : 'View Details' }}</span>
+          <ion-icon [name]="item.showDetails ? 'chevron-up-outline' : 'chevron-down-outline'"></ion-icon>
+        </div>
+
+        <div style="display: flex; gap: 8px;">
+          <ion-button fill="clear" class="sm-edit-btn" (click)="goToEditIncome(item); $event.stopPropagation()">
+            <ion-icon name="create-outline" slot="start"></ion-icon>
+          </ion-button>
+
+          <ion-button fill="clear" class="sm-reminder-btn" (click)="sendReminder(item); $event.stopPropagation()">
+            <ion-icon name="notifications-outline" slot="start"></ion-icon>
+          </ion-button>
+        </div>
+      </div>
+
+      <!-- Collapsible Detailed Breakdown -->
+      <div class="card-details-expandable" *ngIf="item.showDetails && hasDue(item) && currentRole === 'Admin'">
+        <div class="finance-row">
+          <div class="f-col">
+            <span class="f-label">Collected</span>
+            <span class="f-val success">₹{{item.paidAmount | number}}</span>
+          </div>
+          <div class="f-col right-align">
+            <span class="f-label">Pending</span>
+            <span class="f-val danger active-due">₹{{item.dueAmount | number}}</span>
+          </div>
+        </div>
+      </div>
+    </ion-card>
+  </div>
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed" *ngIf="currentRole === 'Admin'">
+    <ion-fab-button color="success" (click)="goToAddIncome()">
+      <ion-icon name="add" color="light"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+
+  <!-- Filter Modal -->
+  <ion-modal class="custom-filter-modal" [isOpen]="isFilterModalOpen" (didDismiss)="closeFilterModal()"
+    [initialBreakpoint]="1" [breakpoints]="[0, 1]">
+    <ng-template>
+      <ion-header class="ion-no-border premium-modal-header">
+        <ion-toolbar class="modal-toolbar">
+          <div class="modal-title-container">
+            <ion-title class="modal-main-title">Filter Transactions</ion-title>
+            <span class="modal-active-badge" *ngIf="activeFiltersCount > 0">{{ activeFiltersCount }} active</span>
+          </div>
+          <ion-buttons slot="end">
+            <button class="close-circle-btn" (click)="closeFilterModal()">
+              <ion-icon name="close-outline"></ion-icon>
+            </button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+
+      <ion-content class="ion-padding modal-premium-content">
+        <!-- Payment Status Chips -->
+        <div class="filter-field-container">
+          <div class="filter-field-label">
+            <ion-icon name="sync-outline"></ion-icon>
+            <span>Payment Status</span>
+          </div>
+          <div class="status-chips-container">
+            <button class="status-select-chip" [class.is-active]="tempStatus === 'all'" (click)="tempStatus = 'all'">
+              All Transactions
+            </button>
+            <button class="status-select-chip" [class.is-active]="tempStatus === 'paid'" (click)="tempStatus = 'paid'">
+              Fully Paid
+            </button>
+            <button class="status-select-chip" [class.is-active]="tempStatus === 'due'" (click)="tempStatus = 'due'">
+              Has Dues
+            </button>
+          </div>
+        </div>
+
+        <!-- Period Range Inputs -->
+        <div class="filter-field-container">
+          <div class="filter-field-label">
+            <ion-icon name="calendar-outline"></ion-icon>
+            <span>Period Range</span>
+          </div>
+          <div class="date-inputs-row">
+            <div class="date-input-wrapper">
+              <span class="date-input-label">Start Date</span>
+              <input type="date" [(ngModel)]="tempStartDate" (ngModelChange)="onStartDateChange()"
+                class="premium-date-input" />
+            </div>
+            <div class="date-input-wrapper">
+              <span class="date-input-label">End Date</span>
+              <input type="date" [(ngModel)]="tempEndDate" [min]="tempStartDate" [disabled]="!tempStartDate"
+                class="premium-date-input" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Action Buttons Footer -->
+        <div class="filter-actions-container">
+          <button class="modal-action-btn reset-btn" (click)="resetFilters()">
+            <ion-icon name="sync-outline"></ion-icon>
+            <span>Reset</span>
+          </button>
+          <button class="modal-action-btn apply-btn" (click)="applyFilters()">
+            <ion-icon name="checkmark-outline"></ion-icon>
+            <span>Apply Filters</span>
+          </button>
+        </div>
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

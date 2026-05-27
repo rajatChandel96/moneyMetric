@@ -1,0 +1,106 @@
+<ion-header [translucent]="true" class="ion-no-border">
+    <ion-toolbar class="white-toolbar">
+        <ion-buttons slot="start">
+            <ion-back-button defaultHref="/profile"></ion-back-button>
+        </ion-buttons>
+        <ion-title>Legal Policies</ion-title>
+    </ion-toolbar>
+    <ion-toolbar class="white-toolbar">
+        <ion-segment [value]="activeSegment" (ionChange)="segmentChanged($event)" mode="ios" style="width: 95%; margin: 0 auto 8px auto;">
+            <ion-segment-button value="privacy">
+                <ion-label>Privacy Policy</ion-label>
+            </ion-segment-button>
+            <ion-segment-button value="terms">
+                <ion-label>Terms of Service</ion-label>
+            </ion-segment-button>
+        </ion-segment>
+    </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="ion-padding">
+    <div class="content-container">
+        
+        <!-- PRIVACY POLICY SECTION -->
+        <div *ngIf="activeSegment === 'privacy'">
+            <h1 class="main-title">Privacy Policy</h1>
+            <p class="last-updated">Last Updated: March 2026</p>
+
+            <section>
+                <h2>1. Information We Collect</h2>
+                <p>To provide our financial partner services, we collect user-provided details including:</p>
+                <ul>
+                    <li><strong>Personal Profile Information:</strong> Full Name, Designation, and Office Location.</li>
+                    <li><strong>Contact Credentials:</strong> Mobile Number and Email Address (voluntary).</li>
+                    <li><strong>Transaction & Connector Data:</strong> Shared Lead details, referral trees, and platform financial interactions.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>2. How We Use Data</h2>
+                <p>Your information is processed strictly to provide professional connector ledger tracking services:</p>
+                <ul>
+                    <li>To authenticate OTP login requests securely on your mobile number.</li>
+                    <li>To structure and link business referral connector trees (e.g., mapping referrals to employees).</li>
+                    <li>To log financial transactions, generate invoicing, and maintain ledger histories.</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>3. Data Access & Referral Tree Sharing</h2>
+                <p>To facilitate business networking, selected information (like name, designation, and referred lead counts) is visible to administrators and parent connectors within your authorized referral hierarchy. <strong>Sharing or exposing application data with outside organizations, third parties, or unauthorized persons is strictly forbidden and subject to civil and criminal legal action under data protection laws.</strong></p>
+            </section>
+
+            <section>
+                <h2>4. Security and Encryption</h2>
+                <p>We implement secure data transmission protocols (HTTPS/SSL), robust API backend authentication tokens, and safe local preferences encryption to prevent unauthorized data access, leakage, or breach.</p>
+            </section>
+
+            <section>
+                <h2>5. Your Rights and Preferences</h2>
+                <p>You can review, modify, or request deletion of your profile details directly by contacting the support team or accessing your secure Profile settings page in the application dashboard.</p>
+            </section>
+        </div>
+
+        <!-- TERMS OF SERVICE SECTION -->
+        <div *ngIf="activeSegment === 'terms'">
+            <h1 class="main-title">Terms of Service</h1>
+            <p class="last-updated">Last Updated: March 2026</p>
+
+            <section>
+                <h2>1. Acceptance of Terms</h2>
+                <p>By accessing or using the Money Metric mobile application, you agree to be bound by these Terms of Service. If you do not agree, please do not use the application.</p>
+            </section>
+
+            <section>
+                <h2>2. Service Description</h2>
+                <p>Money Metric provides financial ledger management, client lead monitoring, and professional business connector referral tracking services. The platform serves as a tool to facilitate financial networking and record organization.</p>
+            </section>
+
+            <section>
+                <h2>3. User Account Security</h2>
+                <p>Access to the application is secured via One-Time Password (OTP) verification sent to your registered mobile number. You are solely responsible for maintaining the confidentiality of your credentials and access code.</p>
+            </section>
+
+            <section>
+                <h2>4. Acceptable Use Policy</h2>
+                <p>You agree not to use the application for any unlawful purposes, transmit inaccurate client lead data, or disrupt the referral tracking network of other business connectors.</p>
+            </section>
+
+            <section>
+                <h2>5. Limitation of Liability</h2>
+                <p>Money Metric is provided "as is" without warranties of any kind. We are not liable for any indirect financial losses, transaction discrepancies, or lost business opportunities resulting from your use of the application.</p>
+            </section>
+
+            <section>
+                <h2>6. Modifications to Service</h2>
+                <p>We reserve the right to modify, suspend, or discontinue any aspect of the platform or these terms at any time to comply with financial regulations and product upgrades.</p>
+            </section>
+
+            <section>
+                <h2>7. Data Non-Disclosure & Legal Action</h2>
+                <p><strong>You are strictly prohibited from sharing, exporting, or disclosing any application data, client leads details, financial reports, or connector information with any other third-party organization, system, or person. Any unauthorized sharing, distribution, or data leakage is a direct breach of this agreement and will result in immediate termination of access and severe legal action.</strong></p>
+            </section>
+        </div>
+
+    </div>
+</ion-content>

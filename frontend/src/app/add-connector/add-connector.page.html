@@ -1,0 +1,93 @@
+<ion-header [translucent]="true" class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button (click)="back()"></ion-back-button>
+    </ion-buttons>
+    <ion-title>
+      <strong>{{ isEditMode ? 'Update Connector' : 'Add Connector' }}</strong>
+    </ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true" class="page-bg">
+
+  <!-- Entry form card -->
+  <div class="form-card" style="margin-top: 20px;">
+    <div class="form-card-header">
+      <div class="form-card-icon">
+        <ion-icon [name]="isEditMode ? 'create-outline' : 'person-add-outline'"></ion-icon>
+      </div>
+      <span>{{ isEditMode ? 'Edit Connector Details' : 'New Connector Registration' }}</span>
+    </div>
+
+    <form [formGroup]="connectorForm">
+
+      <div class="field-group">
+        <label class="field-label">Full Name <span class="req">*</span></label>
+        <div class="field-wrap">
+          <ion-icon name="person-outline" class="fi"></ion-icon>
+          <ion-input type="text" placeholder="E.g. John Doe" maxlength="100" formControlName="name" class="fi-input">
+          </ion-input>
+        </div>
+        <div class="err-row" *ngIf="connectorForm.get('name')?.touched && connectorForm.get('name')?.errors">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span *ngIf="connectorForm.get('name')?.errors?.['required']">Full name is required</span>
+          <span *ngIf="connectorForm.get('name')?.errors?.['minlength']">Minimum 3 characters long</span>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Email Address <span class="optional">(optional)</span></label>
+        <div class="field-wrap">
+          <ion-icon name="mail-outline" class="fi"></ion-icon>
+          <ion-input type="email" placeholder="E.g. john@example.com" formControlName="email" class="fi-input">
+          </ion-input>
+        </div>
+        <div class="err-row" *ngIf="connectorForm.get('email')?.touched && connectorForm.get('email')?.errors?.['email']">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span>Please enter a valid email</span>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Mobile Number <span class="req">*</span></label>
+        <div class="field-wrap">
+          <ion-icon name="call-outline" class="fi"></ion-icon>
+          <ion-input type="tel" placeholder="10-digit number" formControlName="mobile" maxlength="10" class="fi-input">
+          </ion-input>
+        </div>
+        <div class="err-row" *ngIf="connectorForm.get('mobile')?.touched && connectorForm.get('mobile')?.errors">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span *ngIf="connectorForm.get('mobile')?.errors?.['required']">Phone number is required</span>
+          <span *ngIf="connectorForm.get('mobile')?.errors?.['pattern']">Enter a valid 10-digit number</span>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Designation <span class="req">*</span></label>
+        <div class="field-wrap">
+          <ion-icon name="business-outline" class="fi"></ion-icon>
+          <ion-input type="text" placeholder="E.g. Sales Manager" formControlName="designation" maxlength="100"
+            class="fi-input">
+          </ion-input>
+        </div>
+        <div class="err-row"
+          *ngIf="connectorForm.get('designation')?.touched && connectorForm.get('designation')?.errors">
+          <ion-icon name="alert-circle-outline"></ion-icon>
+          <span *ngIf="connectorForm.get('designation')?.errors?.['required']">Designation is required</span>
+          <span *ngIf="connectorForm.get('designation')?.errors?.['minlength']">Minimum 3 characters long</span>
+        </div>
+      </div>
+
+    </form>
+
+    <ion-button expand="block" class="submit-btn" [disabled]="!connectorForm.valid" (click)="submit()">
+      <ion-icon slot="start" [name]="isEditMode ? 'save-outline' : 'add-outline'"></ion-icon>
+      {{ isEditMode ? 'Update Connector' : 'Add Connector' }}
+    </ion-button>
+
+    <ion-button expand="block" fill="clear" color="medium" (click)="back()" style="margin-top: 10px;">
+      Cancel
+    </ion-button>
+  </div>
+</ion-content>

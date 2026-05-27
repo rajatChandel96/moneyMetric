@@ -1,0 +1,275 @@
+<ion-header class="ion-no-border">
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/profile"></ion-back-button>
+    </ion-buttons>
+    <ion-title>Attendance</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+  @if (isOnLeave) {
+  <div class="leave-premium-card" [ngClass]="'status-' + (leaveStatus | lowercase)">
+    <div class="leave-main-content">
+      <div class="icon-ring">
+        <ion-icon name="calendar-clear-outline"></ion-icon>
+      </div>
+
+      <ion-badge
+        [color]="(leaveStatus | lowercase) === 'approved' ? 'success' : ((leaveStatus | lowercase) === 'rejected' ? 'danger' : 'warning')"
+        mode="ios" class="status-badge">
+        {{ leaveStatus | uppercase }}
+      </ion-badge>
+
+      <h2>On {{leaveType}}</h2>
+      @if((leaveStatus | lowercase) === 'approved') {
+      <p>Your leave has been approved. Have a great day off!</p>
+      } @else {
+      <p>Your leave request is currently pending approval.</p>
+      }
+    </div>
+
+    <div class="leave-footer-modern">
+      <div class="action-grid-modern">
+        <div class="action-card" (click)="openLeaveOptions()">
+          <div class="icon-wrapper">
+            <ion-icon name="calendar-outline"></ion-icon>
+          </div>
+          <div class="action-text">
+            <h3>Apply Leave</h3>
+            <p>Request time off</p>
+          </div>
+          <ion-icon name="chevron-forward-outline" class="arrow-icon"></ion-icon>
+        </div>
+
+        <div class="action-card" (click)="viewHistory()">
+          <div class="icon-wrapper">
+            <ion-icon name="time-outline"></ion-icon>
+          </div>
+          <div class="action-text">
+            <h3>View History</h3>
+            <p>Attendance logs</p>
+          </div>
+          <ion-icon name="chevron-forward-outline" class="arrow-icon"></ion-icon>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+  @else if (isAttendanceComplete) {
+  <div class="summary-card-modern">
+    <div class="summary-header">
+      <div class="icon-box">
+        <ion-icon name="checkmark-circle-outline"></ion-icon>
+      </div>
+      <ion-badge color="success" mode="ios">Completed</ion-badge>
+    </div>
+    <div class="summary-body">
+      <h2>Great Job!</h2>
+      <p>Your attendance for today has been successfully recorded.</p>
+    </div>
+    <ion-row class="stats-row-modern stats-summary">
+      <ion-col size="6">
+        <div class="stat-card-modern">
+          <div class="icon-bg check-in-bg">
+            <ion-icon name="enter-outline"></ion-icon>
+          </div>
+          <div class="stat-info">
+            <label>Check In</label>
+            <p>{{ markedInTime }}</p>
+          </div>
+        </div>
+      </ion-col>
+      <ion-col size="6">
+        <div class="stat-card-modern">
+          <div class="icon-bg check-out-bg">
+            <ion-icon name="log-out-outline"></ion-icon>
+          </div>
+          <div class="stat-info">
+            <label>Check Out</label>
+            <p>{{ markedOutTime }}</p>
+          </div>
+        </div>
+      </ion-col>
+      <ion-col size="12">
+        <div class="stat-card-modern">
+          <div class="icon-bg working-bg">
+            <ion-icon name="timer-outline"></ion-icon>
+          </div>
+          <div class="stat-info">
+            <label>Total Working Hrs</label>
+            <p>{{ workingHours }}</p>
+          </div>
+        </div>
+      </ion-col>
+    </ion-row>
+
+    <div class="action-grid-modern summary-actions">
+      <div class="action-card" (click)="openLeaveOptions()">
+        <div class="icon-wrapper leave">
+          <ion-icon name="calendar-outline"></ion-icon>
+        </div>
+        <div class="action-text">
+          <h3>Apply Leave</h3>
+          <p>Request time off</p>
+        </div>
+        <ion-icon name="chevron-forward-outline" class="arrow-icon"></ion-icon>
+      </div>
+
+      <div class="action-card" (click)="viewHistory()">
+        <div class="icon-wrapper history">
+          <ion-icon name="time-outline"></ion-icon>
+        </div>
+        <div class="action-text">
+          <h3>View History</h3>
+          <p>Attendance logs</p>
+        </div>
+        <ion-icon name="chevron-forward-outline" class="arrow-icon"></ion-icon>
+      </div>
+    </div>
+  </div>
+  }
+  @else if(isCheckingLocation ||isOutsideOffice){
+  <div class="not-in-office-card">
+    <div class="status-icon-wrapper">
+      <div class="ripple-bg"></div>
+      <ion-icon name="location-outline"></ion-icon>
+    </div>
+    @if(isCheckingLocation){
+    <h2>Verifying Location</h2>
+    <p>Please wait while we check your current location to mark attendance.</p>
+    }
+    @else {
+    <h2>Away from Office</h2>
+    <p>You appear to be outside the designated office premises right now.</p>
+
+    <div class="troubleshoot-tips">
+      <div class="tip-item">
+        <ion-icon name="wifi-outline"></ion-icon>
+        <span>Check your network connection</span>
+      </div>
+      <div class="tip-item">
+        <ion-icon name="location-outline"></ion-icon>
+        <span>Enable device location (GPS)</span>
+      </div>
+      <div class="tip-item">
+        <ion-icon name="shield-checkmark-outline"></ion-icon>
+        <span>Ensure location permission is granted</span>
+      </div>
+    </div>
+    }
+    <div class="action-stack">
+      @if(isOutsideOffice){
+      <ion-button expand="block" class="primary-action-btn" (click)="loadLocation()">
+        <ion-icon name="refresh-outline" slot="start"></ion-icon> Fetch Location Again
+      </ion-button>
+      }
+      <div class="divider">
+        <span>OR</span>
+      </div>
+
+      <div class="action-grid-modern">
+        <div class="action-card" (click)="openLeaveOptions()">
+          <div class="icon-wrapper leave">
+            <ion-icon name="calendar-outline"></ion-icon>
+          </div>
+          <div class="action-text">
+            <h3 style="margin: 0">Apply Leave</h3>
+            <p style="margin: 0; font-size: 0.8rem">Request time off</p>
+          </div>
+          <ion-icon name="chevron-forward-outline" class="arrow-icon"></ion-icon>
+        </div>
+
+        <div class="action-card" (click)="viewHistory()">
+          <div class="icon-wrapper history">
+            <ion-icon name="time-outline"></ion-icon>
+          </div>
+          <div class="action-text">
+            <h3 style="margin: 0">View History</h3>
+            <p style="margin: 0; font-size: 0.8rem">Attendance logs</p>
+          </div>
+          <ion-icon name="chevron-forward-outline" class="arrow-icon"></ion-icon>
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+  @else {
+  <div class="premium-punch-container">
+    <div class="punch-card-modern">
+      <div class="time-display-modern">
+        <h1>{{currentTime | date:'hh:mm:ss a'}}</h1>
+        <p>{{currentTime | date:'EEEE, d MMMM yyyy'}}</p>
+      </div>
+
+      <div class="punch-circle-container">
+        <div class="outer-ring">
+          <button class="punch-button" [class.active-state]="markedIn" (click)="markAttendance()">
+            <ion-icon name="finger-print-outline"></ion-icon>
+            @if(!markedIn){
+            <span>PUNCH IN</span>
+            }
+            @else {
+            <span>PUNCH OUT</span>
+            }
+          </button>
+        </div>
+      </div>
+
+      <div class="location-badge-modern">
+        <ion-icon name="location-sharp"></ion-icon>
+        <span>{{currentAddress}}</span>
+      </div>
+    </div>
+
+    <ion-row class="stats-row-modern">
+      <ion-col size="6">
+        <div class="stat-card-modern">
+          <div class="icon-bg check-in-bg">
+            <ion-icon name="enter-outline"></ion-icon>
+          </div>
+          <div class="stat-info">
+            <label>Check In</label>
+            <p>{{ markedInTime || '--:--' }}</p>
+          </div>
+        </div>
+      </ion-col>
+      <ion-col size="6">
+        <div class="stat-card-modern">
+          <div class="icon-bg working-bg">
+            <ion-icon name="timer-outline"></ion-icon>
+          </div>
+          <div class="stat-info">
+            <label>Working Hrs</label>
+            <p>{{ workingHours || '0h 00m' }}</p>
+          </div>
+        </div>
+      </ion-col>
+    </ion-row>
+
+    <div class="action-grid-modern">
+      <div class="action-card" (click)="openLeaveOptions()">
+        <div class="icon-wrapper leave">
+          <ion-icon name="calendar-outline"></ion-icon>
+        </div>
+        <div class="action-text">
+          <h3>Apply Leave</h3>
+          <p>Request time off</p>
+        </div>
+        <ion-icon name="chevron-forward-outline" class="arrow-icon"></ion-icon>
+      </div>
+
+      <div class="action-card" (click)="viewHistory()">
+        <div class="icon-wrapper history">
+          <ion-icon name="time-outline"></ion-icon>
+        </div>
+        <div class="action-text">
+          <h3>View History</h3>
+          <p>Attendance logs</p>
+        </div>
+        <ion-icon name="chevron-forward-outline" class="arrow-icon"></ion-icon>
+      </div>
+    </div>
+  </div>
+  }
+</ion-content>
