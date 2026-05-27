@@ -2,12 +2,12 @@ import { Routes } from '@angular/router';
 import { MarkAttendenceComponent } from './mark-attendence/mark-attendence.component';
 
 export const routes: Routes = [
+  // {
+  //   path: '',
+  //   loadComponent: () => import('./startup/startup.page').then(m => m.StartupPage)
+  // },
   {
     path: '',
-    loadComponent: () => import('./startup/startup.page').then(m => m.StartupPage)
-  },
-  {
-    path: 'onboarding',
     loadComponent: () => import('./onboarding/onboarding.page').then(m => m.OnboardingPage)
   },
   {

@@ -9,6 +9,7 @@ import { Router } from '@angular/router';
 import { addIcons } from 'ionicons';
 import { peopleOutline, walletOutline, receiptOutline, barChartOutline, arrowForwardOutline } from 'ionicons/icons';
 import { Preferences } from '@capacitor/preferences';
+import { CommonService } from '../services/common.service';
 
 @Component({
   selector: 'app-onboarding',
@@ -19,11 +20,38 @@ import { Preferences } from '@capacitor/preferences';
 })
 export class OnboardingPage implements OnInit {
 
-  constructor(private router: Router) {
+  hideScreen =true;
+  constructor(private router: Router, private common: CommonService) {
     addIcons({ peopleOutline, walletOutline, receiptOutline, barChartOutline, arrowForwardOutline });
   }
 
-  ngOnInit() {
+  async ngOnInit() {
+    this.common.showLoading();
+     const { value: accessToken } = await Preferences.get({ key: 'accessToken' });
+        if (!accessToken) {
+
+            const { value: hasSeenOnboarding } = await Preferences.get({ key: 'hasSeenOnboarding' })
+            if (hasSeenOnboarding) {
+              this.common.hideLoading();
+                this.router.navigate(['/login'], { replaceUrl: true });
+                return;
+            }
+            else{
+              this.common.hideLoading();
+              this.hideScreen =false;
+            }
+        }
+        const { value: userRole } = await Preferences.get({ key: 'userRole' });
+        if (userRole) {
+            if (userRole !== "Staff") {
+              this.common.hideLoading();
+                this.router.navigate(['/tabs/dashboard']);
+            }
+            else {
+              this.common.hideLoading();
+                this.router.navigate(['/visitor-entry']);
+            }
+        }
   }
 
   async finishOnboarding() {
